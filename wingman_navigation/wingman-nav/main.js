@@ -140,9 +140,9 @@
     var size = Object.keys(data).length;
     if (data.t === "nav.display") {
       return size === 5 && owns(data, "panel") && owns(data, "visible") &&
-        panels.indexOf(data.panel) >= 0 && typeof data.visible === "boolean";
+        (panels.indexOf(data.panel) >= 0 || data.panel === "all") && typeof data.visible === "boolean";
     }
-    return size === 3 && (data.t === "nav.read" || data.t === "nav.clear");
+    return size === 3 && (data.t === "nav.read" || data.t === "nav.clear" || data.t === "nav.recall");
   }
 
   function control(data) {
@@ -156,11 +156,23 @@
 
     var action;
     if (data.t === "nav.display") {
-      var field = "overlay." + data.panel + ".";
-      if (latest[field + "available"] !== true) return "unavailable";
-      if (latest[field + "visible"] === data.visible) return "already";
+      var requested = data.panel === "all" ? panels : [data.panel];
+      var enabled = false;
+      var change = false;
+      for (var i = 0; i < requested.length; i++) {
+        var field = "overlay." + requested[i] + ".";
+        if (!owns(latest, field + "available")) return "unavailable";
+        if (latest[field + "available"] !== true) continue;
+        enabled = true;
+        if (latest[field + "visible"] !== data.visible) change = true;
+      }
+      if (!enabled) return "unavailable";
+      if (!change) return "already";
       action = { plugin: "verseguide", command: "overlay.set",
         args: { panel: data.panel, visible: data.visible } };
+    } else if (data.t === "nav.recall") {
+      if (latest["overlay.card.available"] !== true) return "unavailable";
+      action = { plugin: "verseguide", command: "card.show_last", args: {} };
     } else {
       if (latest["route.active"] !== true) return "unavailable";
       action = { plugin: "verseguide", command: "route.clear", args: {} };
@@ -195,7 +207,7 @@
     var data = event.data;
     if (!validRequest(data)) return;
     if (data.t === "nav.read") {
-      vmfd.link.send({ t: "nav.state", v: 1, nonce: data.nonce, values: snapshot() });
+      vmfd.link.send({ t: "nav.state", v: 1, controls: 2, nonce: data.nonce, values: snapshot() });
     } else {
       vmfd.link.send({ t: "nav.result", v: 1, nonce: data.nonce, status: control(data) });
     }

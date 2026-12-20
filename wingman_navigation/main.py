@@ -226,6 +226,8 @@ class WingmanNavigation(Skill):
             return await asyncio.to_thread(setup.open_app, item)
         if kind == "bridge":
             return await asyncio.to_thread(setup.install_bridge)
+        if kind == "update":
+            return await asyncio.to_thread(setup.install_bridge, update=True)
         if kind == "radar":
             return await asyncio.to_thread(_open_page, "radar_install")
         if kind == "radar_status":
@@ -253,7 +255,9 @@ class WingmanNavigation(Skill):
             return await asyncio.to_thread(_open_page, item, saved=saved)
         if kind == "confirm" and item == "clear":
             action = transport.Display("clear")
-        elif kind in ("show", "hide"):
+        elif kind == "recall":
+            action = transport.Display("last")
+        elif kind in ("show", "hide", "toggle"):
             if item == "radar":
                 item, hint = await asyncio.to_thread(
                     setup.radar_setup, self.retrieve_custom_property_value("radar_slot", [])
@@ -262,14 +266,27 @@ class WingmanNavigation(Skill):
                     if kind == "hide" and item:
                         return "That radar overlay is already off in VerseGuide Desktop settings."
                     return hint
-            action = transport.Display(item, kind == "show")
+            action = (transport.Display(item, toggle=True) if kind == "toggle"
+                      else transport.Display(item, kind == "show"))
         else:
             return _HELP
         result = await transport.request(action, current=current)
-        if result == "confirmed":
+        if result in ("confirmed", "shown", "hidden"):
             if action.panel == "clear":
                 return "VerseGuide route cleared."
-            return "Navigation card visible." if action.visible else "Navigation card hidden."
+            if action.panel == "last":
+                return "Location card visible."
+            visible = result == "shown" if action.toggle else action.visible
+            if action.panel == "all":
+                return "Enabled navigation cards visible." if visible else "Enabled navigation cards hidden."
+            return "Navigation card visible." if visible else "Navigation card hidden."
         if action.panel == "clear" and result == "unavailable":
             return "I couldn't confirm an active VerseGuide route."
+        if action.panel == "all":
+            if result == "already":
+                return "Enabled navigation cards are already set."
+            if result == "unavailable":
+                return "Check that VerseGuide is connected and at least one card is enabled."
+        if action.panel == "last" and result == "uncertain":
+            return "I couldn't verify the location card. Try slash showlocation in game chat."
         return _CONTROL.get(result, _CONTROL["uncertain"])

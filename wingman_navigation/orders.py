@@ -17,6 +17,8 @@ PAGES = {
 }
 _APPS = {"versemfd": "mfd", "verseguide": "guide", "verseguide desktop": "guide"}
 _PANELS = {
+    "all navigation cards": "all", "all navigation overlays": "all",
+    "all verseguide cards": "all", "all verseguide overlays": "all",
     "directions": "route", "route": "route", "navigation overlay": "route",
     "heading guide": "guide", "heading overlay": "guide", "heading bar": "guide",
     "location card": "card", "location overlay": "card",
@@ -82,6 +84,12 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
     if text in {"install the navigation bridge", "install wingman navigation",
                 "install navigation bridge", "install the versemfd bridge"}:
         return Intent("bridge")
+    if text in {"update the navigation bridge", "update navigation bridge", "update the versemfd bridge"}:
+        return Intent("update")
+    if text in {"bring back the location card", "bring back my location card",
+                "show my last location card", "show the last location card",
+                "show the location card again", "show my last verseguide location"}:
+        return Intent("recall")
     if text in {"how do i set a destination", "how do i plot a route", "navigation help",
                 "how do i get directions", "how do i get a position fix"}:
         return Intent("help")
@@ -114,10 +122,10 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
                     "connect " + label, "sign in to " + label):
             return Intent("open", app)
     display = re.fullmatch(
-        r"(show|hide|turn on|turn off) (?:my |the )?(?:verseguide )?([a-z0-9 ]+)", text
+        r"(show|hide|toggle|turn on|turn off) (?:my |the )?(?:verseguide )?([a-z0-9 ]+)", text
     )
     if display:
-        action = "show" if display[1] in ("show", "turn on") else "hide"
+        action = {"turn on": "show", "turn off": "hide"}.get(display[1], display[1])
         if display[2] in ("planetary radar", "verse planetary radar"):
             return Intent(action, "radar")
         if display[2] in _PANELS:

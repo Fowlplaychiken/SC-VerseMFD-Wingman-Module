@@ -6,11 +6,13 @@ Get a spoken course correction, check daylight or hide a flight card without lea
 
 ## Set up once
 
-1. [Download the skill ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.2/wingman_navigation-0.1.2.zip). Close Wingman. Extract it and copy the **wingman_navigation** folder into `%APPDATA%\ShipBit\WingmanAI\custom_skills`. The folder should open directly to `default_config.yaml` and `main.py`.
+1. [Download the skill ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.3/wingman_navigation-0.1.3.zip). Close Wingman. Extract it and copy the **wingman_navigation** folder into `%APPDATA%\ShipBit\WingmanAI\custom_skills`. The folder should open directly to `default_config.yaml` and `main.py`.
 2. Reopen Wingman and enable **Wingman Navigation** for your pilot. Ask **“Set up navigation.”** You can type any command if your mic is off.
 3. Say **“Install VerseGuide Desktop”** and **“Install VerseMFD”** separately. Confirm each when asked. Or use the Store links for [VerseGuide Desktop](https://apps.microsoft.com/detail/9PNN60CC01N4) and [VerseMFD](https://apps.microsoft.com/detail/9NM4M4D0R6M6). Open both apps on the game PC.
 4. In VerseGuide Desktop, sign in under **Connect**. Turn on **Settings → Local API**. Leave **Allow other PCs** off for this setup.
 5. Say **“Install the navigation bridge.”** Restart VerseMFD. In **Add-ons**, review **VerseGuide** and **Wingman Navigation**. Choose **Allow and start** for each if you agree. Approve the connection in VerseGuide Desktop. Ask **“Check navigation setup.”**
+
+**Upgrading?** Replace the skill folder with Wingman closed. Reopen it, say **“Update the navigation bridge”** and restart VerseMFD. Review any permission prompts in Add-ons.
 
 ## Fly your first route
 
@@ -23,6 +25,9 @@ Enable game telemetry in Star Citizen. Type `/showlocation` in game chat. Say **
 | “Arrival check.” | Remaining distance and height difference when available. |
 | “When is sunset?” | Daylight at your last known or estimated position. |
 | “Hide the directions.” | Hides the card and keeps the route. Use “Show the heading guide” to bring up the bearing. |
+| “Hide all navigation cards.” | Clears the view. Say “Show all navigation cards” to bring back the enabled cards. |
+| “Toggle the heading guide.” | Switches the guide on or off if its current state is known. |
+| “Bring back the location card.” | Shows the last location again. It doesn’t take a new fix. |
 | “Clear my VerseGuide route.” | Asks you to confirm before clearing it. |
 
 **Save a favorite.** In the skill’s **VerseGuide bookmarks**, paste one location link per line, for example `Home = https://verseguide.com/location/STANTON/IV`. Say **“Open Home in VerseGuide.”** You choose when to send directions to Desktop.

@@ -1,7 +1,7 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.2
+version: 0.1.3
 display_name: Wingman Navigation
 author: Fowlplaychiken
 description:
@@ -18,6 +18,9 @@ discovery_keywords:
   - VerseGuide
   - VerseMFD
   - navigation setup
+  - navigation bridge
+  - navigation cards
+  - location card
   - planetary radar
   - direction to destination
   - distance to destination
