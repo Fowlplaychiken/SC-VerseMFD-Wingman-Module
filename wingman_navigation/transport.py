@@ -85,7 +85,7 @@ def read_link() -> Link:
         with path.open("rb") as f:
             desc = _object(f.read(_MAX + 1).decode("utf-8-sig"))
     except FileNotFoundError:
-        raise NotReady("Open VerseMFD. In Add-ons, review VerseGuide and Wingman Navigation.") from None
+        raise NotReady("Open VerseMFD. In Add-ons, then Modules, review VerseGuide and Wingman Navigation.") from None
     _check(desc.get("app") == "VerseMFD" and desc.get("module") == ID)
     port, token = desc.get("port"), desc.get("token")
     _check(type(port) is int and 29610 <= port <= 29629)

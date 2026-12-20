@@ -32,7 +32,7 @@ class DirectTests(IsolatedAsyncioTestCase):
                           17, self.offer, pilot="Scout")
 
     async def test_native_command_is_bound_only_to_a_matching_turn(self):
-        for message in ["Scout, open VerseGuide Desktop.", "Scout, route ETA?",
+        for message in ["Scout, open VerseGuide Desktop.", "Scout, route ETA?", "Scout, start navigation.",
                         "Target heading", "Show my route", "Turn on the planetary radar",
                         "Scout, turn off the heading guide", "Which way to my destination?"]:
             with self.subTest(message=message):
