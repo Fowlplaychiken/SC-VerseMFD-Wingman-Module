@@ -1,0 +1,53 @@
+module: skills.wingman_navigation.main
+name: WingmanNavigation
+api_version: 3
+version: 0.1.2
+display_name: Wingman Navigation
+author: Fowlplaychiken
+description:
+  en: Ask about your VerseGuide route and daylight, show or hide navigation cards, or set up the Windows apps. You fly the ship.
+hint:
+  en: Say “Set up navigation” to begin. On Windows, use the Microsoft Store editions of VerseGuide Desktop and VerseMFD. Allow VerseGuide and Wingman Navigation in VerseMFD. No second screen needed.
+tags:
+  - Game
+  - Star Citizen
+  - Navigation
+auto_activate: true
+discoverable_by_default: true
+discovery_keywords:
+  - VerseGuide
+  - VerseMFD
+  - navigation setup
+  - planetary radar
+  - direction to destination
+  - distance to destination
+  - heading guide
+  - daylight check
+  - route ETA
+  - last position fix
+  - VerseGuide bookmark
+custom_properties:
+  - id: use_instant_navigation
+    name: Instant navigation commands
+    hint: Answer recognized navigation requests directly. Existing voice shortcuts take priority. Turn this off to use only the normal AI tool.
+    property_type: boolean
+    value: true
+  - id: radar_slot
+    name: Planetary Radar overlay
+    hint: Automatically follows Planetary Radar in VerseGuide. Choose a specific slot if you use a different radar card.
+    property_type: single_select
+    value: auto
+    options:
+      - label: Find Planetary Radar automatically
+        value: auto
+      - label: Disabled
+        value: unassigned
+      - label: Extra overlay 1
+        value: extra1
+      - label: Extra overlay 2
+        value: extra2
+  - id: bookmarks
+    name: VerseGuide bookmarks
+    hint: Paste one location per line, for example Home = https://verseguide.com/location/STANTON/IV. Say “Open Home in VerseGuide.” Use a public location link. Leave out account, sign-in and invitation links.
+    property_type: textarea
+    value: ''

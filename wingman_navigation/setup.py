@@ -1,0 +1,506 @@
+"""Assist with local Windows setup after the caller obtains action-specific consent."""
+
+from __future__ import annotations
+
+import ctypes
+import hashlib
+import json
+import os
+import re
+import stat
+import subprocess
+from ctypes import wintypes
+from pathlib import Path
+from tempfile import mkdtemp
+from typing import NamedTuple
+from uuid import UUID
+
+
+class _Product(NamedTuple):
+    name: str
+    store_id: str
+    family: str
+    application: str
+
+
+_PRODUCTS = {
+    "guide": _Product(
+        "VerseGuide Desktop", "9PNN60CC01N4",
+        "VerseGuide.VerseGuideDesktop_3xejh9t981ba0", "VerseGuideDesktop",
+    ),
+    "mfd": _Product(
+        "VerseMFD", "9NM4M4D0R6M6",
+        "VerseGuide.VerseMFD_3xejh9t981ba0", "VerseMFD",
+    ),
+}
+_INSTALLER_FAMILY = "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe"
+_ORIGIN_INBOX = 2
+_ORIGIN_STORE = 3
+_SYSTEM32 = 0x800
+_INSUFFICIENT_BUFFER = 122
+_TERMS_OR_NO_SOURCE = {0x8A150012, 0x8A150041, 0x8A150042, 0x8A150046}
+_UNSUPPORTED = "Wingman Navigation setup is available on Windows."
+_UNVERIFIED = "Windows could not verify the installation. Check Microsoft Store before trying again."
+_REVIEW = "Open or restart VerseMFD. In Add-ons, review Wingman Navigation's permissions and allow it if you agree."
+READY_TO_PAIR = "Wingman Navigation is ready for pairing. " + _REVIEW
+_MAX_GUIDE_SETTINGS_BYTES = 1024 * 1024
+_BUNDLE = Path(__file__).absolute().parent / "wingman-nav"
+_BUNDLE_SHA256 = {
+    "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
+    "main.js": "b327f175b4fc240c5df68a867e55434c15c73deec1afb416a888c049f792725e",
+    "icon.svg": "651218bbcc7a51797bce66e01653bd7bacc1264aa65c7eb298d0e0e72983462b",
+}
+_TELEMETRY = {
+    "plugins.verseguide." + suffix
+    for suffix in (
+        "link.connected", "telemetry.live", "route.active", "route.stale", "route.fix.time_ms",
+        "route.fix.uncertainty_m", "route.arrived", "route.heading_deg", "route.heading_kind",
+        "route.distance_m", "guide.state", "guide.heading_deg", "guide.bearing_deg",
+        "guide.turn_deg", "guide.on_course", "guide.distance_m", "guide.below_m",
+        "guide.estimated", "guide.drift_m", "guide.warning", "guide.arrived", "guide.eta_s",
+        "spot.active", "spot.track_lost", "spot.stale", "spot.source", "spot.fix_time_ms",
+        "sun.known", "sun.is_day", "sun.rise_in_s", "sun.set_in_s",
+    )
+} | {
+    f"plugins.verseguide.overlay.{panel}.{field}"
+    for panel in ("route", "guide", "card", "extra1", "extra2")
+    for field in ("visible", "available")
+}
+
+
+def _system_dll(name: str) -> ctypes.WinDLL:
+    return ctypes.WinDLL(name, winmode=_SYSTEM32)
+
+
+def _package_version(full_name: str, family: str) -> tuple[int, ...] | None:
+    name, publisher = family.rsplit("_", 1)
+    match = re.fullmatch(
+        rf"{re.escape(name)}_([0-9]{{1,5}}(?:\.[0-9]{{1,5}}){{3}})"
+        rf"_(?:x86|x64|arm|arm64|neutral)__{re.escape(publisher)}",
+        full_name,
+        re.IGNORECASE,
+    )
+    if match is None:
+        return None
+    version = tuple(map(int, match[1].split(".")))
+    return version if max(version) <= 65535 else None
+
+
+def _registered_packages(family: str, origins: tuple[int, ...]) -> list[tuple[tuple[int, ...], str]]:
+    kernel = _system_dll("kernel32.dll")
+    find = kernel.GetPackagesByPackageFamily
+    uint_ptr = ctypes.POINTER(wintypes.UINT)
+    find.argtypes = (
+        wintypes.LPCWSTR, uint_ptr, ctypes.POINTER(wintypes.LPWSTR), uint_ptr, wintypes.LPWSTR,
+    )
+    find.restype = wintypes.LONG
+    count, length = wintypes.UINT(), wintypes.UINT()
+    result = find(family, ctypes.byref(count), None, ctypes.byref(length), None)
+    if result == 0 and not count.value:
+        return []
+    if result != _INSUFFICIENT_BUFFER or not count.value or not length.value:
+        raise OSError("Package query failed")
+    names = (wintypes.LPWSTR * count.value)()
+    buffer = ctypes.create_unicode_buffer(length.value)
+    if find(family, ctypes.byref(count), names, ctypes.byref(length), buffer):
+        raise OSError("Package query changed or failed")
+
+    get_origin = _system_dll("kernelbase.dll").GetStagedPackageOrigin
+    get_origin.argtypes = (wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_int))
+    get_origin.restype = wintypes.LONG
+    packages = []
+    for name in names[:count.value]:
+        version = _package_version(name, family) if name else None
+        if version is None:
+            continue
+        origin = ctypes.c_int()
+        if get_origin(name, ctypes.byref(origin)):
+            raise OSError("Package origin unavailable")
+        if origin.value in origins:
+            packages.append((version, name))
+    return sorted(packages, reverse=True)
+
+
+def _verified_version(product: _Product) -> str | None:
+    packages = _registered_packages(product.family, (_ORIGIN_STORE,))
+    return ".".join(map(str, packages[0][0])) if packages else None
+
+
+def app_version(app: str) -> str | None:
+    """Return the version of the named Store app registered to this Windows user."""
+    product = _PRODUCTS.get(app)
+    if os.name != "nt" or product is None:
+        return None
+    try:
+        return _verified_version(product)
+    except (AttributeError, OSError):
+        return None
+
+
+def _winget_executable() -> Path | None:
+    packages = _registered_packages(_INSTALLER_FAMILY, (_ORIGIN_STORE, _ORIGIN_INBOX))
+    if not packages:
+        return None
+    get_path = _system_dll("kernel32.dll").GetPackagePathByFullName
+    get_path.argtypes = (wintypes.LPCWSTR, ctypes.POINTER(wintypes.UINT), wintypes.LPWSTR)
+    get_path.restype = wintypes.LONG
+    name = packages[0][1]
+    length = wintypes.UINT()
+    if get_path(name, ctypes.byref(length), None) != _INSUFFICIENT_BUFFER or not length.value:
+        return None
+    buffer = ctypes.create_unicode_buffer(length.value)
+    if get_path(name, ctypes.byref(length), buffer):
+        return None
+    package = Path(buffer.value)
+    if package.name.casefold() != name.casefold():
+        return None
+    _plain_directory(package)
+    executable = package / "winget.exe"
+    _plain_file(executable)
+    return executable
+
+
+def _winget(executable: Path, args: list[str], timeout: int, *, capture: bool = False):
+    return subprocess.run(
+        [str(executable), *args], shell=False, cwd=executable.parent,
+        stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW, timeout=timeout, check=False,
+    )
+
+
+def _official_store_source(executable: Path) -> bool:
+    result = _winget(executable, ["source", "export", "--name", "msstore", "--disable-interactivity"], 10, capture=True)
+    if result.returncode != 0:
+        return False
+    try:
+        source = json.loads(result.stdout.decode("utf-8-sig"))
+    except (UnicodeError, ValueError):
+        return False
+    return isinstance(source, dict) and all(
+        source.get(key) == value
+        for key, value in {
+            "Name": "msstore", "Type": "Microsoft.Rest", "Identifier": "StoreEdgeFD",
+            "Arg": "https://storeedgefd.dsx.mp.microsoft.com/v9.0",
+        }.items()
+    )
+
+
+def _open_store(product: _Product) -> str:
+    try:
+        os.startfile(f"ms-windows-store://pdp/?ProductId={product.store_id}")
+    except OSError:
+        return f"Microsoft Store could not open. Open it from Start and search for {product.name}."
+    return f"Microsoft Store opened for {product.name}. Review any terms and select Get or Install."
+
+
+def install_app(app: str) -> str:
+    """Install the named free Store app after explicit consent, on a worker thread."""
+    product = _PRODUCTS.get(app)
+    if os.name != "nt":
+        return _UNSUPPORTED
+    if product is None:
+        return "Choose VerseGuide Desktop or VerseMFD."
+
+    try:
+        version = _verified_version(product)
+    except (AttributeError, OSError):
+        return _UNVERIFIED
+    if version:
+        return f"{product.name} {version} is already installed."
+
+    try:
+        executable = _winget_executable()
+        usable = executable is not None and _official_store_source(executable)
+    except (AttributeError, OSError, subprocess.TimeoutExpired):
+        usable = False
+    if not usable or executable is None:
+        return _open_store(product)
+
+    try:
+        result = _winget(executable, [
+            "install", "--exact", "--id", product.store_id, "--source", "msstore",
+            "--silent", "--disable-interactivity", "--no-upgrade",
+        ], 120)
+    except OSError:
+        return _open_store(product)
+    except subprocess.TimeoutExpired:
+        return _UNVERIFIED
+    try:
+        version = _verified_version(product)
+    except (AttributeError, OSError):
+        return _UNVERIFIED
+    if version:
+        return f"{product.name} {version} is installed."
+    if (result.returncode & 0xFFFFFFFF) in _TERMS_OR_NO_SOURCE:
+        return _open_store(product)
+    return _UNVERIFIED
+
+
+def _guid(value: str):
+    return (ctypes.c_ubyte * 16).from_buffer_copy(UUID(value).bytes_le)
+
+
+def _activate(aumid: str) -> None:
+    ole = _system_dll("ole32.dll")
+    initialized = ole.CoInitializeEx(None, 0)
+    if initialized < 0 and initialized != -2147417850:  # RPC_E_CHANGED_MODE: use the existing apartment.
+        raise OSError("Windows activation initialization failed")
+
+    manager = ctypes.c_void_p()
+    try:
+        create = ole.CoCreateInstance
+        create.argtypes = (ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))
+        create.restype = ctypes.HRESULT
+        clsid = _guid("45ba127d-10a8-46ea-8ab7-56ea9078943c")
+        iid = _guid("2e941141-7f97-4756-ba1d-9decde894a3d")
+        if create(clsid, None, 4, iid, ctypes.byref(manager)) < 0:  # CLSCTX_LOCAL_SERVER
+            raise OSError("Windows activation manager unavailable")
+        methods = ctypes.cast(manager, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+        release = ctypes.WINFUNCTYPE(wintypes.ULONG, ctypes.c_void_p)(methods[2])
+        activate = ctypes.WINFUNCTYPE(
+            ctypes.HRESULT, ctypes.c_void_p, wintypes.LPCWSTR, wintypes.LPCWSTR,
+            wintypes.DWORD, ctypes.POINTER(wintypes.DWORD),
+        )(methods[3])
+        try:
+            if activate(manager, aumid, None, 0, ctypes.byref(wintypes.DWORD())) < 0:
+                raise OSError("Windows activation failed")
+        finally:
+            release(manager)
+    finally:
+        if initialized >= 0:
+            ole.CoUninitialize()
+
+
+def open_app(app: str) -> str:
+    """Open the named Store app at its fixed registered identity after consent."""
+    product = _PRODUCTS.get(app)
+    if os.name != "nt":
+        return _UNSUPPORTED
+    if product is None:
+        return "Choose VerseGuide Desktop or VerseMFD."
+    if not app_version(app):
+        return f"Install {product.name} from Microsoft Store first."
+    try:
+        _activate(f"{product.family}!{product.application}")
+    except (AttributeError, OSError):
+        return f"Windows could not open {product.name}. Open it from Start."
+    if app == "guide":
+        return "VerseGuide Desktop started. Check the system tray for its Connect screen."
+    return "VerseMFD started. Check Add-ons for Wingman Navigation."
+
+
+def _local_app_data() -> Path:
+    shell = _system_dll("shell32.dll")
+    known_folder = shell.SHGetKnownFolderPath
+    known_folder.argtypes = (ctypes.c_void_p, wintypes.DWORD, wintypes.HANDLE, ctypes.POINTER(ctypes.c_void_p))
+    known_folder.restype = ctypes.HRESULT
+    app_data = ctypes.c_void_p()
+    folder = _guid("f1b32785-6fba-4fcf-9d55-7b8e7f157091")
+    result = known_folder(folder, 0, None, ctypes.byref(app_data))
+    try:
+        if result < 0 or not app_data.value:
+            raise OSError("Local app data unavailable")
+        return Path(ctypes.wstring_at(app_data))
+    finally:
+        if app_data.value:
+            release = _system_dll("ole32.dll").CoTaskMemFree
+            release.argtypes = (ctypes.c_void_p,)
+            release.restype = None
+            release(app_data)
+
+
+def _plain_mode(path: Path) -> int:
+    info = path.lstat()
+    if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise OSError("Reparse point")
+    return info.st_mode
+
+
+def _plain_directory(path: Path) -> None:
+    if not path.is_absolute() or not re.fullmatch(r"[A-Za-z]:", path.drive) or ".." in path.parts:
+        raise OSError("Expected local directory")
+    for part in (*reversed(path.parents), path):
+        if not stat.S_ISDIR(_plain_mode(part)):
+            raise OSError("Expected plain directory")
+
+
+def _plain_file(path: Path) -> None:
+    if not stat.S_ISREG(_plain_mode(path)):
+        raise OSError("Expected plain file")
+
+
+def _unique_settings_object(items: list[tuple[str, object]]) -> dict[str, object]:
+    settings = dict(items)
+    if len(settings) != len(items):
+        raise ValueError("Duplicate settings key")
+    return settings
+
+
+def _guide_settings() -> dict[str, object] | None:
+    if not app_version("guide"):
+        return None
+    try:
+        local_state = _local_app_data() / "Packages" / _PRODUCTS["guide"].family / "LocalState"
+        path = local_state / "settings.json"
+        _plain_directory(local_state)
+        _plain_file(path)
+        with path.open("rb") as file:
+            data = file.read(_MAX_GUIDE_SETTINGS_BYTES + 1)
+        if len(data) > _MAX_GUIDE_SETTINGS_BYTES:
+            return None
+        settings = json.loads(data, object_pairs_hook=_unique_settings_object)
+    except (AttributeError, OSError, ValueError, RecursionError):
+        return None
+    return settings if isinstance(settings, dict) else None
+
+
+def radar_slot() -> str | None:
+    """Return the uniquely assigned planetary radar slot, whether visible or hidden."""
+    return _radar_slot(_guide_settings())
+
+
+def _radar_slot(settings) -> str | None:
+    overlays = settings.get("extra_overlays") if settings else None
+    if (
+        not isinstance(overlays, list) or len(overlays) != 2
+        or not all(isinstance(overlay, dict) for overlay in overlays)
+    ):
+        return None
+    cards = [overlay.get("card") for overlay in overlays]
+    if any(card is not None and not isinstance(card, str) for card in cards):
+        return None
+    if cards.count("planetary-radar") != 1:
+        return None
+    return ("extra1", "extra2")[cards.index("planetary-radar")]
+
+
+def radar_setup(preference: str) -> tuple[str | None, str]:
+    """Read settings once. A configured overlay need not be on screen."""
+    if preference not in ("auto", "extra1", "extra2"):
+        return None, "Choose the Planetary Radar slot in Wingman Navigation first."
+    settings = _guide_settings()
+    slot = _radar_slot(settings) if preference == "auto" else preference
+    if not slot:
+        return None, "Assign Planetary Radar to one extra overlay in VerseGuide Desktop settings."
+    extras = settings.get("extra_overlays") if settings else None
+    index = 0 if slot == "extra1" else 1
+    if isinstance(extras, list) and len(extras) == 2 and isinstance(extras[index], dict):
+        if extras[index].get("on") is False:
+            return slot, f"In VerseGuide Desktop settings, turn on Extra overlay {index + 1}."
+    return slot, ""
+
+
+def local_api_status() -> bool | None:
+    """Return the explicit VerseGuide Desktop Local API setting, if known."""
+    settings = _guide_settings()
+    enabled = settings.get("local_api") if settings else None
+    return enabled if isinstance(enabled, bool) else None
+
+
+def _verified_bundle(directory: Path) -> dict[str, bytes]:
+    _plain_directory(directory)
+    if {entry.name for entry in directory.iterdir()} != _BUNDLE_SHA256.keys():
+        raise ValueError("Unexpected bridge files")
+    content = {}
+    for name, digest in _BUNDLE_SHA256.items():
+        path = directory / name
+        _plain_file(path)
+        with path.open("rb") as file:
+            data = file.read(65537)
+        if len(data) > 65536 or hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("Bridge file changed")
+        content[name] = data
+    manifest = json.loads(content["module.json"])
+    permissions = manifest["permissions"]
+    telemetry = permissions["telemetry"]
+    if (
+        manifest["id"] != "wingman-nav" or manifest["run"] != {"script": "main.js"}
+        or manifest["icon"] != "icon.svg" or set(permissions) != {"telemetry", "link", "actions"}
+        or permissions["link"] is not True or permissions["actions"] is not True
+        or len(telemetry) != len(_TELEMETRY) or set(telemetry) != _TELEMETRY
+    ):
+        raise ValueError("Bridge permissions changed")
+    return content
+
+
+def _modules_directory() -> Path:
+    return _local_app_data() / "Packages" / _PRODUCTS["mfd"].family / "LocalState" / "modules"
+
+
+def _stage_new_bridge(modules: Path, content: dict[str, bytes]) -> None:
+    _plain_directory(modules)
+    stage = Path(mkdtemp(prefix="wingman-nav-stage-", dir=modules.parent))
+    try:
+        _plain_directory(stage)
+        for name, data in content.items():
+            with (stage / name).open("xb") as file:
+                file.write(data)
+        _verified_bundle(stage)
+        _plain_directory(modules)
+        # On Windows rename fails if the destination already exists.
+        stage.rename(modules / "wingman-nav")
+    finally:
+        try:
+            _plain_directory(stage)
+            for name in content:
+                (stage / name).unlink(missing_ok=True)
+            stage.rmdir()
+        except OSError:
+            pass
+
+
+def install_bridge() -> str:
+    """Stage the fixed bridge into the Store app's data directory after consent."""
+    if os.name != "nt":
+        return _UNSUPPORTED
+    if not app_version("mfd"):
+        return "Install VerseMFD from Microsoft Store first."
+    try:
+        content = _verified_bundle(_BUNDLE)
+    except (OSError, ValueError):
+        return "The bundled Wingman Navigation files could not be verified. Use a verified copy of the module."
+    try:
+        modules = _modules_directory()
+        _plain_directory(modules.parent)
+    except FileNotFoundError:
+        return "Open VerseMFD once, then ask to install Wingman Navigation again."
+    except (AttributeError, OSError):
+        return "Wingman Navigation could not verify the VerseMFD add-ons folder."
+    try:
+        _plain_directory(modules)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return "Wingman Navigation could not verify the VerseMFD add-ons folder."
+    destination = modules / "wingman-nav"
+    try:
+        _verified_bundle(destination)
+        return "Wingman Navigation is already staged. " + _REVIEW
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError):
+        return "An existing Wingman Navigation module differs. Review it before trying again."
+    try:
+        modules.mkdir(exist_ok=True)
+        _stage_new_bridge(modules, content)
+        _verified_bundle(destination)
+    except (OSError, ValueError):
+        return "Wingman Navigation staging could not be verified. Review existing add-ons before trying again."
+    return "Wingman Navigation is staged. " + _REVIEW
+
+
+def setup_status() -> str:
+    """Report the next setup step without making changes."""
+    if os.name != "nt":
+        return _UNSUPPORTED
+    missing = [product.name for app, product in _PRODUCTS.items() if not app_version(app)]
+    if missing:
+        return "Install " + " and ".join(missing) + " from Microsoft Store."
+    try:
+        _verified_bundle(_modules_directory() / "wingman-nav")
+    except FileNotFoundError:
+        return "VerseGuide Desktop and VerseMFD are installed. Ask to install Wingman Navigation."
+    except (AttributeError, OSError, ValueError):
+        return "Review the existing Wingman Navigation add-on before pairing."
+    return READY_TO_PAIR

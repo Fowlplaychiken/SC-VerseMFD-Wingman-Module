@@ -1,0 +1,233 @@
+"""Short, authenticated, same-PC conversations with the official VerseMFD app."""
+
+from __future__ import annotations
+
+import asyncio
+import ctypes
+from ctypes import wintypes
+from dataclasses import dataclass, field
+import json
+import logging
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import stat
+import struct
+
+try:
+    # Custom dependencies are in the Wingman import path during skill loading.
+    from websockets.asyncio.client import connect
+except ImportError:
+    connect = None
+
+ID = "wingman-nav"
+FAMILY = "VerseGuide.VerseMFD_3xejh9t981ba0"
+APP = "Wingman Navigation"
+PANELS = ("guide", "route", "card", "extra1", "extra2")
+_MAX = 8192
+_LOG = logging.Logger("wingman_navigation.private", level=logging.CRITICAL + 1)
+_LOG.addHandler(logging.NullHandler())
+_LOG.propagate = False
+
+
+class NotReady(Exception):
+    """Contains only a fixed message suitable for the installed user."""
+
+
+class _Invalid(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Link:
+    port: int
+    token: str = field(repr=False)
+
+
+def _check(ok):
+    if not ok:
+        raise _Invalid()
+
+
+def _unique(items):
+    out = {}
+    for k, v in items:
+        _check(k not in out)
+        out[k] = v
+    return out
+
+
+def _invalid_number(_):
+    raise _Invalid()
+
+
+def _object(text):
+    _check(type(text) is str and 0 < len(text) <= _MAX)
+    data = json.loads(text, object_pairs_hook=_unique, parse_constant=_invalid_number)
+    _check(type(data) is dict)
+    return data
+
+
+def read_link() -> Link:
+    """A local link is an app-owned capability. Never log it or run its start field."""
+    base = Path(os.environ["LOCALAPPDATA"])
+    _check(base.is_absolute())
+    path = base
+    try:
+        for part in ("Packages", FAMILY, "LocalState", "links", ID + ".json"):
+            path /= part
+            info = path.lstat()
+            _check(not stat.S_ISLNK(info.st_mode) and
+                   not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+        _check(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= _MAX)
+        with path.open("rb") as f:
+            desc = _object(f.read(_MAX + 1).decode("utf-8-sig"))
+    except FileNotFoundError:
+        raise NotReady("Open VerseMFD. In Add-ons, review VerseGuide and Wingman Navigation.") from None
+    _check(desc.get("app") == "VerseMFD" and desc.get("module") == ID)
+    port, token = desc.get("port"), desc.get("token")
+    _check(type(port) is int and 29610 <= port <= 29629)
+    _check(type(token) is str and re.fullmatch(r"[a-fA-F0-9]{32}", token))
+    return Link(port, token)
+
+
+def _owner_pid(server_port, client_port):
+    # IPv4 TCP_TABLE_OWNER_PID_CONNECTIONS. Match the actual connected pair,
+    # not an unrelated listener that previously held the same port.
+    table = ctypes.WinDLL("iphlpapi").GetExtendedTcpTable
+    table.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD), wintypes.BOOL,
+                      wintypes.DWORD, ctypes.c_int, wintypes.DWORD]
+    table.restype = wintypes.DWORD
+    size = wintypes.DWORD()
+    for _ in range(3):
+        _check(size.value <= 8 * 1024 * 1024)
+        buffer = ctypes.create_string_buffer(size.value) if size.value else None
+        code = table(buffer, ctypes.byref(size), False, socket.AF_INET, 4, 0)
+        if code == 122:  # The system-wide connection count can change between calls.
+            continue
+        _check(code == 0 and buffer is not None and len(buffer) >= 4)
+        count, = struct.unpack_from("<I", buffer)
+        _check(count * 24 + 4 <= len(buffer))
+        for idx in range(count):
+            state, local, lp, remote, rp, pid = struct.unpack_from("<I4sH2x4sH2xI", buffer, 4 + 24 * idx)
+            if (state == 5 and local == remote == socket.inet_aton("127.0.0.1")
+                    and socket.ntohs(lp) == server_port and socket.ntohs(rp) == client_port):
+                return pid
+        break
+    raise _Invalid()
+
+
+def verify_peer(server_port: int, client_port: int) -> None:
+    """Only the Microsoft Store VerseMFD package may receive the saved token."""
+    pid = _owner_pid(server_port, client_port)
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.GetPackageFamilyName.argtypes = [
+        wintypes.HANDLE, ctypes.POINTER(wintypes.UINT), wintypes.LPWSTR
+    ]
+    kernel.GetPackageFamilyName.restype = wintypes.LONG
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    handle = kernel.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+    _check(handle)
+    try:
+        n = wintypes.UINT(128)
+        buf = ctypes.create_unicode_buffer(n.value)
+        _check(kernel.GetPackageFamilyName(handle, ctypes.byref(n), buf) == 0 and buf.value == FAMILY)
+    finally:
+        kernel.CloseHandle(handle)
+
+
+async def _exchange(ws, kind, **args):
+    nonce = secrets.token_hex(16)
+    await ws.send(json.dumps({"t": kind, "v": 1, "nonce": nonce, **args}))
+    result = _object(await ws.recv())
+    _check(type(result.get("v")) is int and result["v"] == 1 and result.get("nonce") == nonce)
+    if kind == "nav.read":
+        _check(result.get("t") == "nav.state" and type(result.get("values")) is dict)
+        return result["values"]
+    _check(result.get("t") == "nav.result" and result.get("status") in (
+        "sent", "already", "refused", "unavailable", "uncertain"))
+    return result["status"]
+
+
+@dataclass(frozen=True)
+class Display:
+    panel: str  # One overlay or the explicit 'clear' operation
+    visible: bool | None = None
+
+    def __post_init__(self):
+        if not ((self.panel in PANELS and type(self.visible) is bool) or
+                (self.panel == "clear" and self.visible is None)):
+            raise ValueError("Invalid navigation display request")
+
+    def matches(self, values):
+        if values.get("link.connected") is not True:
+            return False
+        if self.panel == "clear":
+            return values.get("route.active") is False
+        key = "overlay." + self.panel
+        return values.get(key + ".available") is True and values.get(key + ".visible") is self.visible
+
+
+async def request(action: Display | None = None, *, current=lambda: True):
+    """Read once or dispatch once then verify. The credential never reaches an LLM."""
+    dispatched = False
+    sock = None
+    try:
+        if connect is None:
+            raise NotReady("Reinstall the Wingman Navigation release with its dependencies.")
+        async with asyncio.timeout(3.5):
+            link = await asyncio.to_thread(read_link)
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.setblocking(False)
+            await asyncio.get_running_loop().sock_connect(sock, ("127.0.0.1", link.port))
+            await asyncio.to_thread(verify_peer, link.port, sock.getsockname()[1])
+            async with connect(
+                f"ws://127.0.0.1:{link.port}/", sock=sock, proxy=None, compression=None,
+                max_size=_MAX, max_queue=2, ping_interval=None, open_timeout=1.2,
+                close_timeout=0.2, logger=_LOG,
+            ) as ws:
+                sock = None  # The WebSocket transport owns it now.
+                await ws.send(json.dumps({"t": "hello", "app": APP, "token": link.token}))
+                first = _object(await ws.recv())
+                if first.get("t") == "denied":
+                    raise NotReady("Check Wingman Navigation under VerseMFD Add-ons.")
+                _check(first.get("t") == "welcome" and first.get("app") == "VerseMFD"
+                       and first.get("module") == ID and first.get("port") == link.port)
+                if action is None:
+                    return await _exchange(ws, "nav.read")
+                _check(isinstance(action, Display))
+                if not current():
+                    return "expired"
+                dispatched = True
+                if action.panel == "clear":
+                    result = await _exchange(ws, "nav.clear")
+                else:
+                    result = await _exchange(ws, "nav.display", panel=action.panel, visible=action.visible)
+                if result != "sent":
+                    return result
+                # A command receipt proves only delivery, never a visible change.
+                for delay in (.12, .26, .45, .50):
+                    if not current():
+                        break
+                    await asyncio.sleep(delay)
+                    if action.matches(await _exchange(ws, "nav.read")):
+                        return "confirmed"
+                return "uncertain"
+    except NotReady:
+        raise
+    except ConnectionRefusedError:
+        if not dispatched:
+            raise NotReady("Open VerseMFD and check the Wingman Navigation add-on.") from None
+        return "uncertain"
+    except Exception:
+        if dispatched:
+            return "uncertain"
+        raise NotReady("Navigation link unavailable. Check the two VerseMFD add-ons.") from None
+    finally:
+        if sock is not None:
+            sock.close()

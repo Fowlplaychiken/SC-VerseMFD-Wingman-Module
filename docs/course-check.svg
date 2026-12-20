@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Wingman Navigation, an example course check</title>
+  <desc id="desc">At heading 355 degrees, a turn of 17 degrees to the right brings the pilot across north onto heading 012, with 3.4 kilometers left.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="0.4">
+      <stop stop-color="#102941"/><stop offset="1" stop-color="#071423"/>
+    </linearGradient>
+    <radialGradient id="face">
+      <stop stop-color="#144253"/><stop offset="1" stop-color="#0c2538"/>
+    </radialGradient>
+    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#80b6d4" opacity=".24"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" rx="22" fill="url(#sky)"/>
+  <rect width="1200" height="320" rx="22" fill="url(#dots)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g transform="translate(179 160)">
+      <circle r="132" fill="url(#face)" stroke="#345269" stroke-width="2"/>
+      <circle r="116" stroke="#6197aa" fill="none"/>
+      <circle r="67" stroke="#285060" stroke-dasharray="4 6" fill="none"/>
+      <g stroke-width="2" stroke="#80adbb">
+      <path d="M0 -94V-110" transform="rotate(0)"/>
+      <path d="M0 -103V-110" transform="rotate(10)"/>
+      <path d="M0 -103V-110" transform="rotate(20)"/>
+      <path d="M0 -94V-110" transform="rotate(30)"/>
+      <path d="M0 -103V-110" transform="rotate(40)"/>
+      <path d="M0 -103V-110" transform="rotate(50)"/>
+      <path d="M0 -94V-110" transform="rotate(60)"/>
+      <path d="M0 -103V-110" transform="rotate(70)"/>
+      <path d="M0 -103V-110" transform="rotate(80)"/>
+      <path d="M0 -94V-110" transform="rotate(90)"/>
+      <path d="M0 -103V-110" transform="rotate(100)"/>
+      <path d="M0 -103V-110" transform="rotate(110)"/>
+      <path d="M0 -94V-110" transform="rotate(120)"/>
+      <path d="M0 -103V-110" transform="rotate(130)"/>
+      <path d="M0 -103V-110" transform="rotate(140)"/>
+      <path d="M0 -94V-110" transform="rotate(150)"/>
+      <path d="M0 -103V-110" transform="rotate(160)"/>
+      <path d="M0 -103V-110" transform="rotate(170)"/>
+      <path d="M0 -94V-110" transform="rotate(180)"/>
+      <path d="M0 -103V-110" transform="rotate(190)"/>
+      <path d="M0 -103V-110" transform="rotate(200)"/>
+      <path d="M0 -94V-110" transform="rotate(210)"/>
+      <path d="M0 -103V-110" transform="rotate(220)"/>
+      <path d="M0 -103V-110" transform="rotate(230)"/>
+      <path d="M0 -94V-110" transform="rotate(240)"/>
+      <path d="M0 -103V-110" transform="rotate(250)"/>
+      <path d="M0 -103V-110" transform="rotate(260)"/>
+      <path d="M0 -94V-110" transform="rotate(270)"/>
+      <path d="M0 -103V-110" transform="rotate(280)"/>
+      <path d="M0 -103V-110" transform="rotate(290)"/>
+      <path d="M0 -94V-110" transform="rotate(300)"/>
+      <path d="M0 -103V-110" transform="rotate(310)"/>
+      <path d="M0 -103V-110" transform="rotate(320)"/>
+      <path d="M0 -94V-110" transform="rotate(330)"/>
+      <path d="M0 -103V-110" transform="rotate(340)"/>
+      <path d="M0 -103V-110" transform="rotate(350)"/>
+      </g>
+      <g fill="#b9cfdd" font-size="17" font-weight="600" text-anchor="middle">
+        <text y="-76" x="0">N</text><text x="84" y="6">E</text>
+        <text y="88">S</text><text x="-84" y="6">W</text>
+      </g>
+      <path d="M-11 -125 A125 125 0 0 1 26 -122" stroke="#f5c168" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M-9 -107L0 0" stroke="#d4e5ed" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M0 0L22 -105" stroke="#69e3c2" stroke-width="3"/>
+      <path d="M24 -114l6 12-10 6-6-13z" fill="#69e3c2"/>
+      <path d="M0 -25L16 19L0 12L-16 19Z" fill="#eefaff" transform="rotate(-5)"/>
+    </g>
+    <text x="365" y="74" font-size="19" font-weight="700" letter-spacing="3" fill="#7ce6cf">WINGMAN NAVIGATION</text>
+    <text x="363" y="136" font-size="45" font-weight="700" fill="#f2fbff">“Which way do I turn?”</text>
+    <g transform="translate(367 162)" fill="none" stroke="#35576b"><path d="M0 0H763"/></g>
+    <g fill="#b5cfde" font-size="17" font-weight="600" letter-spacing="1.8">
+      <text x="366" y="206">TURN</text><text x="621" y="206">HEADING</text><text x="866" y="206">REMAINING</text>
+    </g>
+    <g font-size="42" font-weight="600" fill="#f2fbff">
+      <text x="363" y="259" fill="#ffcf82">Right 17°</text>
+      <text x="618" y="259" fill="#82ebd2">012°</text>
+      <text x="864" y="259">3.4 km</text>
+    </g>
+  </g>
+</svg>

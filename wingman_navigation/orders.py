@@ -1,0 +1,166 @@
+"""Interpret one player request. Only complete, positive orders can change an app."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+import time
+
+from .destinations import destination
+
+REPORTS = frozenset(("course", "heading", "distance", "arrival", "daylight",
+                     "status", "terrain", "eta", "fix"))
+PAGES = {
+    "map": "https://verseguide.com/search",
+    "nyx": "https://verseguide.com/location/NYX/I#globe",
+    "radar": "https://verseguide.com/tools/addons",
+}
+_APPS = {"versemfd": "mfd", "verseguide": "guide", "verseguide desktop": "guide"}
+_PANELS = {
+    "directions": "route", "route": "route", "navigation overlay": "route",
+    "heading guide": "guide", "heading overlay": "guide", "heading bar": "guide",
+    "location card": "card", "location overlay": "card",
+    "first extra overlay": "extra1", "extra overlay one": "extra1", "extra overlay 1": "extra1",
+    "second extra overlay": "extra2", "extra overlay two": "extra2", "extra overlay 2": "extra2",
+}
+_QUESTIONS = {
+    "course": ("course check", "which way", "which way to go", "which way do i turn",
+               "which way to my destination", "which way to the destination", "read my course",
+               "what's my course correction", "which way should i turn",
+               "am i on course", "am i on track", "how far off course am i", "give me directions",
+               "read my directions", "give me a course correction", "how far should i turn"),
+    "heading": ("target heading", "destination bearing", "what heading do i need",
+                "what is my bearing to the destination", "what's my destination bearing"),
+    "arrival": ("arrival check", "are we there yet", "is my destination above or below me",
+                "how far above the destination am i", "how far below the destination am i"),
+    "distance": ("distance to destination", "how far to the destination", "how much farther",
+                 "how far do we have to go", "how far is my destination", "distance remaining",
+                 "how far to my destination", "how far to go", "how far away is my destination"),
+    "daylight": ("daylight check", "how much daylight is left", "when is sunset", "when is sunrise",
+                 "is it daylight", "is it dark outside", "how long until sunset"),
+    "fix": ("how old is my position", "how old is my fix", "last fix", "check my position fix"),
+    "eta": ("when will we arrive", "what's my route eta", "time to destination", "route eta"),
+    "terrain": ("check terrain", "terrain check", "any terrain warnings"),
+    "status": ("check navigation", "navigation status", "connection status", "are you connected"),
+}
+
+
+@dataclass(frozen=True)
+class Intent:
+    kind: str
+    item: str = ""
+
+
+def normalize(message: str, *, pilot: str = "") -> str | None:
+    if type(message) is not str or not 0 < len(message) <= 180:
+        return None
+    text = " ".join(message.casefold().replace("’", "'").split()).rstrip(".!?")
+    text = re.sub(r"^(?:(?:hey|ok|okay|please)[,!: ]+)+", "", text)
+    if isinstance(pilot, str) and pilot.strip():
+        name = " ".join(pilot.casefold().replace("’", "'").split())
+        if name not in ("no", "do not", "don't", "never", "cancel", "stop"):
+            address = re.escape(name) + ("s?" if name == "starbuck" else "")
+            text = re.sub(r"^" + address + r"[,!: ]+", "", text)
+    text = re.sub(r"^(?:(?:please|navigator)[,!: ]+)+", "", text)
+    text = re.sub(r"(?:,? please|,? thanks)$", "", text)
+    text = re.sub(r"^(?:can|could|would) you (?:please )?", "", text)
+    text = re.sub(r"\bverse ?(?:m ?f ?d|em ef dee)\b", "versemfd", text)
+    text = re.sub(r"\bverse guide\b", "verseguide", text)
+    # A quoted example, conditional instruction or two requests are not an order.
+    if not re.fullmatch(r"[a-z0-9 ']+", text):
+        return None
+    return text
+
+
+def parse(message: str, *, pilot: str = "") -> Intent | None:
+    text = normalize(message, pilot=pilot)
+    if not text:
+        return None
+    if text in {"set up navigation", "setup navigation", "check navigation setup",
+                "set up verseguide", "navigation setup", "how do i set up navigation"}:
+        return Intent("setup")
+    if text in {"install the navigation bridge", "install wingman navigation",
+                "install navigation bridge", "install the versemfd bridge"}:
+        return Intent("bridge")
+    if text in {"how do i set a destination", "how do i plot a route", "navigation help",
+                "how do i get directions", "how do i get a position fix"}:
+        return Intent("help")
+    if text in {"open the nyx one map", "open the nyx 1 map", "open nyx one in verseguide",
+                "open nyx i in verseguide", "open the nyx i map", "open nyx 1 in verseguide"}:
+        return Intent("page", "nyx")
+    if text in {"open verseguide search", "open the verseguide map", "open verseguide map"}:
+        return Intent("page", "map")
+    if text in {"open the radar catalog", "open the verseguide add ons",
+                "open verseguide add ons", "open the planetary radar catalog"}:
+        return Intent("page", "radar")
+    if text in {"add verse planetary radar", "install verse planetary radar",
+                "install planetary radar", "add planetary radar"}:
+        return Intent("radar")
+    if text in {"check planetary radar", "check planetary radar setup", "check my planetary radar",
+                "check radar setup", "planetary radar status", "is my planetary radar on",
+                "why can't i see the planetary radar", "why is my planetary radar missing"}:
+        return Intent("radar_status")
+    if text in {"clear my verseguide route", "clear the verseguide route", "clear verseguide directions",
+                "clear verseguide route", "cancel my verseguide directions"}:
+        return Intent("clear")
+    if text in {"confirm clear verseguide route", "confirm clear my verseguide route"}:
+        return Intent("confirm", "clear")
+    for label, app in _APPS.items():
+        if text in ("install " + label, "get " + label):
+            return Intent("install", app)
+        if text == "confirm install " + label:
+            return Intent("confirm", app)
+        if text in ("open " + label, "launch " + label, "start " + label,
+                    "connect " + label, "sign in to " + label):
+            return Intent("open", app)
+    display = re.fullmatch(
+        r"(show|hide|turn on|turn off) (?:my |the )?(?:verseguide )?([a-z0-9 ]+)", text
+    )
+    if display:
+        action = "show" if display[1] in ("show", "turn on") else "hide"
+        if display[2] in ("planetary radar", "verse planetary radar"):
+            return Intent(action, "radar")
+        if display[2] in _PANELS:
+            return Intent(action, _PANELS[display[2]])
+    name = destination(text)
+    if name:
+        return Intent("destination", name)
+    text = text.removeprefix("verseguide ")
+    for topic in REPORTS:
+        if text == topic or text in _QUESTIONS[topic]:
+            return Intent("read", topic)
+    return None
+
+
+class Orders:
+    """Retain a bounded intent only. Confirmation belongs to the very next turn."""
+
+    def __init__(self):
+        self.current = None
+        self.pending = None
+        self.revision = 0
+        self.used = False
+        self.started = 0.0
+
+    def hear(self, message, *, pilot=""):
+        self.revision += 1
+        self.used = False
+        self.started = time.monotonic()
+        self.current = parse(message, pilot=pilot)
+        pending, self.pending = self.pending, None
+        if self.current and self.current.kind == "confirm":
+            if (not pending or pending[0] != self.current.item
+                    or not 0 <= self.started - pending[1] <= 45):
+                self.current = Intent("unmatched")
+
+    def take(self, suggested: str):
+        # A model, memory entry or timer cannot supply an action. A second call
+        # in the same turn cannot consume an old confirmation or repeat a change.
+        if self.used or not 0 <= time.monotonic() - self.started <= 15:
+            return None
+        self.used = True
+        intent = self.current
+        if intent and intent.kind in ("install", "clear"):
+            self.pending = (intent.item or "clear", time.monotonic())
+        # Never coerce a negated, unmatched or compound utterance into a query.
+        return intent
