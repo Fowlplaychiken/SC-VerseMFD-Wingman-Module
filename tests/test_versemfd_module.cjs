@@ -94,8 +94,8 @@ test("replies once to an exact request from the current named local connection",
   app.close(5);
   app.read(5);
   assert.deepEqual(app.sent, [
-    { t: "nav.state", v: 1, nonce: request.nonce, values: {} },
-    { t: "nav.state", v: 1, nonce: request.nonce, values: {} }
+    { t: "nav.state", v: 1, controls: 2, nonce: request.nonce, values: {} },
+    { t: "nav.state", v: 1, controls: 2, nonce: request.nonce, values: {} }
   ]);
 });
 
@@ -152,6 +152,31 @@ test("filters and masks deltas, preserves current state across clients, and clea
 function controlRequest(t, serial, fields = {}) {
   return { t, v: 1, nonce: serial.toString(16).padStart(32, "0"), ...fields };
 }
+
+test("only the official grouped display and last location operations are forwarded", () => {
+  const app = start();
+  app.update({ "link.connected": true, "overlay.card.available": true,
+    "overlay.card.visible": false, "overlay.route.available": true, "overlay.route.visible": true });
+  function send(id, kind, fields={}) {
+    app.open(id);
+    app.read(id, controlRequest(kind, id, fields));
+    return app.sent.at(-1).status;
+  }
+  const hide = { panel: "all", visible: false };
+  assert.equal(send(1, "nav.display", hide), "unavailable");
+  app.update({ "overlay.guide.available": false, "overlay.extra1.available": false,
+               "overlay.extra2.available": false });
+  assert.equal(send(2, "nav.display", hide), "sent");
+  app.update({ "overlay.route.visible": false });
+  assert.equal(send(3, "nav.display", hide), "already");
+  assert.equal(send(4, "nav.recall"), "sent");
+  app.update({ "overlay.card.available": false });
+  assert.equal(send(5, "nav.recall"), "unavailable");
+  assert.deepEqual(app.commands.map(item => item.action), [
+    { plugin: "verseguide", command: "overlay.set", args: hide },
+    { plugin: "verseguide", command: "card.show_last", args: {} }
+  ]);
+});
 
 test("runs only the explicit fixed commands, at most one per named local connection", () => {
   const app = start();

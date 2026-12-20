@@ -45,11 +45,17 @@ _REVIEW = "Open or restart VerseMFD. In Add-ons, review Wingman Navigation's per
 READY_TO_PAIR = "Wingman Navigation is ready for pairing. " + _REVIEW
 _MAX_GUIDE_SETTINGS_BYTES = 1024 * 1024
 _BUNDLE = Path(__file__).absolute().parent / "wingman-nav"
-_BUNDLE_SHA256 = {
+_PREVIOUS_SHA256 = {
     "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
     "main.js": "b327f175b4fc240c5df68a867e55434c15c73deec1afb416a888c049f792725e",
     "icon.svg": "651218bbcc7a51797bce66e01653bd7bacc1264aa65c7eb298d0e0e72983462b",
 }
+_BUNDLE_SHA256 = {
+    "module.json": "19f3835a044d361b97d535ed66e06ae9370349e26618d29cc70db2af56c57d22",
+    "main.js": "960ff83b4e46d6d0a9340fae49284c0489a6735eefb61dbde39619f449d1e742",
+    "icon.svg": _PREVIOUS_SHA256["icon.svg"],
+}
+_UPDATE = "Say update the navigation bridge, then restart VerseMFD."
 _TELEMETRY = {
     "plugins.verseguide." + suffix
     for suffix in (
@@ -398,12 +404,13 @@ def local_api_status() -> bool | None:
     return enabled if isinstance(enabled, bool) else None
 
 
-def _verified_bundle(directory: Path) -> dict[str, bytes]:
+def _verified_bundle(directory: Path, expected=None) -> dict[str, bytes]:
+    expected = _BUNDLE_SHA256 if expected is None else expected
     _plain_directory(directory)
-    if {entry.name for entry in directory.iterdir()} != _BUNDLE_SHA256.keys():
+    if {entry.name for entry in directory.iterdir()} != expected.keys():
         raise ValueError("Unexpected bridge files")
     content = {}
-    for name, digest in _BUNDLE_SHA256.items():
+    for name, digest in expected.items():
         path = directory / name
         _plain_file(path)
         with path.open("rb") as file:
@@ -450,7 +457,42 @@ def _stage_new_bridge(modules: Path, content: dict[str, bytes]) -> None:
             pass
 
 
-def install_bridge() -> str:
+def _previous_bridge(directory: Path) -> bool:
+    try:
+        _verified_bundle(directory, _PREVIOUS_SHA256)
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def _upgrade_bridge(modules: Path, content: dict[str, bytes]) -> str:
+    # Keep rollback outside the directory VerseMFD scans. Windows renames
+    # refuse an existing target, including a prior backup or a new add-on.
+    destination = modules / "wingman-nav"
+    backup = modules.parent / "wingman-nav-backup-0.1.0"
+    try:
+        _verified_bundle(destination, _PREVIOUS_SHA256)
+        if destination.resolve() != destination or backup.resolve() != backup:
+            raise OSError("Unexpected add-on path")
+        destination.rename(backup)
+    except (OSError, ValueError):
+        return "Couldn't save the prior bridge. I left the existing add-on alone."
+    try:
+        _verified_bundle(backup, _PREVIOUS_SHA256)
+        _stage_new_bridge(modules, content)
+        _verified_bundle(destination)
+    except (OSError, ValueError):
+        try:
+            _plain_directory(modules)
+            _verified_bundle(backup, _PREVIOUS_SHA256)
+            backup.rename(destination)
+        except (OSError, ValueError):
+            return "Check the Wingman Navigation add-on and its backup before continuing."
+        return "The update failed. I restored the previous navigation bridge."
+    return "Navigation bridge updated. " + _REVIEW
+
+
+def install_bridge(*, update=False) -> str:
     """Stage the fixed bridge into the Store app's data directory after consent."""
     if os.name != "nt":
         return _UNSUPPORTED
@@ -480,6 +522,8 @@ def install_bridge() -> str:
     except FileNotFoundError:
         pass
     except (OSError, ValueError):
+        if _previous_bridge(destination):
+            return _upgrade_bridge(modules, content) if update is True else _UPDATE
         return "An existing Wingman Navigation module differs. Review it before trying again."
     try:
         modules.mkdir(exist_ok=True)
@@ -498,9 +542,17 @@ def setup_status() -> str:
     if missing:
         return "Install " + " and ".join(missing) + " from Microsoft Store."
     try:
-        _verified_bundle(_modules_directory() / "wingman-nav")
+        destination = _modules_directory() / "wingman-nav"
+    except (AttributeError, OSError, ValueError):
+        return "Check the VerseMFD installation before pairing."
+    try:
+        _verified_bundle(destination)
     except FileNotFoundError:
         return "VerseGuide Desktop and VerseMFD are installed. Ask to install Wingman Navigation."
-    except (AttributeError, OSError, ValueError):
+    except ValueError:
+        if _previous_bridge(destination):
+            return _UPDATE
+        return "Review the existing Wingman Navigation add-on before pairing."
+    except (AttributeError, OSError):
         return "Review the existing Wingman Navigation add-on before pairing."
     return READY_TO_PAIR

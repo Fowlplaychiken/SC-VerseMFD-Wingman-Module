@@ -141,13 +141,15 @@ def verify_peer(server_port: int, client_port: int) -> None:
         kernel.CloseHandle(handle)
 
 
-async def _exchange(ws, kind, **args):
+async def _exchange(ws, kind, *, require_controls=False, **args):
     nonce = secrets.token_hex(16)
     await ws.send(json.dumps({"t": kind, "v": 1, "nonce": nonce, **args}))
     result = _object(await ws.recv())
     _check(type(result.get("v")) is int and result["v"] == 1 and result.get("nonce") == nonce)
     if kind == "nav.read":
         _check(result.get("t") == "nav.state" and type(result.get("values")) is dict)
+        if require_controls and (type(result.get("controls")) is not int or result["controls"] != 2):
+            raise NotReady("Update the navigation bridge and restart VerseMFD.")
         return result["values"]
     _check(result.get("t") == "nav.result" and result.get("status") in (
         "sent", "already", "refused", "unavailable", "uncertain"))
@@ -156,21 +158,38 @@ async def _exchange(ws, kind, **args):
 
 @dataclass(frozen=True)
 class Display:
-    panel: str  # One overlay or the explicit 'clear' operation
+    panel: str
     visible: bool | None = None
+    toggle: bool = False
 
     def __post_init__(self):
-        if not ((self.panel in PANELS and type(self.visible) is bool) or
-                (self.panel == "clear" and self.visible is None)):
+        if type(self.toggle) is not bool or type(self.panel) is not str:
             raise ValueError("Invalid navigation display request")
+        if self.panel in PANELS + ("all",):
+            valid = self.visible is None if self.toggle else type(self.visible) is bool
+        else:
+            valid = self.panel in ("clear", "last") and self.visible is None and not self.toggle
+        if not valid:
+            raise ValueError("Invalid navigation display request")
+
+    def selected(self, values):
+        if values.get("link.connected") is not True:
+            return ()
+        names = PANELS if self.panel == "all" else ("card" if self.panel == "last" else self.panel,)
+        if any(type(values.get(f"overlay.{name}.available")) is not bool for name in names):
+            return ()
+        return tuple(name for name in names if values[f"overlay.{name}.available"])
 
     def matches(self, values):
         if values.get("link.connected") is not True:
             return False
         if self.panel == "clear":
             return values.get("route.active") is False
-        key = "overlay." + self.panel
-        return values.get(key + ".available") is True and values.get(key + ".visible") is self.visible
+        names = self.selected(values)
+        visible = True if self.panel == "last" else self.visible
+        return bool(names) and visible is not None and all(
+            values.get(f"overlay.{name}.visible") is visible for name in names
+        )
 
 
 async def request(action: Display | None = None, *, current=lambda: True):
@@ -203,9 +222,26 @@ async def request(action: Display | None = None, *, current=lambda: True):
                 _check(isinstance(action, Display))
                 if not current():
                     return "expired"
+                selected = ()
+                toggle = action.toggle
+                if toggle or action.panel in ("all", "last"):
+                    before = await _exchange(ws, "nav.read", require_controls=True)
+                    selected = action.selected(before)
+                    if not selected:
+                        return "unavailable"
+                    if toggle:
+                        # Resolve a toggle to one idempotent set. Never invert again after a lost receipt.
+                        shown = [before.get(f"overlay.{name}.visible") for name in selected]
+                        if any(type(value) is not bool for value in shown):
+                            return "unavailable"
+                        action = Display(action.panel, not any(shown))
+                    if not current():
+                        return "expired"
                 dispatched = True
                 if action.panel == "clear":
                     result = await _exchange(ws, "nav.clear")
+                elif action.panel == "last":
+                    result = await _exchange(ws, "nav.recall")
                 else:
                     result = await _exchange(ws, "nav.display", panel=action.panel, visible=action.visible)
                 if result != "sent":
@@ -215,7 +251,12 @@ async def request(action: Display | None = None, *, current=lambda: True):
                     if not current():
                         break
                     await asyncio.sleep(delay)
-                    if action.matches(await _exchange(ws, "nav.read")):
+                    after = await _exchange(ws, "nav.read")
+                    if selected and action.selected(after) != selected:
+                        return "uncertain"
+                    if action.matches(after):
+                        if toggle:
+                            return "shown" if action.visible else "hidden"
                         return "confirmed"
                 return "uncertain"
     except NotReady:

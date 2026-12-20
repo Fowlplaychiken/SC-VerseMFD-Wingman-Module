@@ -16,10 +16,15 @@ from wingman_navigation import transport as t
 
 class TransportTests(unittest.TestCase):
     def test_reject_unknown_operations_and_truthy_strings(self):
-        for panel, visible in (("clear", False), ("all", True), ("card", 1), ("route", None)):
+        for panel, visible in (("clear", False), ("last", True), ("all", None), ("card", 1), ("route", None)):
             with self.assertRaises(ValueError):
                 t.Display(panel, visible)
         self.assertFalse(t.Display("clear").matches({"route.active": False}))
+        self.assertFalse(t.Display("all", False).matches({"link.connected": True}))
+        with self.assertRaises(ValueError):
+            t.Display("clear", toggle=True)
+        with self.assertRaises(ValueError):
+            t.Display("route", True, toggle=True)
 
     def test_descriptor_validation(self):
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, LOCALAPPDATA=folder):
@@ -55,7 +60,7 @@ class TransportTests(unittest.TestCase):
 
 
 class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
-    async def exchange(self, action=None, *, outcome="normal", current=lambda: True):
+    async def exchange(self, action=None, *, outcome="normal", current=lambda: True, states=None):
         self.calls = []
         finished = asyncio.Event()
 
@@ -73,6 +78,8 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
                         reply.update(t="nav.state", values={"link.connected": True,
                                      "overlay.route.available": True, "overlay.route.visible": False,
                                      "route.active": False})
+                        if states:
+                            reply.update(controls=2, values=states.pop(0))
                     elif outcome == "lost":
                         await ws.close()
                         break
@@ -103,6 +110,41 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
         self.assertIs(self.calls[0]["visible"], False)
         self.assertEqual(await self.exchange(t.Display("clear")), "confirmed")
         self.assertEqual([r["t"] for r in self.calls], ["nav.clear", "nav.read"])
+
+    async def test_group_toggle_uses_one_explicit_set_and_checks_the_same_overlays(self):
+        before = {"link.connected": True, "overlay.route.available": True,
+                  "overlay.route.visible": False, "overlay.guide.available": True,
+                  "overlay.guide.visible": True, "overlay.card.available": False,
+                  "overlay.extra1.available": False, "overlay.extra2.available": False}
+        after = {**before, "overlay.guide.visible": False}
+        toggle = t.Display("all", toggle=True)
+        self.assertEqual(await self.exchange(toggle, states=[before, after]), "hidden")
+        self.assertEqual([r["t"] for r in self.calls], ["nav.read", "nav.display", "nav.read"])
+        self.assertEqual(self.calls[1]["panel"], "all")
+        self.assertIs(self.calls[1]["visible"], False)
+        changed = {**after, "overlay.route.available": False}
+        self.assertEqual(await self.exchange(toggle, states=[before, changed]), "uncertain")
+        self.assertEqual(sum(r["t"] == "nav.display" for r in self.calls), 1)
+        visible = {**before, "overlay.route.visible": True}
+        self.assertEqual(await self.exchange(toggle, states=[after, visible]), "shown")
+        self.assertIs(self.calls[1]["visible"], True)
+        self.assertEqual(await self.exchange(t.Display("all", False), states=[before, after]), "confirmed")
+
+    async def test_recall_and_skip_if_unknown_changed_or_old(self):
+        before = {"link.connected": True, "overlay.card.available": True}
+        self.assertEqual(await self.exchange(t.Display("last"), states=[
+            before, {**before, "overlay.card.visible": True}]), "confirmed")
+        self.assertEqual([r["t"] for r in self.calls], ["nav.read", "nav.recall", "nav.read"])
+        for action in (t.Display("card", toggle=True), t.Display("all", False)):
+            self.assertEqual(await self.exchange(action, states=[before]), "unavailable")
+            self.assertEqual([r["t"] for r in self.calls], ["nav.read"])
+        with self.assertRaisesRegex(t.NotReady, "Update the navigation bridge"):
+            await self.exchange(t.Display("last"))
+        self.assertEqual([r["t"] for r in self.calls], ["nav.read"])
+        alive = iter((True, False))
+        result = await self.exchange(t.Display("last"), states=[before], current=lambda: next(alive))
+        self.assertEqual(result, "expired")
+        self.assertEqual([r["t"] for r in self.calls], ["nav.read"])
 
     async def test_no_retry_or_inferred_success(self):
         for mode, expected in (("no", "refused"), ("lost", "uncertain"), ("different", "uncertain")):

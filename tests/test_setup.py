@@ -1,5 +1,6 @@
 """Exercise installer decisions without running WinGet, Store, or any app."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -155,6 +156,31 @@ def test_bridge_stages_exact_bundle_and_leaves_other_add_ons(stage):
     assert "ready for pairing" in setup.setup_status()
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_upgrade_retains_prior_version_outside_modules_and_rolls_back_on_failure(stage, monkeypatch, fail):
+    bundle, modules = stage
+    installed = modules / "wingman-nav"
+    backup = modules.parent / "wingman-nav-backup-0.1.0"
+    shutil.copytree(bundle, installed)
+    old = installed / "main.js"
+    old.write_bytes(b"// previous test version")
+    monkeypatch.setattr(setup, "_PREVIOUS_SHA256", {
+        **setup._BUNDLE_SHA256, "main.js": hashlib.sha256(old.read_bytes()).hexdigest()})
+    assert "update the navigation bridge" in setup.setup_status()
+    assert "update the navigation bridge" in setup.install_bridge()
+    assert not backup.exists()
+    if fail:
+        monkeypatch.setattr(setup, "_stage_new_bridge", Mock(side_effect=OSError()))
+        assert "restored" in setup.install_bridge(update=True)
+        assert setup._previous_bridge(installed) and not backup.exists()
+    else:
+        assert "bridge updated" in setup.install_bridge(update=True)
+        assert setup._previous_bridge(backup)
+        assert setup._verified_bundle(installed) == setup._verified_bundle(bundle)
+        assert "already staged" in setup.install_bridge(update=True)
+    assert list(modules.iterdir()) == [installed]
+
+
 def test_bridge_does_not_replace_existing_different_or_partial_files(stage):
     _, modules = stage
     existing = modules / "wingman-nav"
@@ -162,6 +188,7 @@ def test_bridge_does_not_replace_existing_different_or_partial_files(stage):
     private = existing / "module.json"
     private.write_text('{"id":"different"}', encoding="utf-8")
     assert "existing Wingman Navigation module differs" in setup.install_bridge()
+    assert "existing Wingman Navigation module differs" in setup.install_bridge(update=True)
     assert private.read_text(encoding="utf-8") == '{"id":"different"}'
     assert {entry.name for entry in existing.iterdir()} == {"module.json"}
 
