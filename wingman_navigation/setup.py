@@ -41,7 +41,8 @@ _INSUFFICIENT_BUFFER = 122
 _TERMS_OR_NO_SOURCE = {0x8A150012, 0x8A150041, 0x8A150042, 0x8A150046}
 _UNSUPPORTED = "Wingman Navigation setup is available on Windows."
 _UNVERIFIED = "Windows could not verify the installation. Check Microsoft Store before trying again."
-_REVIEW = "Open or restart VerseMFD. In Add-ons, review Wingman Navigation's permissions and allow it if you agree."
+_REVIEW = ("Restart VerseMFD. In Add-ons, then Modules, review Wingman Navigation's permissions "
+           "and the VerseGuide add-on. Choose Allow and start if you agree.")
 READY_TO_PAIR = "Wingman Navigation is ready for pairing. " + _REVIEW
 _MAX_GUIDE_SETTINGS_BYTES = 1024 * 1024
 _BUNDLE = Path(__file__).absolute().parent / "wingman-nav"
@@ -293,7 +294,26 @@ def open_app(app: str) -> str:
         return f"Windows could not open {product.name}. Open it from Start."
     if app == "guide":
         return "VerseGuide Desktop started. Check the system tray for its Connect screen."
-    return "VerseMFD started. Check Add-ons for Wingman Navigation."
+    return "VerseMFD started. Check Add-ons, then Modules, for Wingman Navigation."
+
+
+def open_navigation(current) -> str:
+    """Open only the two known Store apps on an explicit, still-current turn."""
+    if os.name != "nt":
+        return _UNSUPPORTED
+    apps = ("guide", "mfd")
+    missing = [_PRODUCTS[key].name for key in apps if not app_version(key)]
+    if missing:
+        return "Install " + " and ".join(missing) + " from Microsoft Store first."
+    for key in apps:
+        if not current():
+            return "Navigation startup interrupted."
+        product = _PRODUCTS[key]
+        try:
+            _activate(f"{product.family}!{product.application}")
+        except (AttributeError, OSError):
+            return f"Windows couldn't open {product.name}. Open it from Start."
+    return "Opened VerseGuide Desktop and VerseMFD. Say check navigation setup to verify the link."
 
 
 def _local_app_data() -> Path:
@@ -376,9 +396,14 @@ def _radar_slot(settings) -> str | None:
     cards = [overlay.get("card") for overlay in overlays]
     if any(card is not None and not isinstance(card, str) for card in cards):
         return None
-    if cards.count("planetary-radar") != 1:
-        return None
-    return ("extra1", "extra2")[cards.index("planetary-radar")]
+    if cards.count("planetary-radar") == 1:
+        return ("extra1", "extra2")[cards.index("planetary-radar")]
+    if cards.count("planetary-radar") == 2:
+        # A disabled card can remain saved. Only prefer an unambiguous active slot.
+        for index in (0, 1):
+            if overlays[index].get("on") is True and overlays[1-index].get("on") is False:
+                return ("extra1", "extra2")[index]
+    return None
 
 
 def radar_setup(preference: str) -> tuple[str | None, str]:
@@ -388,12 +413,13 @@ def radar_setup(preference: str) -> tuple[str | None, str]:
     settings = _guide_settings()
     slot = _radar_slot(settings) if preference == "auto" else preference
     if not slot:
-        return None, "Assign Planetary Radar to one extra overlay in VerseGuide Desktop settings."
+        return None, "In VerseGuide Desktop settings, select Planetary Radar under Card for one extra overlay."
     extras = settings.get("extra_overlays") if settings else None
     index = 0 if slot == "extra1" else 1
     if isinstance(extras, list) and len(extras) == 2 and isinstance(extras[index], dict):
         if extras[index].get("on") is False:
-            return slot, f"In VerseGuide Desktop settings, turn on Extra overlay {index + 1}."
+            card = "Planetary Radar" if preference == "auto" else "your radar"
+            return slot, f"In VerseGuide Desktop settings, open Extra overlay {index + 1} and select {card} under Card."
     return slot, ""
 
 

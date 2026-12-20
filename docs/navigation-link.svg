@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="246" viewBox="0 0 1200 246"
+     role="img" aria-labelledby="title desc">
+  <title id="title">How Wingman Navigation connects on one Windows PC</title>
+  <desc id="desc">VerseGuide Desktop holds the route and draws the cards.
+    The VerseGuide and Wingman Navigation add-ons in VerseMFD link Desktop to Wingman.
+    Wingman speaks the readings and takes your requests.</desc>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".5">
+      <stop stop-color="#102a3f"/>
+      <stop offset="1" stop-color="#091929"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="244" rx="24" fill="url(#panel)" stroke="#385e71" stroke-width="2"/>
+
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <path d="M56 61V35H442M758 35H1144V61" stroke="#557c8d" stroke-width="2" fill="none"/>
+    <text x="600" y="42" fill="#bbd8e7" font-size="19" letter-spacing="3" font-weight="700">ONE WINDOWS PC</text>
+
+    <!-- Readings flow to Wingman. The pilot's display requests travel back. -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M273 103H527M673 103H927" stroke="#5fcbb9" stroke-width="2"/>
+      <path d="M284 94L273 103 284 112M516 94L527 103 516 112
+               M684 94L673 103 684 112M916 94L927 103 916 112" stroke="#83ead3" stroke-width="3"/>
+      <g fill="#0b1f30" stroke="#487086" stroke-width="2">
+        <circle cx="200" cy="103" r="43"/>
+        <circle cx="600" cy="103" r="43"/>
+        <circle cx="1000" cy="103" r="43"/>
+      </g>
+
+      <!-- A waypoint and a plotted track -->
+      <g transform="translate(200 103)" stroke-width="3.5">
+        <path d="M-11 20H10Q21 20 21 13T10 6H-9Q-21 6 -21 -2T-12 -10" stroke="#80eed2"/>
+        <circle cx="-16" cy="20" r="4" stroke="#80eed2"/>
+        <path d="M10 -3Q-1 -15 -1 -20A11 11 0 0 1 21 -20Q21 -15 10 -3Z" stroke="#ffd08a"/>
+        <circle cx="10" cy="-20" r="3.5" fill="#ffd08a"/>
+      </g>
+
+      <!-- The two add-ons in VerseMFD -->
+      <g transform="translate(600 103)" stroke-width="4">
+        <path d="M-5 12H-13A12 12 0 0 1 -13 -12H-5" stroke="#80eed2"/>
+        <path d="M5 -12H13A12 12 0 0 1 13 12H5" stroke="#ffd08a"/>
+        <path d="M-10 0H10" stroke="#e9fbff"/>
+      </g>
+
+      <!-- The same voice mark used on the example course check -->
+      <g transform="translate(1000 103)" stroke-width="4" stroke="#80eed2">
+        <path d="M-24 -4V4M-16 -12V12M-8 -22V22M0 -9V9M8 -17V17M16 -7V7M24 -3V3"/>
+      </g>
+    </g>
+
+    <g font-size="28" font-weight="700" fill="#f1f9ff">
+      <text x="200" y="183">VerseGuide Desktop</text>
+      <text x="600" y="183">VerseMFD</text>
+      <text x="1000" y="183">Wingman</text>
+    </g>
+    <g font-size="22" fill="#bdd8e7">
+      <text x="200" y="216">Route and overlay cards</text>
+      <text x="600" y="216">Two local add-ons</text>
+      <text x="1000" y="216">Spoken reports</text>
+    </g>
+  </g>
+</svg>

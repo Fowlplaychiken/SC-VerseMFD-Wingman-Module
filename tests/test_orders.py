@@ -11,6 +11,10 @@ class OrderTests(unittest.TestCase):
         for phrase, wanted in (
             ("Hey Orion, could you please hide the directions?", Intent("hide", "route")),
             ("Open Verse M F D", Intent("open", "mfd")),
+            ("Hey Orion, start navigation.", Intent("start")),
+            ("Please open the navigation apps", Intent("start")),
+            ("Start my navigation displays", Intent("start")),
+            ("Open Verse Guide Desktop and Verse M F D.", Intent("start")),
             ("What’s my destination bearing?", Intent("read", "heading")),
             ("When is sunset?", Intent("read", "daylight")),
             ("Show the planetary radar.", Intent("show", "radar")),
@@ -34,6 +38,8 @@ class OrderTests(unittest.TestCase):
             "Show heading and install VerseMFD", "Never show the location card.",
             "Remind me to hide the directions", "Why did you hide the directions?",
             "Don't give me directions", "Open VerseGuide https://example.org",
+            "Don't start navigation", "Start navigation and clear my route",
+            "Open navigation apps at 9", "Start navigation to Orison",
             None, "hide " * 200,
         ):
             queue.hear(phrase)

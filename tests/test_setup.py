@@ -116,6 +116,32 @@ def test_win_get_options_do_not_use_shell_or_console(monkeypatch, tmp_path):
     assert setup._official_store_source(executable)
 
 
+def test_start_navigation_opens_only_the_two_registered_apps(monkeypatch):
+    monkeypatch.setattr(setup, "app_version", VERSIONS.get)
+    activated = []
+    monkeypatch.setattr(setup, "_activate", activated.append)
+    assert setup.open_navigation(lambda: True).startswith("Opened VerseGuide Desktop and VerseMFD")
+    assert activated == [
+        "VerseGuide.VerseGuideDesktop_3xejh9t981ba0!VerseGuideDesktop",
+        "VerseGuide.VerseMFD_3xejh9t981ba0!VerseMFD",
+    ]
+    activated.clear()
+    assert "interrupted" in setup.open_navigation(lambda: not activated)
+    assert len(activated) == 1
+    activated.clear()
+    monkeypatch.setattr(setup, "app_version", {"guide": VERSIONS["guide"]}.get)
+    assert setup.open_navigation(lambda: True).startswith("Install VerseMFD")
+    assert not activated
+
+
+def test_start_navigation_reports_partial_launch_and_stops(monkeypatch):
+    monkeypatch.setattr(setup, "app_version", VERSIONS.get)
+    activate = Mock(side_effect=[None, OSError("private detail")])
+    monkeypatch.setattr(setup, "_activate", activate)
+    assert setup.open_navigation(lambda: True) == "Windows couldn't open VerseMFD. Open it from Start."
+    assert activate.call_count == 2
+
+
 def test_open_app_uses_only_fixed_registered_aumid(monkeypatch):
     monkeypatch.setattr(setup, "app_version", VERSIONS.get)
     activate = Mock()
@@ -230,6 +256,10 @@ def guide_settings(monkeypatch, tmp_path):
     ([{"card": "planetary-radar", "on": False}, {"card": "other"}], "extra1"),
     ([{}, {"card": "planetary-radar", "on": True}], "extra2"),
     ([{"card": "planetary-radar"}, {"card": "planetary-radar", "on": False}], None),
+    ([{"card": "planetary-radar", "on": False}, {"card": "planetary-radar", "on": True}], "extra2"),
+    ([{"card": "planetary-radar", "on": True}, {"card": "planetary-radar", "on": False}], "extra1"),
+    ([{"card": "planetary-radar", "on": True}, {"card": "planetary-radar", "on": True}], None),
+    ([{"card": "planetary-radar", "on": 1}, {"card": "planetary-radar", "on": False}], None),
     ([{"card": "Planetary-Radar"}, {"card": "other"}], None),
     ([{"card": "planetary-radar"}], None),
     ([{"card": "planetary-radar"}, {"card": True}], None),
@@ -246,7 +276,10 @@ def test_radar_setup_reports_the_specific_disabled_slot(guide_settings, index):
     extras[index] = {"card": "planetary-radar", "on": False}
     guide_settings.write_text(json.dumps({"extra_overlays": extras}), encoding="utf-8")
     slot = f"extra{index + 1}"
-    assert setup.radar_setup("auto") == (slot, f"In VerseGuide Desktop settings, turn on Extra overlay {index + 1}.")
+    assert setup.radar_setup("auto") == (
+        slot, f"In VerseGuide Desktop settings, open Extra overlay {index + 1} and select Planetary Radar under Card."
+    )
+    assert "select your radar under Card" in setup.radar_setup(slot)[1]
     assert setup.radar_setup("unassigned")[0] is None
     extras[index]["on"] = True
     guide_settings.write_text(json.dumps({"extra_overlays": extras}), encoding="utf-8")

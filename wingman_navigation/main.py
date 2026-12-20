@@ -46,7 +46,7 @@ def _open_page(item: str, *, saved=None) -> str:
                 return "Install VerseGuide Desktop first."
             # The published link opens VerseGuide's own review. It doesn't approve it.
             os.startfile(_RADAR)
-            return "Review Planetary Radar in VerseGuide. Assign it to Extra overlay one."
+            return "Review Planetary Radar in VerseGuide. In Settings, choose it under Extra overlay one, Card."
         os.startfile(PAGES[item])
     except (OSError, KeyError):
         return "Open VerseGuide and choose your destination or add-on."
@@ -224,6 +224,8 @@ class WingmanNavigation(Skill):
             return await asyncio.to_thread(setup.install_app, item)
         if kind == "open":
             return await asyncio.to_thread(setup.open_app, item)
+        if kind == "start":
+            return await asyncio.to_thread(setup.open_navigation, current)
         if kind == "bridge":
             return await asyncio.to_thread(setup.install_bridge)
         if kind == "update":

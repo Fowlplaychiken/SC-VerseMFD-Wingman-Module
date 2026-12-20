@@ -78,6 +78,10 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
     text = normalize(message, pilot=pilot)
     if not text:
         return None
+    if text in {"start navigation", "start my navigation apps", "start both navigation apps",
+                "open navigation apps", "open the navigation apps", "start my navigation displays",
+                "open verseguide and versemfd", "open verseguide desktop and versemfd"}:
+        return Intent("start")
     if text in {"set up navigation", "setup navigation", "check navigation setup",
                 "set up verseguide", "navigation setup", "how do i set up navigation"}:
         return Intent("setup")
