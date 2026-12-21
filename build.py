@@ -107,7 +107,7 @@ def build_display(wheel: bytes, dest: Path, *, templates_only: bool = False) -> 
         raise ValueError("Invalid display")
     manifest = {
         "format": 1, "id": "flight-deck", "kind": "mfd", "app": "1.0.11",
-        "name": display["name"], "version": "0.1.4", "author": display["author"],
+        "name": display["name"], "version": "0.1.5", "author": display["author"],
         "description": display["description"], "license": display["license"],
         "needs": [
             {"kind": "module", "id": "verseguide", "version": "0.3.7"},
@@ -137,7 +137,7 @@ def build_crew(dest: Path, *, marketplace: bool = False) -> Path:
     manifest = {
         "format": 1, "kind": "mfd", "app": "1.0.12",
         "id": "crew-deck-market" if marketplace else "crew-deck",
-        "version": "0.1.0", "author": base["author"], "license": base["license"],
+        "version": "0.1.1", "author": base["author"], "license": base["license"],
         "name": "Crew Deck", "description": "Four optional Flight Deck layouts with Voice Comms.",
         "needs": [
             {"kind": "module", "id": "verseguide", "version": "0.3.7"},

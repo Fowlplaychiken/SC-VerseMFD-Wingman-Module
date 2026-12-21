@@ -79,7 +79,9 @@ def templates() -> dict[str, dict]:
                 "design_portrait": False,
                 "look": deepcopy(base["look"]),
                 "tabs": True,
-                "tabs_side": "",
+                # Keep phone navigation clear of the Home indicator. VerseMFD
+                # sizes the tab strip independently of the instruments.
+                **({"tabs_side": "top", "tabs_size": 3} if phone else {"tabs_side": ""}),
                 "swipe": True,
                 "scale": 1,
                 "header": "",

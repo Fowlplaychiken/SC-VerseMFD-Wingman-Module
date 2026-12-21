@@ -1,6 +1,6 @@
 # Flight Deck
 
-[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.16) · [Navigation guide](../docs/guide.md)
+[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/displays-v0.1.5) · [Navigation guide](../docs/guide.md)
 
 ![Example of the six controls you can resize separately on the Wingman page.](../docs/flight-deck.svg)
 
@@ -15,7 +15,7 @@ In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD 
 | --- | --- |
 | **Flight Deck** | One screen. It switches pages as you fly, land, jump or go on foot. |
 | **Pilot** and **Operations** | Two independent screens. All 15 tabs are identical. Keep one on Flight while you check Nav, Jobs or Crew on the other. |
-| **Compact** | A landscape phone. Switch between Wilma and timers, radio, warning lights and vitals, or shields and ship warnings. |
+| **Compact** | Four large tabs along the top of a landscape phone. Check warnings, timers, music, vitals and ship status. |
 
 ## Pair over Wi-Fi
 
@@ -23,6 +23,8 @@ In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD 
 2. Open the address shown in your device’s browser, enter the pairing code and select a display. On iPhone, use Safari and **Share → Add to Home Screen**. If available, turn on **Open as Web App**. Open the new icon and pair there if asked.
 3. Hold an empty part of the display to choose **Keep the screen on**. Full screen may need a tap after the PC restarts. Use a charger during long sessions.
 4. Start in landscape at 100% text size. If the screens switch together, press and hold the display, choose **Pick another MFD** and select a different one.
+
+**Already have a phone display?** Create a new **Compact** or [**Crew Compact**](crew-deck.md) from the updated templates. Pick it on the phone before removing your old display. On VerseMFD 1.0.13 the large tabs sit above the instruments, clear of the Home indicator. You can also swipe sideways between pages.
 
 ## Add Discord audio
 
