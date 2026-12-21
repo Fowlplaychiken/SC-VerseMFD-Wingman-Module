@@ -86,8 +86,8 @@ class StationTests(unittest.TestCase):
         roles = templates()
         used = []
         for key, titles in (
-            ("starbuck-pilot", ["Flight", "HUD", "Combat", "Land", "Quantum", "Assists"]),
-            ("starbuck-ops", ["Nav", "Route", "Jobs", "Systems", "Mining", "Salvage",
+            ("starbuck-pilot", ["Flight", "HUD", "Watch", "Combat", "Land", "Quantum", "Assists"]),
+            ("starbuck-ops", ["Nav", "Route", "Jobs", "Wingman", "Systems", "Mining", "Salvage",
                               "Crew", "On foot", "Info"]),
             ("starbuck-phone", ["Wilma", "Radio", "Stations", "Status"]),
         ):
@@ -95,35 +95,49 @@ class StationTests(unittest.TestCase):
             self.assertEqual([p["name"] for p in pages], titles)
             for page in pages:
                 page_id = page["id"]
-                if page_id == "phone-status":
+                if page_id.startswith("phone-"):
                     self.assertEqual(key, "starbuck-phone")
+                    continue
+                if page_id == "watch":
+                    self.assertEqual(key, "starbuck-pilot")
+                    self.assertEqual(page["panels"], ["ship-status-shields", "ship-status-warnings",
+                                                      "wingman-wilma", "wingman-timers"])
+                    self.assertEqual(page["trees"]["wide"]["root"]["shares"], [6, 4])
                     continue
                 used.append(page_id)
                 expected = original[page_id]
-                if key == "starbuck-phone":
-                    expected["trees"]["wide"]["shape"] = 16 / 9
                 if page_id == "session":
                     expected["name"] = "Info"
                 self.assertEqual(page, expected)
         self.assertCountEqual(used, original.keys())
 
-    def test_phone_keeps_each_deck_full_size_and_status_read_only(self):
+    def test_phone_pairs_native_cards_and_keeps_status_read_only(self):
         pages = templates()["starbuck-phone"]["mfd"]["pages"]
-        for page, folder in zip(pages, ("alerts", "controls", "stations")):
-            deck = json.loads((PANELS / folder / "panel.json").read_text(encoding="utf-8"))
-            self.assertEqual(deck["size"], [16, 9])
-            self.assertEqual(page["panels"], [deck["id"]])
-            self.assertEqual(page["sizes"], {deck["id"]: deck["size"]})
-            self.assertEqual(page["trees"]["wide"], {"shape": 16 / 9, "root": deck["id"]})
+        for page, names in zip(pages, (("wilma", "timers"), ("radio", "volume"), ("presets", "chatter"))):
+            ids = ["wingman-" + name for name in names]
+            self.assertEqual(page["panels"], ids)
+            self.assertEqual(page["trees"]["wide"]["shape"], 16 / 9)
+            row = page["trees"]["wide"]["root"]
+            self.assertEqual(row["row"], ids)
+            self.assertEqual(row["shares"], [page["sizes"][panel][0] for panel in ids])
+            self.assertTrue(row["pin"])
             commands = set()
-            for taps, width, height in phone_buttons(deck["widgets"]):
-                self.assertGreaterEqual(width, 100)
-                self.assertGreaterEqual(height, 48)
-                self.assertEqual(len(taps), 1)
-                self.assertEqual(taps[0]["plugin"], "wingman-controls")
-                commands.add(taps[0]["command"])
+            for folder, key, share in zip(names, ids, row["shares"]):
+                card = json.loads((PANELS / folder / "panel.json").read_text(encoding="utf-8"))
+                self.assertEqual(card["id"], key)
+                for nominal, placed in zip(card["size"], page["sizes"][key]):
+                    self.assertLessEqual(nominal / 2, placed)
+                    self.assertLessEqual(placed, 2 * nominal)
+                # Conservative landscape phone body with the tab and title already removed.
+                width = 590 * share / sum(row["shares"]) - 16
+                for taps, w, h in phone_buttons(card["widgets"], width, 196):
+                    self.assertGreaterEqual(w, 82)
+                    self.assertGreaterEqual(h, 48)
+                    self.assertEqual(len(taps), 1)
+                    self.assertEqual(taps[0]["plugin"], "wingman-controls")
+                    commands.add(taps[0]["command"])
             self.assertTrue(commands)
-            if folder == "alerts":
+            if page["id"] == "phone-wilma":
                 self.assertTrue({"timer_5", "timer_15", "timers_status", "wilma_status"} <= commands)
         status = pages[-1]
         panels = ["ship-status-shields", "ship-status-warnings"]

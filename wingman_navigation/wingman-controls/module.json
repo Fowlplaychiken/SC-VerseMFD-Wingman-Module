@@ -1,7 +1,7 @@
 {
   "id": "wingman-controls",
   "name": "Wingman Controls",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Fowlplaychiken",
   "contact": "unexpectedinquisition@gmail.com",
   "license": "GPL-3.0-only",
@@ -26,6 +26,96 @@
       "path": "status",
       "type": "text",
       "label": "Last reply"
+    },
+    {
+      "path": "reply.controls",
+      "type": "text",
+      "label": "Wingman Controls reply"
+    },
+    {
+      "path": "state.controls",
+      "type": "text",
+      "label": "Wingman Controls link"
+    },
+    {
+      "path": "reply.stations",
+      "type": "text",
+      "label": "Stations & Comms reply"
+    },
+    {
+      "path": "state.stations",
+      "type": "text",
+      "label": "Stations & Comms link"
+    },
+    {
+      "path": "reply.alerts",
+      "type": "text",
+      "label": "Wilma & Timers reply"
+    },
+    {
+      "path": "state.alerts",
+      "type": "text",
+      "label": "Wilma & Timers link"
+    },
+    {
+      "path": "reply.radio",
+      "type": "text",
+      "label": "SC Radio reply"
+    },
+    {
+      "path": "state.radio",
+      "type": "text",
+      "label": "SC Radio link"
+    },
+    {
+      "path": "reply.volume",
+      "type": "text",
+      "label": "Volume reply"
+    },
+    {
+      "path": "state.volume",
+      "type": "text",
+      "label": "Volume link"
+    },
+    {
+      "path": "reply.presets",
+      "type": "text",
+      "label": "Stations reply"
+    },
+    {
+      "path": "state.presets",
+      "type": "text",
+      "label": "Stations link"
+    },
+    {
+      "path": "reply.wilma",
+      "type": "text",
+      "label": "Wailing Wilma reply"
+    },
+    {
+      "path": "state.wilma",
+      "type": "text",
+      "label": "Wailing Wilma link"
+    },
+    {
+      "path": "reply.timers",
+      "type": "text",
+      "label": "Timers reply"
+    },
+    {
+      "path": "state.timers",
+      "type": "text",
+      "label": "Timers link"
+    },
+    {
+      "path": "reply.chatter",
+      "type": "text",
+      "label": "Radio Chatter reply"
+    },
+    {
+      "path": "state.chatter",
+      "type": "text",
+      "label": "Radio Chatter link"
     },
     {
       "path": "available.play_default",

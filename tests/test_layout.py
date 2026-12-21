@@ -69,23 +69,24 @@ class LayoutTests(unittest.TestCase):
         self.assertFalse(self.mfd["design_portrait"])
         self.assertTrue(self.mfd["tabs"] and self.mfd["swipe"])
         self.assertEqual(len(self.pages), len(self.mfd["pages"]))
-        self.assertEqual(len(self.pages), 18)
+        self.assertEqual(len(self.pages), 16)
         self.assertEqual(self.pages["hud"]["panels"], ["fleetyards-hud"])
         all_ids = {panel for page in self.pages.values() for panel in page["sizes"]}
-        wingman = set()
-        for name in ("controls", "stations", "alerts"):
-            page = self.pages[f"wingman-{name}-page"]
-            deck = f"wingman-{name}-deck"
-            self.assertEqual(page["panels"], [deck])
-            self.assertEqual(page["sizes"][deck], [16, 9])
-            wingman.add(deck)
+        page = self.pages["wingman"]
+        wingman = {"wingman-" + name for name in ("radio", "volume", "presets", "wilma", "timers", "chatter")}
+        self.assertEqual(set(page["panels"]), wingman)
+        for card in wingman:
+            src = TEMPLATE.parents[1] / "wingman_navigation" / "wingman-controls" / "panels"
+            descriptor = json.loads((src / card.removeprefix("wingman-") / "panel.json").read_text(encoding="utf-8"))
+            self.assertEqual(descriptor["id"], card)
+            self.assertEqual(page["sizes"][card], descriptor["size"])
         navigation = self.pages["nav"]["panels"] + self.pages["route"]["panels"]
         self.assertCountEqual(navigation, GUIDE)
         self.assertEqual(all_ids, STOCK | GUIDE | wingman | {"fleetyards-hud"})
 
     def test_fast_access_and_context_specific_controls(self):
-        self.assertEqual([p["name"] for p in self.mfd["pages"][:8]],
-                         ["Flight", "HUD", "Radio", "Stations", "Wilma", "Nav", "Route", "Jobs"])
+        self.assertEqual([p["name"] for p in self.mfd["pages"][:6]],
+                         ["Flight", "HUD", "Wingman", "Nav", "Route", "Jobs"])
         self.assertEqual(self.pages["jobs"]["panels"][0], "session-contract")
         self.assertGreater(self.pages["jobs"]["sizes"]["session-contract"][1],
                            self.pages["quantum"]["sizes"]["session-contract"][1])

@@ -1,0 +1,154 @@
+{
+  "format": 3,
+  "id": "wingman-volume",
+  "name": "Wingman · Volume",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "size": [4, 5],
+  "needs": "",
+  "title": "VOLUME",
+  "title_size": "M",
+  "icon": "waves",
+  "note": "{plugins.wingman-controls.state.volume}",
+  "look": [
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.volume",
+        "value": "READY"
+      },
+      "text": "accent"
+    },
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.volume",
+        "value": "OFF"
+      },
+      "text": "dim"
+    },
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.volume",
+        "value": "BUSY"
+      },
+      "text": "label"
+    },
+    {
+      "text": "warning"
+    }
+  ],
+  "widgets": [
+    {
+      "type": "text",
+      "rect": [0, 0, 1, 0.22],
+      "text": "{plugins.wingman-controls.reply.volume}",
+      "size": "M",
+      "wrap": true,
+      "align": "center",
+      "frame": false,
+      "look": [
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.volume",
+            "value": "CHECK"
+          },
+          "text": "warning"
+        },
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.volume",
+            "value": "WAITING"
+          },
+          "text": "accent"
+        },
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.volume",
+            "value": "OFF"
+          },
+          "text": "label"
+        },
+        {
+          "text": "label"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0, 0.26, 0.487, 0.35],
+      "label": "LOWER",
+      "icon": "wm-quieter",
+      "bind": "plugins.wingman-controls.available.quieter",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "quieter"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    },
+    {
+      "type": "button",
+      "rect": [0.512, 0.26, 0.487, 0.35],
+      "label": "RAISE",
+      "icon": "wm-louder",
+      "bind": "plugins.wingman-controls.available.louder",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "louder"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    },
+    {
+      "type": "button",
+      "rect": [0, 0.65, 0.487, 0.35],
+      "label": "MUTE",
+      "icon": "wm-mute",
+      "bind": "plugins.wingman-controls.available.mute",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "mute"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    },
+    {
+      "type": "button",
+      "rect": [0.512, 0.65, 0.487, 0.35],
+      "label": "UNMUTE",
+      "icon": "wm-unmute",
+      "bind": "plugins.wingman-controls.available.unmute",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "unmute"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    }
+  ],
+  "icons": {
+    "wm-quieter": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 11 H22 V13 H14 Z\"/></svg>",
+    "wm-louder": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 11 H17 V8 H19 V11 H22 V13 H19 V16 H17 V13 H14 Z\"/></svg>",
+    "wm-mute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 10 L16 8 L18.5 10.5 L21 8 L23 10 L20.5 12.5 L23 15 L21 17 L18.5 14.5 L16 17 L14 15 L16.5 12.5 Z\"/></svg>",
+    "wm-unmute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 9 V15 Q18 12 14 9 Z M16 6 Q23 12 16 18 L18 20 Q27 12 18 4 Z\"/></svg>"
+  }
+}
