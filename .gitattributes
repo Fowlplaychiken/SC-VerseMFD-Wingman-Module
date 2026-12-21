@@ -1,3 +1,7 @@
 * text=auto eol=lf
 wingman_navigation/wingman-nav/** -text
+wingman_navigation/wingman-controls/** -text
+# Match the published, hash-pinned Windows panel bytes on every checkout.
+wingman_navigation/wingman-controls/**/*.json -text whitespace=cr-at-eol
+wingman_navigation/wingman-flight/** -text
 *.png binary

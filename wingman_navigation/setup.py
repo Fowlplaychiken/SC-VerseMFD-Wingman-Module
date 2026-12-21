@@ -46,17 +46,40 @@ _REVIEW = ("Restart VerseMFD. In Add-ons, then Modules, review Wingman Navigatio
 READY_TO_PAIR = "Wingman Navigation is ready for pairing. " + _REVIEW
 _MAX_GUIDE_SETTINGS_BYTES = 1024 * 1024
 _BUNDLE = Path(__file__).absolute().parent / "wingman-nav"
+_CONTROL_BUNDLE = _BUNDLE.with_name("wingman-controls")
+_FLIGHT_BUNDLE = _BUNDLE.with_name("wingman-flight")
+_FLIGHT_PINS = {
+    "module.json": "810e9b556c357536610a8b5069a46478d062426949b3d02fd5d786b25f0092e3",
+    "main.js": "69848322f810284f2d1dd7e0f8e2829f501d1e9f6188762572c32044a442a44c",
+    "icon.svg": "0d36566323073091eecaa5a8fd6ec5de81545161efec8e6d012fd54a73c2f518",
+}
+_CONTROL_PINS = {
+    "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
+    "main.js": "1960c2e0cabfc509339d201aee1e066bd36a7756555251234fbae1a30574182a",
+    "module.json": "2cc55297cb47dad58f27a0e0c64cb105df66e6cda09cb7e0b2acf42ff00bc95e",
+    "panels/alerts/panel.json": "bf4bc0b2062d98d6665c742c6c2c4967bda179a0cda8a054d1a33c7a8854da5a",
+    "panels/controls/panel.json": "6bba0445f5d0f6917f4b1690ea379ca663d4c335999dc575e00aab8cee1e06ae",
+    "panels/stations/panel.json": "b726a4eb5b7488d3c848de22ef83bd02491588bd791f9a0d8ab05038231add36",
+}
 _PREVIOUS_SHA256 = {
     "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
     "main.js": "b327f175b4fc240c5df68a867e55434c15c73deec1afb416a888c049f792725e",
     "icon.svg": "651218bbcc7a51797bce66e01653bd7bacc1264aa65c7eb298d0e0e72983462b",
 }
-_BUNDLE_SHA256 = {
+_LOCAL_011_SHA256 = {
     "module.json": "19f3835a044d361b97d535ed66e06ae9370349e26618d29cc70db2af56c57d22",
     "main.js": "960ff83b4e46d6d0a9340fae49284c0489a6735eefb61dbde39619f449d1e742",
     "icon.svg": _PREVIOUS_SHA256["icon.svg"],
 }
+_BUNDLE_SHA256 = {
+    **_LOCAL_011_SHA256,
+    "module.json": "0f92da8a9431f4c21aefacd458d023f6641963e687a5d259db546c64e21e805e",
+}
 _UPDATE = "Say update the navigation bridge, then restart VerseMFD."
+_MARKETPLACE = (
+    "Check the VerseMFD Marketplace for an approved Wingman Navigation module. "
+    "Until it's approved, you can still use the tablet and VerseGuide overlays."
+)
 _TELEMETRY = {
     "plugins.verseguide." + suffix
     for suffix in (
@@ -430,10 +453,16 @@ def local_api_status() -> bool | None:
     return enabled if isinstance(enabled, bool) else None
 
 
-def _verified_bundle(directory: Path, expected=None) -> dict[str, bytes]:
+def _verified_bundle(directory: Path, expected=None, *, installed=False) -> dict[str, bytes]:
     expected = _BUNDLE_SHA256 if expected is None else expected
     _plain_directory(directory)
-    if {entry.name for entry in directory.iterdir()} != expected.keys():
+    names = {entry.name for entry in directory.iterdir()}
+    if installed and "vg-exempt.json" in names:
+        # Only VerseMFD can validate this receipt or decide to share live data.
+        # Never stage, copy, replace or infer access from it.
+        _plain_file(directory / "vg-exempt.json")
+        names.remove("vg-exempt.json")
+    if names != expected.keys():
         raise ValueError("Unexpected bridge files")
     content = {}
     for name, digest in expected.items():
@@ -461,6 +490,119 @@ def _modules_directory() -> Path:
     return _local_app_data() / "Packages" / _PRODUCTS["mfd"].family / "LocalState" / "modules"
 
 
+def _verified_controls(directory: Path, expected=None) -> dict[str, bytes]:
+    """No alternate scripts, junctions or user-supplied action definitions."""
+    _plain_directory(directory)
+    pins = dict(_CONTROL_PINS if expected is None else expected)
+    if (directory / "LICENSE").exists():
+        pins["LICENSE"] = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    tree = {directory: set()}
+    for name in pins:
+        current = directory
+        for part in name.split("/"):
+            tree.setdefault(current, set()).add(part)
+            current /= part
+    for folder, names in tree.items():
+        _plain_directory(folder)
+        if {entry.name for entry in folder.iterdir()} != names:
+            raise ValueError("Unexpected control files")
+    content = {}
+    for name, digest in pins.items():
+        path = directory / name
+        _plain_file(path)
+        with path.open("rb") as source:
+            data = source.read(65537)
+        if len(data) > 65536 or hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("Control file changed")
+        content[name] = data
+    return content
+
+
+def flight_installed() -> bool:
+    if os.name != "nt":
+        return False
+    try:
+        _verified_controls(_modules_directory() / "wingman-flight", _FLIGHT_PINS)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def controls_installed() -> bool:
+    if os.name != "nt":
+        return False
+    try:
+        _verified_controls(_modules_directory() / "wingman-controls")
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def install_controls() -> str:
+    """Stage an optional local panel pack. Only VerseMFD can grant its permissions."""
+    return _install_optional("Wingman Controls", _CONTROL_BUNDLE, _CONTROL_PINS,
+                             "Enable tablet controls on one Wingman.")
+
+
+def install_flight() -> str:
+    """The seat signal also works for a voice-only pilot with no tablet."""
+    return _install_optional("Wingman Flight", _FLIGHT_BUNDLE, _FLIGHT_PINS,
+                             "Enable Star Citizen telemetry for pilot checks.")
+
+
+def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
+    if os.name != "nt":
+        return _UNSUPPORTED
+    if not app_version("mfd"):
+        return "Install VerseMFD from Microsoft Store first."
+    review = f"In VerseMFD, review {label} under Add-ons. {hint}"
+    try:
+        modules = _modules_directory()
+        _plain_directory(modules.parent)
+        modules.mkdir(exist_ok=True)
+        _plain_directory(modules)
+        destination = modules / bundle.name
+        try:
+            _plain_mode(destination)
+        except FileNotFoundError:
+            pass
+        else:
+            try:
+                _verified_controls(destination, pins)
+            except (OSError, ValueError):
+                return f"An existing {label} add-on differs. I left it alone."
+            return f"{label} is installed. " + review
+        content = _verified_controls(bundle, pins)
+        stage = Path(mkdtemp(prefix=f"{bundle.name}-stage-", dir=modules.parent))
+        try:
+            _plain_directory(stage)
+            for name, data in content.items():
+                target = stage / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                _plain_directory(target.parent)
+                with target.open("xb") as file:
+                    file.write(data)
+            _verified_controls(stage, pins)
+            _plain_directory(modules)
+            # Windows rename refuses to replace an existing installation.
+            stage.rename(destination)
+        finally:
+            try:
+                _plain_directory(stage)
+                for name in content:
+                    _plain_directory((stage / name).parent)
+                    (stage / name).unlink(missing_ok=True)
+                for folder in ("panels/alerts", "panels/controls", "panels/stations", "panels", "."):
+                    if (stage / folder).is_dir():
+                        (stage / folder).rmdir()
+            except OSError:
+                pass
+        _verified_controls(destination, pins)
+    except (OSError, ValueError):
+        return f"Couldn't verify {label}. Check the VerseMFD add-ons folder."
+    return "Restart VerseMFD. " + review
+
+
 def _stage_new_bridge(modules: Path, content: dict[str, bytes]) -> None:
     _plain_directory(modules)
     stage = Path(mkdtemp(prefix="wingman-nav-stage-", dir=modules.parent))
@@ -483,34 +625,37 @@ def _stage_new_bridge(modules: Path, content: dict[str, bytes]) -> None:
             pass
 
 
-def _previous_bridge(directory: Path) -> bool:
-    try:
-        _verified_bundle(directory, _PREVIOUS_SHA256)
-    except (OSError, ValueError):
-        return False
-    return True
+def _previous_bridge(directory: Path) -> str | None:
+    for version, pin in (("0.1.1", _LOCAL_011_SHA256), ("0.1.0", _PREVIOUS_SHA256)):
+        try:
+            _verified_bundle(directory, pin)
+        except (OSError, ValueError):
+            continue
+        return version
+    return None
 
 
-def _upgrade_bridge(modules: Path, content: dict[str, bytes]) -> str:
+def _upgrade_bridge(modules: Path, content: dict[str, bytes], version: str) -> str:
     # Keep rollback outside the directory VerseMFD scans. Windows renames
     # refuse an existing target, including a prior backup or a new add-on.
     destination = modules / "wingman-nav"
-    backup = modules.parent / "wingman-nav-backup-0.1.0"
+    pin = {"0.1.0": _PREVIOUS_SHA256, "0.1.1": _LOCAL_011_SHA256}[version]
+    backup = modules.parent / ("wingman-nav-backup-" + version)
     try:
-        _verified_bundle(destination, _PREVIOUS_SHA256)
+        _verified_bundle(destination, pin)
         if destination.resolve() != destination or backup.resolve() != backup:
             raise OSError("Unexpected add-on path")
         destination.rename(backup)
     except (OSError, ValueError):
         return "Couldn't save the prior bridge. I left the existing add-on alone."
     try:
-        _verified_bundle(backup, _PREVIOUS_SHA256)
+        _verified_bundle(backup, pin)
         _stage_new_bridge(modules, content)
         _verified_bundle(destination)
     except (OSError, ValueError):
         try:
             _plain_directory(modules)
-            _verified_bundle(backup, _PREVIOUS_SHA256)
+            _verified_bundle(backup, pin)
             backup.rename(destination)
         except (OSError, ValueError):
             return "Check the Wingman Navigation add-on and its backup before continuing."
@@ -518,12 +663,20 @@ def _upgrade_bridge(modules: Path, content: dict[str, bytes]) -> str:
     return "Navigation bridge updated. " + _REVIEW
 
 
+def _needs_marketplace(version: str) -> bool:
+    # Windows Store registrations return four numeric components.
+    return tuple(map(int, version.split("."))) >= (1, 0, 12)
+
+
 def install_bridge(*, update=False) -> str:
     """Stage the fixed bridge into the Store app's data directory after consent."""
     if os.name != "nt":
         return _UNSUPPORTED
-    if not app_version("mfd"):
+    mfd = app_version("mfd")
+    if not mfd:
         return "Install VerseMFD from Microsoft Store first."
+    if _needs_marketplace(mfd):
+        return _MARKETPLACE
     try:
         content = _verified_bundle(_BUNDLE)
     except (OSError, ValueError):
@@ -543,13 +696,14 @@ def install_bridge(*, update=False) -> str:
         return "Wingman Navigation could not verify the VerseMFD add-ons folder."
     destination = modules / "wingman-nav"
     try:
-        _verified_bundle(destination)
+        _verified_bundle(destination, installed=True)
         return "Wingman Navigation is already staged. " + _REVIEW
     except FileNotFoundError:
         pass
     except (OSError, ValueError):
-        if _previous_bridge(destination):
-            return _upgrade_bridge(modules, content) if update is True else _UPDATE
+        previous = _previous_bridge(destination)
+        if previous:
+            return _upgrade_bridge(modules, content, previous) if update is True else _UPDATE
         return "An existing Wingman Navigation module differs. Review it before trying again."
     try:
         modules.mkdir(exist_ok=True)
@@ -564,7 +718,8 @@ def setup_status() -> str:
     """Report the next setup step without making changes."""
     if os.name != "nt":
         return _UNSUPPORTED
-    missing = [product.name for app, product in _PRODUCTS.items() if not app_version(app)]
+    versions = {key: app_version(key) for key in _PRODUCTS}
+    missing = [product.name for app, product in _PRODUCTS.items() if not versions[app]]
     if missing:
         return "Install " + " and ".join(missing) + " from Microsoft Store."
     try:
@@ -572,12 +727,19 @@ def setup_status() -> str:
     except (AttributeError, OSError, ValueError):
         return "Check the VerseMFD installation before pairing."
     try:
-        _verified_bundle(destination)
+        _verified_bundle(destination, installed=True)
     except FileNotFoundError:
+        if _needs_marketplace(versions["mfd"]):
+            return _MARKETPLACE
         return "VerseGuide Desktop and VerseMFD are installed. Ask to install Wingman Navigation."
     except ValueError:
-        if _previous_bridge(destination):
-            return _UPDATE
+        previous = _previous_bridge(destination)
+        if previous == "0.1.1":
+            # Identical runtime. Let the actual link prove access, including a
+            # time-limited developer grant. No reinstall for a contact change.
+            return READY_TO_PAIR
+        if previous:
+            return _MARKETPLACE if _needs_marketplace(versions["mfd"]) else _UPDATE
         return "Review the existing Wingman Navigation add-on before pairing."
     except (AttributeError, OSError):
         return "Review the existing Wingman Navigation add-on before pairing."

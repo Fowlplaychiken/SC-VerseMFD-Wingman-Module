@@ -1,12 +1,15 @@
-"""Build one reproducible Wingman add-on. Supply the pinned wheel to build offline."""
+"""Build the Wingman skill and two VerseMFD imports, optionally offline."""
 
 import argparse
 from hashlib import sha256
 from io import BytesIO
+import json
 from pathlib import Path, PurePosixPath
 import re
 import urllib.request
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from layout.stations import station_files
 
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "wingman_navigation"
@@ -22,7 +25,12 @@ def payload(wheel: bytes) -> dict[str, bytes]:
     files = {}
     for path in ("__init__.py", "default_config.yaml", "main.py", "navigation.py",
                  "transport.py", "local_voice.py", "orders.py", "setup.py", "direct.py",
-                 "destinations.py",
+                 "destinations.py", "tablet.py", "tablet_actions.py", "starmap.py",
+                 "events.py", "position.py", "flight.py", "director.py",
+                 "wingman-flight/main.js", "wingman-flight/icon.svg", "wingman-flight/module.json",
+                 "wingman-controls/main.js", "wingman-controls/icon.svg", "wingman-controls/module.json",
+                 "wingman-controls/panels/controls/panel.json", "wingman-controls/panels/alerts/panel.json",
+                 "wingman-controls/panels/stations/panel.json",
                  "wingman-nav/main.js", "wingman-nav/module.json", "wingman-nav/icon.svg"):
         data = (SKILL / path).read_bytes()
         if path.endswith(".py"):
@@ -30,6 +38,8 @@ def payload(wheel: bytes) -> dict[str, bytes]:
         files[path] = data
     for path in ("LICENSE", "README.md"):
         files[path] = (ROOT / path).read_bytes()
+    files["wingman-controls/LICENSE"] = files["LICENSE"]
+    files["wingman-flight/LICENSE"] = files["LICENSE"]
     with ZipFile(BytesIO(wheel)) as z:
         for item in z.infolist():
             path = PurePosixPath(item.filename)
@@ -51,25 +61,64 @@ def build(wheel: bytes, dest: Path) -> Path:
     namespace = "wingman_navigation_v" + version.replace(".", "_")
     files = {
         (f"dependencies/{namespace}/{name}" if name.endswith(".py")
-         and not name.startswith("dependencies/") or name.startswith("wingman-nav/") else name): data
+         and not name.startswith("dependencies/") or name.startswith(("wingman-nav/", "wingman-controls/", "wingman-flight/"))
+         else name): data
         for name, data in source.items()
     }
     files["main.py"] = (
         "import importlib\n\nimportlib.invalidate_caches()\n"
         f'WingmanNavigation = importlib.import_module("{namespace}.main").WingmanNavigation\n'
     ).encode("ascii")
-    dest.mkdir(exist_ok=True, parents=True)
-    path = dest / f"wingman_navigation-{version}.zip"
+    return _archive(dest / f"wingman_navigation-{version}.zip", {
+        SKILL.name + "/" + name: data for name, data in files.items()
+    })
+
+
+def _archive(path: Path, files: dict[str, bytes]) -> Path:
+    path.parent.mkdir(exist_ok=True, parents=True)
     with ZipFile(path, "x") as z:
         for name, data in sorted(files.items()):
-            info = ZipInfo(SKILL.name + "/" + name)
+            info = ZipInfo(name)
             info.external_attr = 0o100644 << 16
             info.create_system = 3
             z.writestr(info, data, compress_type=ZIP_DEFLATED)
     with ZipFile(path) as z:
-        if z.testzip() or any(z.read(SKILL.name + "/" + k) != v for k, v in files.items()):
+        if z.testzip() or any(z.read(k) != v for k, v in files.items()):
             raise ValueError("Release verification failed")
     return path
+
+
+def build_display(wheel: bytes, dest: Path, *, stations: bool = False) -> Path:
+    """Keep supplier artwork and panels as dependencies in either native import."""
+    data = (ROOT / "layout" / "starbuck.json").read_bytes()
+    display = json.loads(data)
+    files = {"modules/" + key: value for key, value in payload(wheel).items()
+             if key.startswith(("wingman-controls/", "wingman-flight/"))}
+    if (display["format"] != 1 or display["kind"] != "versemfd-mfd"
+            or display["mfd"]["name"] != "Starbuck"):
+        raise ValueError("Invalid display")
+    manifest = {
+        "format": 1, "id": "starbuck", "kind": "mfd", "app": "1.0.11",
+        "name": display["name"], "version": "0.1.0", "author": display["author"],
+        "description": display["description"], "license": display["license"],
+        "needs": [
+            {"kind": "module", "id": "verseguide", "version": "0.3.7"},
+            {"kind": "module", "id": "fleetyards", "version": "0.2.4"},
+            {"kind": "theme", "id": display["mfd"]["look"]["theme"]},
+        ],
+    }
+    if stations:
+        manifest.update(
+            id="starbuck-stations", name="Starbuck Stations",
+            description="Independent Pilot, Operations and Phone displays. Pick each from New MFD.",
+        )
+        files.update(station_files())
+        filename = "Starbuck-Stations.vmfd"
+    else:
+        files["mfds/starbuck.json"] = data
+        filename = "Starbuck.vmfd"
+    files["vmfd.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
+    return _archive(dest / filename, files)
 
 
 if __name__ == "__main__":
@@ -86,3 +135,7 @@ if __name__ == "__main__":
             wheel = response.read(500_000)
     package = build(wheel, args.out)
     print(sha256(package.read_bytes()).hexdigest(), package.name)
+    display = build_display(wheel, args.out)
+    print(sha256(display.read_bytes()).hexdigest(), display.name)
+    stations = build_display(wheel, args.out, stations=True)
+    print(sha256(stations.read_bytes()).hexdigest(), stations.name)

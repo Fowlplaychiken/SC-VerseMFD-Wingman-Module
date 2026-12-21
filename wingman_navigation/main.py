@@ -1,4 +1,4 @@
-"""Wingman skill for player-directed navigation. Nothing polls in the background."""
+"""Player-directed navigation with optional controls on a paired VerseMFD."""
 
 import asyncio
 import os
@@ -8,10 +8,11 @@ import time
 
 from skills.skill_base import Skill, tool
 
-from . import destinations, navigation, setup, transport
+from . import destinations, director, flight, navigation, position, setup, starmap, transport
 from .direct import DirectCommand
 from .local_voice import LocalVoice
 from .orders import Intent, Orders, PAGES
+from .tablet import Tablet
 
 _DELIVERED = "The navigation report was spoken locally. Do not infer or repeat it."
 _INTERRUPTED = "Navigation audio stopped. Do not infer a reading or repeat the call."
@@ -19,9 +20,13 @@ _NAMES = {"mfd": "VerseMFD", "guide": "VerseGuide Desktop"}
 _PAIR = ("In VerseMFD, review the VerseGuide add-on. Then approve the "
          "connection in VerseGuide Desktop.")
 _RADAR = "verseguide:add?entry=verse-planetary-radar-x53fh&version=0.4.1"
+_TABLET_HELP = (
+    "In VerseMFD, open Status, then Other devices. On the same trusted Wi-Fi, "
+    "scan the display's QR code or open its address and enter the code."
+)
 _HELP = (
-    "Type slash showlocation in game chat. In VerseGuide, pick a destination, "
-    "choose Directions, then Send to VerseGuide Desktop."
+    "Say set my GPS to a place for the Starmap. For surface directions, "
+    "select Directions in VerseGuide, then Send to VerseGuide Desktop."
 )
 _CONTROL = {
     "already": "That navigation card is already set.",
@@ -52,6 +57,10 @@ def _open_page(item: str, *, saved=None) -> str:
         return "Open VerseGuide and choose your destination or add-on."
     if item == "radar":
         return "Choose Verse Planetary Radar under Desktop add-ons."
+    if item == "builder":
+        return "VerseMFD panel builder opened."
+    if item == "marketplace":
+        return "VerseMFD Marketplace opened."
     return "Choose a destination, then Directions and Send to VerseGuide Desktop."
 
 
@@ -64,6 +73,10 @@ class WingmanNavigation(Skill):
         self._busy = False
         self._closed = False
         self._voice = None
+        self._tablet = None
+        self._checks = position.PositionChecks(wingman)
+        self._feed = None
+        self._director = None
 
     async def prepare(self):
         await super().prepare()
@@ -71,6 +84,48 @@ class WingmanNavigation(Skill):
         with self._guard:
             self._voice = LocalVoice(directory=path)
             self._closed = False
+        await self._configure_tablet()
+        await self._configure_checks()
+
+    async def update_config(self, new_config):
+        await super().update_config(new_config)
+        if self.is_prepared:
+            await self._configure_tablet()
+            await self._configure_checks()
+
+    async def _configure_checks(self):
+        checks = self.retrieve_custom_property_value("position_checks", []) is True
+        mode = self.retrieve_custom_property_value("director_mode", [])
+        self._checks.configure(not self._closed and checks)
+        with self._guard:
+            old, self._director = self._director, None
+            previous, self._feed = self._feed, None
+        if old:
+            await old.close()
+        if previous:
+            await previous.close()
+        if checks or mode in ("spoken", "visual"):
+            with self._guard:
+                if self._closed or self._feed:
+                    return
+                feed = self._feed = flight.PilotFeed(self.wingman, self._checks.notice)
+            await feed.start()
+
+    async def _configure_tablet(self):
+        enabled = self.retrieve_custom_property_value("tablet_controls", []) is True
+        preset = self.retrieve_custom_property_value("tablet_station", []) if enabled else ""
+        chatter = enabled and self.retrieve_custom_property_value("tablet_chatter", []) is True
+        with self._guard:
+            old = self._tablet
+            if old and enabled and (old.preset, old.allow_chatter) == (preset, chatter) and not self._closed:
+                return
+            self._tablet = None
+        if old:
+            await old.close()
+        with self._guard:
+            if not self._closed and enabled and self._tablet is None:
+                self._tablet = Tablet(self.wingman, preset, allow_chatter=chatter)
+                self._tablet.start()
 
     async def unload(self):
         with self._guard:
@@ -78,6 +133,16 @@ class WingmanNavigation(Skill):
             self._direct.release()
             self._orders = Orders()
             voice = self._voice
+            tablet, self._tablet = self._tablet, None
+            feed, self._feed = self._feed, None
+            session, self._director = self._director, None
+        if session:
+            await session.close()
+        if feed:
+            await feed.close()
+        self._checks.close()
+        if tablet:
+            await tablet.close()
         if voice:
             await voice.close()
         await super().unload()
@@ -88,6 +153,12 @@ class WingmanNavigation(Skill):
                 return
             pilot = getattr(self.wingman, "name", "")
             self._orders.hear(message, pilot=pilot)
+            if self._orders.current:
+                self._checks.interrupt()
+                if self._director and self._orders.current.kind in {
+                    "director_stop", "gps", "destination", "clear"
+                }:
+                    self._director.stop()
             self._direct.release()
             if self._orders.current and self.retrieve_custom_property_value(
                 "use_instant_navigation", []
@@ -124,8 +195,10 @@ class WingmanNavigation(Skill):
 
     @tool(name="verse_navigation", summarize=False, description=(
         "VerseGuide GPS via VerseMFD. Read course, heading, distance, arrival, eta, daylight, "
-        "terrain, fix or status. Pass request for setup, apps, Planetary Radar, navigation "
-        "overlays, opening a location or clearing a VerseGuide route. Only the pilot's words can change anything."
+        "terrain, fix or status. Pass request for setup, tablet help, apps, Planetary Radar, navigation "
+        "overlays, tablet controls, flight director advice, checking GPS or setting a GPS destination. "
+        "An explicit GPS order picks a saved bookmark or the optional Starmap tool. "
+        "Directions are sent from the website. Only the pilot's words can change anything."
     ))
     async def navigation_tool(self, topic: str = "request") -> tuple[str, str]:
         return await self._dispatch(topic)
@@ -149,8 +222,13 @@ class WingmanNavigation(Skill):
                 return not self._closed and self._orders.revision == revision
 
         try:
+            if order.kind == "brief":
+                return await self._report("brief", current)
             if order.kind == "read":
                 return await self._report(order.item, current)
+            if order.kind == "gps":
+                result = await self._gps(order.item, current)
+                return result if current() else (_INTERRUPTED, "")
             message = await self._act(order, current)
         except transport.NotReady as exc:
             message = str(exc)
@@ -164,15 +242,30 @@ class WingmanNavigation(Skill):
             return _INTERRUPTED, ""
         return message, message
 
+    async def _gps(self, item, current):
+        saved = self.retrieve_custom_property_value("bookmarks", []) or ""
+        # Even an invalid or duplicate saved name is reserved. It must never
+        # turn into live Starmap input when the pilot intended a bookmark.
+        if destinations.bookmark(item, saved) is None and starmap.available(self.wingman):
+            if not current():
+                return _INTERRUPTED, ""
+            return await starmap.request_route(self.wingman, item)
+        if not current():
+            return _INTERRUPTED, ""
+        line = await asyncio.to_thread(_open_page, item, saved=saved)
+        return line, line
+
     async def _report(self, topic, current):
-        data = await transport.request()
+        data = self._checks.current(await transport.request())
         if data.get("link.connected") is not True:
             reply = _PAIR
             if await asyncio.to_thread(setup.local_api_status) is False:
                 reply = "Enable Local API in VerseGuide Desktop settings."
             return reply, reply
         received = time.monotonic()
-        text = navigation.report(topic, data, now_ms=time.time_ns() // 1_000_000)
+        now = time.time_ns() // 1_000_000
+        text = (director.brief(data, now) if topic == "brief"
+                else navigation.report(topic, data, now_ms=now))
         voice = self._voice
         if not current() or not voice:
             return _INTERRUPTED, ""
@@ -201,12 +294,56 @@ class WingmanNavigation(Skill):
             return "Navigation connected. Waiting for Star Citizen telemetry."
         return "Navigation connected. Game telemetry is live."
 
+    async def _director_command(self, kind, item, current):
+        session = self._director
+        if kind == "director_stop":
+            if session:
+                await session.close()
+            return "Flight director off."
+        if session and session.running:
+            return "Flight director active. You have control."
+        if kind == "director_status":
+            return "Flight director off."
+        mode = self.retrieve_custom_property_value("director_mode", [])
+        if mode not in ("spoken", "visual"):
+            return "Choose HUD or voice in Flight director settings, or ask for an approach brief."
+        if mode == "visual" and getattr(getattr(self.wingman, "hud", None), "info_enabled", False) is not True:
+            return "Enable the Wingman info panel for visual cues."
+        if mode == "spoken" and not self._voice:
+            return "Navigation audio unavailable."
+        feed = self._feed
+        if not feed or not feed.current().cruising:
+            return "I need a live pilot seat in flight. Check game telemetry or Wingman Flight."
+        height = int(item) if item else {
+            "height_1000": 1000, "height_2000": 2000, "height_5000": 5000,
+        }.get(self.retrieve_custom_property_value("director_height", []), 0)
+        data = self._checks.current(await transport.request())
+        reading = director.read(data, position._now_ms())
+        if not reading or reading.warning or not reading.steerable:
+            return "I need a clear, current VerseGuide course. Check the heading guide."
+        if height and reading.height is None:
+            return "Destination height unavailable. Ask for an approach brief."
+        if not current() or feed is not self._feed or not feed.current().cruising:
+            return _CONTROL["expired"]
+        with self._guard:
+            if self._closed or self._orders.current != Intent(kind, item) or feed is not self._feed:
+                return _CONTROL["expired"]
+            self._director = director.Director(self.wingman, feed, self._checks, self._voice, mode, height)
+            self._director.start()
+        height_line = f" Reference {height} meters above destination." if height else ""
+        return "Flight director advising." + height_line + " You have control."
+
     async def _act(self, order: Intent, current):
         kind, item = order.kind, order.item
+        if kind in ("director_start", "director_stop", "director_status"):
+            return await self._director_command(kind, item, current)
         if kind == "setup":
             return await self._check_setup()
+        if kind == "refresh":
+            data = self._checks.current(await transport.request())
+            return position.summary(data)
         if kind == "help":
-            return _HELP
+            return _TABLET_HELP if item == "tablet" else _HELP
         if kind == "install":
             if await asyncio.to_thread(setup.app_version, item):
                 with self._guard:
@@ -228,6 +365,20 @@ class WingmanNavigation(Skill):
             return await asyncio.to_thread(setup.open_navigation, current)
         if kind == "bridge":
             return await asyncio.to_thread(setup.install_bridge)
+        if kind == "controls_install":
+            return await asyncio.to_thread(setup.install_controls)
+        if kind == "flight_install":
+            response = await asyncio.to_thread(setup.install_flight)
+            with self._guard:
+                feed = self._feed
+            if feed and current():
+                await feed.start()
+            return response
+        if kind == "controls_status":
+            with self._guard:
+                if self._tablet:
+                    return self._tablet.state
+            return "Turn on tablet controls in Wingman Navigation on one Wingman."
         if kind == "update":
             return await asyncio.to_thread(setup.install_bridge, update=True)
         if kind == "radar":

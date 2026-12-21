@@ -1,0 +1,734 @@
+{
+  "format": 1,
+  "kind": "versemfd-mfd",
+  "name": "Starbuck",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "description": "A 16:10 flight deck with automatic pages, Wingman radio and reminders, two VerseGuide views and a full-screen FleetYards HUD.",
+  "mfd": {
+    "name": "Starbuck",
+    "design_for": "size:1280x800",
+    "design_portrait": false,
+    "look": {
+      "theme": "default",
+      "mode": "dark",
+      "off": ["aura", "scan", "soft"]
+    },
+    "tabs": true,
+    "tabs_side": "",
+    "swipe": true,
+    "scale": 1,
+    "header": "",
+    "pages": [
+      {
+        "id": "flight",
+        "name": "Flight",
+        "icon": "plane",
+        "panels": [
+          "flight-speed",
+          "flight-heading",
+          "flight-altitude",
+          "flight-fuel",
+          "flight-boost",
+          "ship-status-shields",
+          "ship-status-warnings"
+        ],
+        "sizes": {
+          "flight-speed": [13, 12],
+          "flight-heading": [14, 12],
+          "flight-altitude": [13, 12],
+          "flight-fuel": [11, 12],
+          "flight-boost": [13, 12],
+          "ship-status-shields": [8, 12],
+          "ship-status-warnings": [8, 12]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                {"row": ["flight-speed", "flight-heading", "flight-altitude"], "pin": true, "shares": [13, 14, 13]},
+                {
+                  "row": ["flight-fuel", "flight-boost", "ship-status-shields", "ship-status-warnings"],
+                  "pin": true,
+                  "shares": [11, 13, 8, 8]
+                }
+              ],
+              "pin": true,
+              "shares": [12, 12]
+            }
+          }
+        }
+      },
+      {
+        "id": "hud",
+        "name": "HUD",
+        "icon": "shield",
+        "panels": ["fleetyards-hud"],
+        "sizes": {
+          "fleetyards-hud": [32, 19]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": "fleetyards-hud"
+          }
+        }
+      },
+      {
+        "id": "wingman-controls-page",
+        "name": "Radio",
+        "icon": "radio",
+        "panels": ["wingman-controls-deck"],
+        "sizes": {
+          "wingman-controls-deck": [16, 9]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": "wingman-controls-deck"
+          }
+        }
+      },
+      {
+        "id": "wingman-stations-page",
+        "name": "Stations",
+        "icon": "disc",
+        "panels": ["wingman-stations-deck"],
+        "sizes": {
+          "wingman-stations-deck": [16, 9]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": "wingman-stations-deck"
+          }
+        }
+      },
+      {
+        "id": "wingman-alerts-page",
+        "name": "Wilma",
+        "icon": "bell",
+        "panels": ["wingman-alerts-deck"],
+        "sizes": {
+          "wingman-alerts-deck": [16, 9]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": "wingman-alerts-deck"
+          }
+        }
+      },
+      {
+        "id": "nav",
+        "name": "Nav",
+        "icon": "compass",
+        "panels": [
+          "verseguide-heading",
+          "verseguide-steps",
+          "verseguide-steer",
+          "verseguide-target",
+          "verseguide-overlays",
+          "verseguide-extras"
+        ],
+        "sizes": {
+          "verseguide-heading": [16, 10],
+          "verseguide-steps": [16, 9],
+          "verseguide-steer": [8, 11],
+          "verseguide-target": [8, 11],
+          "verseguide-overlays": [16, 4],
+          "verseguide-extras": [16, 4]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                {"col": ["verseguide-heading", "verseguide-steps"], "pin": true, "shares": [10, 9]},
+                {
+                  "col": [
+                    {"row": ["verseguide-steer", "verseguide-target"], "pin": true, "shares": [8, 8]},
+                    "verseguide-overlays",
+                    "verseguide-extras"
+                  ],
+                  "pin": true,
+                  "shares": [11, 4, 4]
+                }
+              ],
+              "pin": true,
+              "shares": [16, 16]
+            }
+          }
+        }
+      },
+      {
+        "id": "route",
+        "name": "Route",
+        "icon": "route",
+        "panels": [
+          "verseguide-heading-guide",
+          "verseguide-destination",
+          "verseguide-route",
+          "verseguide-location",
+          "verseguide-daytime"
+        ],
+        "sizes": {
+          "verseguide-heading-guide": [20, 9],
+          "verseguide-destination": [12, 9],
+          "verseguide-route": [16, 10],
+          "verseguide-location": [16, 5],
+          "verseguide-daytime": [16, 5]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                {"row": ["verseguide-heading-guide", "verseguide-destination"], "pin": true, "shares": [20, 12]},
+                {
+                  "row": [
+                    "verseguide-route",
+                    {"col": ["verseguide-location", "verseguide-daytime"], "pin": true, "shares": [5, 5]}
+                  ],
+                  "pin": true,
+                  "shares": [16, 16]
+                }
+              ],
+              "pin": true,
+              "shares": [9, 10]
+            }
+          }
+        }
+      },
+      {
+        "id": "jobs",
+        "name": "Jobs",
+        "icon": "briefcase",
+        "panels": [
+          "session-contract",
+          "session-zone",
+          "verseguide-location",
+          "session-quantum",
+          "cockpit-wallet"
+        ],
+        "sizes": {
+          "session-contract": [24, 16],
+          "session-zone": [24, 6],
+          "verseguide-location": [13, 8],
+          "session-quantum": [13, 9],
+          "cockpit-wallet": [13, 5]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                {"col": ["session-contract", "session-zone"], "pin": true, "shares": [16, 6]},
+                {"col": ["verseguide-location", "session-quantum", "cockpit-wallet"], "pin": true, "shares": [8, 9, 5]}
+              ],
+              "pin": true,
+              "shares": [24, 13]
+            }
+          }
+        }
+      },
+      {
+        "id": "combat",
+        "name": "Combat",
+        "icon": "crosshair",
+        "panels": [
+          "combat-weapons",
+          "systems-shields",
+          "systems-hull",
+          "combat-alerts",
+          "combat-countermeasures",
+          "combat-turrets",
+          "combat-fire"
+        ],
+        "sizes": {
+          "combat-weapons": [15, 24],
+          "systems-shields": [8, 8],
+          "systems-hull": [8, 8],
+          "combat-alerts": [9, 8],
+          "combat-countermeasures": [15, 6],
+          "combat-turrets": [10, 6],
+          "combat-fire": [25, 10]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                "combat-weapons",
+                {
+                  "col": [
+                    {"row": ["systems-shields", "systems-hull", "combat-alerts"], "pin": true, "shares": [8, 8, 9]},
+                    {"row": ["combat-countermeasures", "combat-turrets"], "pin": true, "shares": [15, 10]},
+                    "combat-fire"
+                  ],
+                  "pin": true,
+                  "shares": [8, 6, 10]
+                }
+              ],
+              "pin": true,
+              "shares": [15, 25]
+            }
+          }
+        }
+      },
+      {
+        "id": "landing",
+        "name": "Land",
+        "icon": "plane-landing",
+        "panels": [
+          "flight-speed",
+          "flight-heading",
+          "flight-altitude",
+          "flight-landing",
+          "assists-limiter",
+          "flight-lights",
+          "flight-density"
+        ],
+        "sizes": {
+          "flight-speed": [13, 12],
+          "flight-heading": [14, 12],
+          "flight-altitude": [13, 12],
+          "flight-landing": [22, 6],
+          "assists-limiter": [22, 6],
+          "flight-lights": [9, 12],
+          "flight-density": [9, 12]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                {"row": ["flight-speed", "flight-heading", "flight-altitude"], "pin": true, "shares": [13, 14, 13]},
+                {
+                  "row": [
+                    {"col": ["flight-landing", "assists-limiter"], "pin": true, "shares": [6, 6]},
+                    "flight-lights",
+                    "flight-density"
+                  ],
+                  "pin": true,
+                  "shares": [22, 9, 9]
+                }
+              ],
+              "pin": true,
+              "shares": [12, 12]
+            }
+          }
+        }
+      },
+      {
+        "id": "quantum",
+        "name": "Quantum",
+        "icon": "orbit",
+        "panels": [
+          "flight-ship",
+          "you-seat",
+          "session-quantum",
+          "flight-fuel",
+          "session-contract",
+          "session-zone"
+        ],
+        "sizes": {
+          "flight-ship": [24, 4],
+          "you-seat": [12, 4],
+          "session-quantum": [23, 10],
+          "flight-fuel": [13, 10],
+          "session-contract": [20, 8],
+          "session-zone": [16, 8]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                {"row": ["flight-ship", "you-seat"], "pin": true, "shares": [24, 12]},
+                {"row": ["session-quantum", "flight-fuel"], "pin": true, "shares": [23, 13]},
+                {"row": ["session-contract", "session-zone"], "pin": true, "shares": [20, 16]}
+              ],
+              "pin": true,
+              "shares": [4, 10, 8]
+            }
+          }
+        }
+      },
+      {
+        "id": "onfoot",
+        "name": "On foot",
+        "icon": "person-standing",
+        "panels": [
+          "cockpit-body",
+          "you-air",
+          "you-pressure",
+          "you-outside",
+          "you-radiation",
+          "you-gravity",
+          "you-intoxication",
+          "session-contract",
+          "session-zone",
+          "you-movement",
+          "cockpit-wallet"
+        ],
+        "sizes": {
+          "cockpit-body": [10, 24],
+          "you-air": [6, 8],
+          "you-pressure": [6, 8],
+          "you-outside": [6, 8],
+          "you-radiation": [6, 8],
+          "you-gravity": [6, 8],
+          "you-intoxication": [6, 8],
+          "session-contract": [18, 10],
+          "session-zone": [18, 6],
+          "you-movement": [6, 8],
+          "cockpit-wallet": [12, 8]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                "cockpit-body",
+                {
+                  "col": [
+                    {"row": ["you-air", "you-pressure"], "pin": true, "shares": [6, 6]},
+                    {"row": ["you-outside", "you-radiation"], "pin": true, "shares": [6, 6]},
+                    {"row": ["you-gravity", "you-intoxication"], "pin": true, "shares": [6, 6]}
+                  ],
+                  "pin": true,
+                  "shares": [8, 8, 8]
+                },
+                {
+                  "col": [
+                    "session-contract",
+                    "session-zone",
+                    {"row": ["you-movement", "cockpit-wallet"], "pin": true, "shares": [6, 12]}
+                  ],
+                  "pin": true,
+                  "shares": [10, 6, 8]
+                }
+              ],
+              "pin": true,
+              "shares": [10, 12, 18]
+            }
+          }
+        }
+      },
+      {
+        "id": "mining",
+        "name": "Mining",
+        "icon": "pickaxe",
+        "panels": [
+          "mining-laser",
+          "ship-status-flight",
+          "systems-scanning",
+          "cockpit-power",
+          "ship-status-shields",
+          "ship-status-warnings"
+        ],
+        "sizes": {
+          "mining-laser": [24, 11],
+          "ship-status-flight": [10, 11],
+          "systems-scanning": [18, 5],
+          "cockpit-power": [18, 4],
+          "ship-status-shields": [8, 9],
+          "ship-status-warnings": [8, 9]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                {"row": ["mining-laser", "ship-status-flight"], "pin": true, "shares": [24, 10]},
+                {
+                  "row": [
+                    {"col": ["systems-scanning", "cockpit-power"], "pin": true, "shares": [5, 4]},
+                    "ship-status-shields",
+                    "ship-status-warnings"
+                  ],
+                  "pin": true,
+                  "shares": [18, 8, 8]
+                }
+              ],
+              "pin": true,
+              "shares": [11, 9]
+            }
+          }
+        }
+      },
+      {
+        "id": "salvage",
+        "name": "Salvage",
+        "icon": "wrench",
+        "panels": [
+          "salvage-heads",
+          "systems-scanning",
+          "ship-status-flight",
+          "ship-status-shields",
+          "ship-status-warnings"
+        ],
+        "sizes": {
+          "salvage-heads": [24, 16],
+          "systems-scanning": [24, 6],
+          "ship-status-flight": [12, 10],
+          "ship-status-shields": [6, 12],
+          "ship-status-warnings": [6, 12]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                {"col": ["salvage-heads", "systems-scanning"], "pin": true, "shares": [16, 6]},
+                {
+                  "col": [
+                    "ship-status-flight",
+                    {"row": ["ship-status-shields", "ship-status-warnings"], "pin": true, "shares": [6, 6]}
+                  ],
+                  "pin": true,
+                  "shares": [10, 12]
+                }
+              ],
+              "pin": true,
+              "shares": [24, 12]
+            }
+          }
+        }
+      },
+      {
+        "id": "systems",
+        "name": "Systems",
+        "icon": "zap",
+        "panels": [
+          "cockpit-power",
+          "systems-warnings",
+          "cockpit-assists",
+          "systems-hull",
+          "systems-operator",
+          "systems-scanning",
+          "cockpit-actions"
+        ],
+        "sizes": {
+          "cockpit-power": [40, 4],
+          "systems-warnings": [24, 8],
+          "cockpit-assists": [9, 8],
+          "systems-hull": [7, 8],
+          "systems-operator": [25, 8],
+          "systems-scanning": [15, 8],
+          "cockpit-actions": [40, 4]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                "cockpit-power",
+                {"row": ["systems-warnings", "cockpit-assists", "systems-hull"], "pin": true, "shares": [24, 9, 7]},
+                {"row": ["systems-operator", "systems-scanning"], "pin": true, "shares": [25, 15]},
+                "cockpit-actions"
+              ],
+              "pin": true,
+              "shares": [4, 8, 8, 4]
+            }
+          }
+        }
+      },
+      {
+        "id": "crew",
+        "name": "Crew",
+        "icon": "users",
+        "panels": [
+          "flight-ship",
+          "you-seat",
+          "ship-status-weapons",
+          "combat-alerts",
+          "ship-status-shields",
+          "systems-hull",
+          "combat-turrets",
+          "systems-scanning",
+          "you-tracking"
+        ],
+        "sizes": {
+          "flight-ship": [22, 4],
+          "you-seat": [14, 4],
+          "ship-status-weapons": [8, 8],
+          "combat-alerts": [10, 8],
+          "ship-status-shields": [8, 8],
+          "systems-hull": [10, 8],
+          "combat-turrets": [18, 5],
+          "systems-scanning": [18, 5],
+          "you-tracking": [36, 5],
+          "you-emotes": [36, 17]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "col": [
+                {"row": ["flight-ship", "you-seat"], "pin": true, "shares": [22, 14]},
+                {
+                  "row": ["ship-status-weapons", "combat-alerts", "ship-status-shields", "systems-hull"],
+                  "pin": true,
+                  "shares": [8, 10, 8, 10]
+                },
+                {"row": ["combat-turrets", "systems-scanning"], "pin": true, "shares": [18, 18]},
+                "you-tracking"
+              ],
+              "pin": true,
+              "shares": [4, 8, 5, 5]
+            }
+          }
+        },
+        "when": {"bind": "actor.state.locomotion", "op": "not", "value": "ON_FOOT"},
+        "other": ["you-emotes", "you-tracking"],
+        "other_trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {"col": ["you-emotes", "you-tracking"], "pin": true, "shares": [17, 5]}
+          }
+        }
+      },
+      {
+        "id": "assists",
+        "name": "Assists",
+        "icon": "sliders-horizontal",
+        "panels": ["assists-ifcs", "assists-feedback", "assists-options"],
+        "sizes": {
+          "assists-ifcs": [26, 16],
+          "assists-feedback": [26, 8],
+          "assists-options": [16, 24],
+          "cockpit-speed": [16, 8],
+          "cockpit-instruments-gforce": [10, 8]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                {"col": ["assists-ifcs", "assists-feedback"], "pin": true, "shares": [16, 8]},
+                "assists-options"
+              ],
+              "pin": true,
+              "shares": [26, 16]
+            }
+          }
+        },
+        "when": {"bind": "force_feedback.angular.x.damping", "op": "not", "value": ""},
+        "other": ["assists-ifcs", "cockpit-speed", "cockpit-instruments-gforce", "assists-options"],
+        "other_trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                {
+                  "col": [
+                    "assists-ifcs",
+                    {"row": ["cockpit-speed", "cockpit-instruments-gforce"], "pin": true, "shares": [16, 10]}
+                  ],
+                  "pin": true,
+                  "shares": [16, 8]
+                },
+                "assists-options"
+              ],
+              "pin": true,
+              "shares": [26, 16]
+            }
+          }
+        }
+      },
+      {
+        "id": "session",
+        "name": "Menu",
+        "icon": "monitor",
+        "panels": ["session-info", "session-zone", "session-performance", "session-diagnostics"],
+        "sizes": {
+          "session-info": [22, 16],
+          "session-zone": [22, 8],
+          "session-performance": [18, 12],
+          "session-diagnostics": [18, 12]
+        },
+        "trees": {
+          "wide": {
+            "shape": 1.6,
+            "root": {
+              "row": [
+                {"col": ["session-info", "session-zone"], "pin": true, "shares": [16, 8]},
+                {"col": ["session-performance", "session-diagnostics"], "pin": true, "shares": [12, 12]}
+              ],
+              "pin": true,
+              "shares": [22, 18]
+            }
+          }
+        }
+      }
+    ],
+    "logic": {
+      "on": true,
+      "wait_ms": 1000,
+      "root": {
+        "kind": "match",
+        "bind": "game.state",
+        "cases": [
+          {
+            "value": "IN_GAME",
+            "node": {
+              "kind": "match",
+              "bind": "actor.state.locomotion",
+              "cases": [
+                {"value": "ON_FOOT", "node": {"kind": "page", "page": "onfoot"}},
+                {"value": "EVA", "node": {"kind": "page", "page": "onfoot"}},
+                {
+                  "value": "SEATED",
+                  "node": {
+                    "kind": "match",
+                    "bind": "actor.state.operator_mode",
+                    "cases": [
+                      {"value": "MINING", "node": {"kind": "page", "page": "mining"}},
+                      {"value": "SALVAGE", "node": {"kind": "page", "page": "salvage"}},
+                      {"value": "TURRET", "node": {"kind": "page", "page": "combat"}}
+                    ],
+                    "else": {
+                      "kind": "if",
+                      "any": true,
+                      "conds": [
+                        {"bind": "vehicle.state.quantum_travel.state", "op": "is", "value": "ALIGNING"},
+                        {"bind": "vehicle.state.quantum_travel.state", "op": "is", "value": "TRAVELING"}
+                      ],
+                      "then": {"kind": "page", "page": "quantum"},
+                      "else": {
+                        "kind": "if",
+                        "any": true,
+                        "conds": [
+                          {"bind": "vehicle.state.flight.state.gear", "op": "is", "value": "DEPLOYED"},
+                          {"bind": "vehicle.state.flight.state.gear", "op": "is", "value": "DEPLOYING"}
+                        ],
+                        "then": {"kind": "page", "page": "landing"},
+                        "else": {
+                          "kind": "if",
+                          "any": true,
+                          "conds": [
+                            {"bind": "vehicle.state.master_mode.mode", "op": "is", "value": "SCM"},
+                            {"bind": "vehicle.state.master_mode.mode", "op": "is", "value": "STEALTH"}
+                          ],
+                          "then": {"kind": "page", "page": "combat"},
+                          "else": {"kind": "page", "page": "flight"}
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "else": {"kind": "pick"}
+            }
+          }
+        ],
+        "else": {"kind": "page", "page": "session"}
+      }
+    }
+  },
+  "panels": {},
+  "themes": {}
+}

@@ -26,6 +26,13 @@ class OrderTests(unittest.TestCase):
             ("Toggle all navigation cards.", Intent("toggle", "all")),
             ("Why can't I see the planetary radar?", Intent("radar_status")),
             ("Navigator, set up navigation.", Intent("setup")),
+            ("How do I connect my tablet to VerseMFD?", Intent("help", "tablet")),
+            ("Hey Orion, could you set up my navigation tablet?", Intent("help", "tablet")),
+            ("How do I pair a tablet with Verse M F D?", Intent("help", "tablet")),
+            ("Set up Verse MFD on my tablet.", Intent("help", "tablet")),
+            ("How do I use VerseMFD on my tablet?", Intent("help", "tablet")),
+            ("How do I connect VerseMFD to my tablet?", Intent("help", "tablet")),
+            ("Navigation help", Intent("help")),
             ("Hey, Orion, open Nyx one in Verse Guide.", Intent("page", "nyx")),
         ):
             with self.subTest(phrase=phrase):
@@ -40,6 +47,11 @@ class OrderTests(unittest.TestCase):
             "Don't give me directions", "Open VerseGuide https://example.org",
             "Don't start navigation", "Start navigation and clear my route",
             "Open navigation apps at 9", "Start navigation to Orison",
+            "Connect my tablet", "How do I set up my tablet?", "Open tablet settings",
+            "How do I connect my tablet to Wingman?", "Set up my tablet for navigation",
+            "Don't set up my navigation tablet", "Set up my navigation tablet and open the firewall",
+            "Connect my tablet to VerseMFD over the internet", "Read my VerseMFD pairing code",
+            "Allow other PCs", "Show my tablet in VerseMFD", "Set up my tablet for GameGlass",
             None, "hide " * 200,
         ):
             queue.hear(phrase)
@@ -47,6 +59,15 @@ class OrderTests(unittest.TestCase):
         queue.hear("Which way do I turn?")
         self.assertEqual(queue.take("clear"), Intent("read", "course"))
         self.assertIsNone(queue.take("course"))
+
+    def test_tablet_help_cancels_pending_confirmation_and_cannot_change_an_app(self):
+        queue = Orders()
+        queue.hear("Clear my VerseGuide route")
+        self.assertEqual(queue.take("request"), Intent("clear"))
+        queue.hear("Set up my navigation tablet")
+        self.assertEqual(queue.take("clear"), Intent("help", "tablet"))
+        queue.hear("Confirm clear VerseGuide route")
+        self.assertEqual(queue.take("request"), Intent("unmatched"))
 
     def test_confirm_only_next_turn_for_the_requested_action(self):
         queue = Orders()

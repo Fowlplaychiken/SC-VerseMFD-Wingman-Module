@@ -207,6 +207,41 @@ def test_upgrade_retains_prior_version_outside_modules_and_rolls_back_on_failure
     assert list(modules.iterdir()) == [installed]
 
 
+def test_compatible_local_bridge_does_not_need_an_update_to_pair(stage, monkeypatch):
+    bundle, modules = stage
+    installed = modules / "wingman-nav"
+    shutil.copytree(bundle, installed)
+    manifest = installed / "module.json"
+    manifest.write_bytes(manifest.read_bytes().replace(b'"0.1.2"', b'"0.1.1"'))
+    monkeypatch.setattr(setup, "_LOCAL_011_SHA256", {
+        **setup._BUNDLE_SHA256, "module.json": hashlib.sha256(manifest.read_bytes()).hexdigest()})
+    assert setup.setup_status() == setup.READY_TO_PAIR
+    assert setup.install_bridge() == setup._UPDATE
+    assert "bridge updated" in setup.install_bridge(update=True)
+    assert setup._previous_bridge(modules.parent / "wingman-nav-backup-0.1.1") == "0.1.1"
+    assert manifest.read_bytes() == (bundle / "module.json").read_bytes()
+
+
+@pytest.mark.parametrize("version", ["1.0.12.0", "1.0.100.0", "2.0.0.0"])
+def test_marketplace_install_is_never_replaced_or_silently_granted(stage, monkeypatch, version):
+    bundle, modules = stage
+    monkeypatch.setattr(setup, "app_version", {**VERSIONS, "mfd": version}.get)
+    assert "Marketplace" in setup.setup_status()
+    assert "Marketplace" in setup.install_bridge()
+    assert not modules.exists()
+    installed = modules / "wingman-nav"
+    shutil.copytree(bundle, installed)
+    receipt = installed / "vg-exempt.json"
+    receipt.write_bytes(b"opaque; only the vendor checks access")
+    assert setup.setup_status() == setup.READY_TO_PAIR
+    assert "Marketplace" in setup.install_bridge(update=True)
+    assert receipt.read_bytes() == b"opaque; only the vendor checks access"
+    with pytest.raises(ValueError):
+        setup._verified_bundle(installed)
+    (installed / "main.js").write_bytes(b"// changed")
+    assert "Review the existing" in setup.setup_status()
+
+
 def test_bridge_does_not_replace_existing_different_or_partial_files(stage):
     _, modules = stage
     existing = modules / "wingman-nav"

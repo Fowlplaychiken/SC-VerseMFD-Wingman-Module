@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Wingman Controls">
+  <rect x="3" y="7" width="74" height="66" rx="14" fill="#092236" stroke="#65e4cf" stroke-width="4"/>
+  <path d="M15 25H22L27 18 34 33 40 20 44 25H53" fill="none" stroke="#84f4dd" stroke-width="4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="63" cy="25" r="5" fill="#ffcc77"/>
+  <rect x="13" y="42" width="25" height="21" rx="5" fill="#65e4cf"/>
+  <path d="M22 46L32 52.5 22 59Z" fill="#092236"/>
+  <rect x="44" y="42" width="23" height="21" rx="5" fill="#21566a"/>
+  <path d="M52 48V57M59 48V57" stroke="#e3fffa" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,156 @@
+{
+  "id": "wingman-controls",
+  "name": "Wingman Controls",
+  "version": "0.1.0",
+  "author": "Fowlplaychiken",
+  "contact": "unexpectedinquisition@gmail.com",
+  "license": "GPL-3.0-only",
+  "website": "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
+  "description": "Control SC Radio, check or mute Wilma and start flight reminders through the local Wingman companion. Displays short replies. Sends no keys or game actions and reads no game telemetry. Independent fan add-on unaffiliated with ShipBit, VerseGuide or CIG.",
+  "api": 1,
+  "icon": "icon.svg",
+  "run": {
+    "script": "main.js"
+  },
+  "permissions": {
+    "link": true,
+    "publish": true
+  },
+  "values": [
+    {
+      "path": "connection",
+      "type": "text",
+      "label": "Companion connection"
+    },
+    {
+      "path": "status",
+      "type": "text",
+      "label": "Last reply"
+    },
+    {
+      "path": "available.play_default",
+      "type": "bool",
+      "label": "Play default available"
+    },
+    {
+      "path": "available.pause",
+      "type": "bool",
+      "label": "Pause available"
+    },
+    {
+      "path": "available.resume",
+      "type": "bool",
+      "label": "Resume available"
+    },
+    {
+      "path": "available.stop",
+      "type": "bool",
+      "label": "Stop available"
+    },
+    {
+      "path": "available.previous",
+      "type": "bool",
+      "label": "Previous available"
+    },
+    {
+      "path": "available.skip",
+      "type": "bool",
+      "label": "Skip available"
+    },
+    {
+      "path": "available.mute",
+      "type": "bool",
+      "label": "Mute available"
+    },
+    {
+      "path": "available.unmute",
+      "type": "bool",
+      "label": "Unmute available"
+    },
+    {
+      "path": "available.quieter",
+      "type": "bool",
+      "label": "Quieter available"
+    },
+    {
+      "path": "available.louder",
+      "type": "bool",
+      "label": "Louder available"
+    },
+    {
+      "path": "available.status",
+      "type": "bool",
+      "label": "Radio status available"
+    },
+    {
+      "path": "available.wilma_status",
+      "type": "bool",
+      "label": "Wilma status available"
+    },
+    {
+      "path": "available.wilma_last",
+      "type": "bool",
+      "label": "Last warning available"
+    },
+    {
+      "path": "available.wilma_mute",
+      "type": "bool",
+      "label": "Mute Wilma available"
+    },
+    {
+      "path": "available.wilma_unmute",
+      "type": "bool",
+      "label": "Unmute Wilma available"
+    },
+    {
+      "path": "available.timers_status",
+      "type": "bool",
+      "label": "Timer count available"
+    },
+    {
+      "path": "available.timer_5",
+      "type": "bool",
+      "label": "5 minute reminder available"
+    },
+    {
+      "path": "available.timer_15",
+      "type": "bool",
+      "label": "15 minute reminder available"
+    },
+    {
+      "path": "available.station_the_base",
+      "type": "bool",
+      "label": "The Base available"
+    },
+    {
+      "path": "available.station_hcn",
+      "type": "bool",
+      "label": "HCN Radio available"
+    },
+    {
+      "path": "available.station_star_citizen",
+      "type": "bool",
+      "label": "Star Citizen Radio available"
+    },
+    {
+      "path": "available.personal_playlist",
+      "type": "bool",
+      "label": "Personal playlist available"
+    },
+    {
+      "path": "available.chatter_status",
+      "type": "bool",
+      "label": "Chatter status available"
+    },
+    {
+      "path": "available.chatter_off",
+      "type": "bool",
+      "label": "Chatter off available"
+    },
+    {
+      "path": "available.chatter_on",
+      "type": "bool",
+      "label": "Chatter on available"
+    }
+  ]
+}
