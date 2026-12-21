@@ -35,7 +35,7 @@ def payload(wheel: bytes) -> dict[str, bytes]:
                  "wingman-controls/panels/radio/panel.json", "wingman-controls/panels/volume/panel.json",
                  "wingman-controls/panels/presets/panel.json", "wingman-controls/panels/timers/panel.json",
                  "wingman-controls/panels/wilma/panel.json", "wingman-controls/panels/chatter/panel.json",
-                 "wingman-controls/panels/watch/panel.json",
+                 "wingman-controls/panels/watch/panel.json", "wingman-controls/panels/audio/panel.json",
                  "wingman-nav/main.js", "wingman-nav/module.json", "wingman-nav/icon.svg"):
         data = (SKILL / path).read_bytes()
         if path.endswith(".py"):
@@ -105,7 +105,7 @@ def build_display(wheel: bytes, dest: Path, *, templates_only: bool = False) -> 
         raise ValueError("Invalid display")
     manifest = {
         "format": 1, "id": "flight-deck", "kind": "mfd", "app": "1.0.11",
-        "name": display["name"], "version": "0.1.3", "author": display["author"],
+        "name": display["name"], "version": "0.1.4", "author": display["author"],
         "description": display["description"], "license": display["license"],
         "needs": [
             {"kind": "module", "id": "verseguide", "version": "0.3.7"},
@@ -118,7 +118,7 @@ def build_display(wheel: bytes, dest: Path, *, templates_only: bool = False) -> 
             id="flight-deck-layouts", name="Flight Deck Layouts",
             description="Four display templates for an existing Wingman Controls installation.",
         )
-        manifest["needs"].append({"kind": "module", "id": MARKET_CONTROLS, "version": "0.1.2"})
+        manifest["needs"].append({"kind": "module", "id": MARKET_CONTROLS, "version": "0.1.4"})
         filename = "Flight-Deck-Layouts.vmfd"
     else:
         files.update({"modules/" + key: value for key, value in payload(wheel).items()

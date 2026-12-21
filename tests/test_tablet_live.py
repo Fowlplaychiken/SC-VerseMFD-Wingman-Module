@@ -165,3 +165,16 @@ def test_overlapping_pilots_and_inflight_detach_are_quiet():
         assert await read is None
 
     asyncio.run(exercise())
+
+def test_song_is_optional_filtered_and_absent_on_older_controls():
+    def encode(song="Horizons — Breakaway", state="playing"):
+        return json.dumps({"v": 1, "station": "Horizon 99.5", "state": state,
+                           "volume": 60, "muted": False, "song": song})
+    assert "song" not in tablet_live._radio(encode())
+    current = tablet_live._radio(encode(), console=True)
+    assert current["station"] == "Horizon 99.5" and current["song"] == "Horizons — Breakaway"
+    for title in ("https://private.test/song", "secret.mp3", "C:\\Music", "a@b.test", "{plugins.name}",
+                  "wrong\nline", "abc\u202e", "a" * 140, ["not text"]):
+        assert "song" not in tablet_live._radio(encode(title), console=True)
+    assert "song" not in tablet_live._radio(encode(state="idle"), console=True)
+    assert "song" not in tablet_live._radio(encode(state="unknown"), console=True)

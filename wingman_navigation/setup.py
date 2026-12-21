@@ -111,7 +111,7 @@ _MARKET_012_PINS = {
     "panels/watch/panel.json": "c8669a64b97b31690ca2d87a5871b931e2a4ed64129f1cb866d1b1c5f29d8e8d",
     "panels/wilma/panel.json": "830c4673e5bc2d806ddc063bbd8c398b8dc4b94cf55e917dfb9e60fa9c406248",
 }
-_CONTROL_PINS = {
+_LOCAL_013_PINS = {
     **_LOCAL_012_PINS,
     "module.json": "7584e64644c3b3e0c39635b2ec6ab15cfa08ae485707f73227b5566927280602",
     "main.js": "55e345dc09636b1e11ab30e98ed59e5a12e5f19f5bd8d1d6ae6a9fcb57ef27c5",
@@ -119,13 +119,25 @@ _CONTROL_PINS = {
     "panels/presets/panel.json": "13af9c9975f019d5fd4cbb0219ce2ee3a828460c169ff117f955d757df272087",
     "panels/timers/panel.json": "1c4945800e2ff3be91b0e9510dd63a595e4f006c498f2323ac2b1b6cc4b896fb",
 }
-_MARKET_CONTROL_PINS = {
+_MARKET_013_PINS = {
     **_MARKET_012_PINS,
     "module.json": "f33daa78782695fcf9b22bc16e592b683a932646dc54e85194de2003e9f3cd78",
     "main.js": "c3dc7e2231d3084c19925d753329473551ccfb6aefface6414b440de57c67846",
     "panels/volume/panel.json": "5b4e46156d8b496ea8bf2e3c69ec3f128c9425517b6e1a6a61326c436dea918e",
     "panels/presets/panel.json": "0be7e4d1c081f37de4cb5016d05707a88f767eb1b898018cb10fa23ed619ebb7",
     "panels/timers/panel.json": "8b44fca902a539ff41396da697e356657ef0c54c277373c61ae630c8a5ff7216",
+}
+_CONTROL_PINS = {
+    **_LOCAL_013_PINS,
+    "module.json": "02b84a6fdf0610cab7f52b34bcaf33ea3b5d26c962ddb446fe57f37ab5deb9a5",
+    "main.js": "ce716f22240a20906c814eaa426c38507fbf76a7521b6d3b5e85c0050fc4ba1d",
+    "panels/audio/panel.json": "9ab35f6c50781866db13369c6a661808a0a93983d2b9fbad0b0ed6aec47326f8",
+}
+_MARKET_CONTROL_PINS = {
+    **_MARKET_013_PINS,
+    "module.json": "2e05e8b6850df24ac83efe5d1f815541177558dc1eb49a16a6779ae8820e82b0",
+    "main.js": "faf7cde4e889c73c12a816a685579d386953cc881a6875b32418b08fa16cef49",
+    "panels/audio/panel.json": "037a27f8322a2deab09df451986d178297d645b38e1c2484e4a9f0e6d425d161",
 }
 _MARKET_FLIGHT_PINS = {
     "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
@@ -638,9 +650,10 @@ def flight_installed() -> bool:
 def control_installation() -> InstalledModule | None:
     return _optional_module(
         "wingman-controls", MARKET_CONTROLS,
-        (("0.1.3", _CONTROL_PINS), ("0.1.2", _LOCAL_012_PINS),
+        (("0.1.4", _CONTROL_PINS), ("0.1.3", _LOCAL_013_PINS), ("0.1.2", _LOCAL_012_PINS),
          ("0.1.1", _COMPACT_CONTROL_PINS), ("0.1.0", _ORIGINAL_CONTROL_PINS)),
-        (("0.1.3", _MARKET_CONTROL_PINS), ("0.1.2", _MARKET_012_PINS)),
+        (("0.1.4", _MARKET_CONTROL_PINS), ("0.1.3", _MARKET_013_PINS),
+         ("0.1.2", _MARKET_012_PINS)),
     )
 
 
@@ -693,10 +706,13 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
             try:
                 _verified_controls(destination, pins)
             except (OSError, ValueError):
-                if ((bundle == _CONTROL_BUNDLE and control_version() == "0.1.3")
+                if ((bundle == _CONTROL_BUNDLE and control_version() == "0.1.4")
                         or (bundle == _FLIGHT_BUNDLE and flight_installed())):
                     return f"{label} is installed. " + review
                 if bundle == _CONTROL_BUNDLE and controls_installed():
+                    if control_version() == "0.1.3":
+                        return ("Your existing controls still work. Update Wingman Controls "
+                                "and import the new Flight Deck for the compact radio.")
                     if control_version() == "0.1.2":
                         return ("Your existing controls still work. Import Flight Deck in VerseMFD "
                                 "for the volume presets and countdown bars.")

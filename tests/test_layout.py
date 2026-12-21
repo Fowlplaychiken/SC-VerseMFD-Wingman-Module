@@ -75,8 +75,10 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(self.pages["hud"]["panels"], ["fleetyards-hud"])
         all_ids = {panel for page in self.pages.values() for panel in page["sizes"]}
         page = self.pages["wingman"]
-        wingman = {"wingman-" + name for name in ("radio", "volume", "presets", "wilma", "timers", "watch")}
-        self.assertEqual(set(page["panels"]), wingman)
+        wingman = {"wingman-" + name for name in ("audio", "wilma", "timers", "watch")}
+        self.assertEqual(set(page["panels"]), wingman | {"cockpit-vitals", "cockpit-fuel", "ship-status-shields"})
+        self.assertEqual(page["sizes"]["wingman-audio"], [16, 3])
+        self.assertTrue({"wingman-radio", "wingman-presets", "wingman-volume"}.isdisjoint(page["panels"]))
         for card in wingman:
             src = TEMPLATE.parents[1] / "wingman_navigation" / "wingman-controls" / "panels"
             descriptor = json.loads((src / card.removeprefix("wingman-") / "panel.json").read_text(encoding="utf-8"))

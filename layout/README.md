@@ -7,7 +7,7 @@
 ## Choose one file
 
 - **Flight-Deck.vmfd** includes all four templates, Wingman Controls and Wingman Flight. Use it for a fresh install.
-- **Flight-Deck-Layouts.vmfd** includes just the four templates for Marketplace users. It needs Wingman Controls 0.1.2 or later. Keep only one copy of each module.
+- **Flight-Deck-Layouts.vmfd** includes just the four templates for Marketplace users. It needs Wingman Controls 0.1.4 or later. If the Marketplace still offers an earlier version, keep your existing layout until the update arrives. Keep only one copy of each module.
 
 In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD → New MFD → From a template**. Make one display for each screen. Existing displays keep their layout.
 
@@ -15,7 +15,7 @@ In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD 
 | --- | --- |
 | **Flight Deck** | One screen. It switches pages as you fly, land, jump or go on foot. |
 | **Pilot** and **Operations** | Two independent screens. All 15 tabs are identical. Keep one on Flight while you check Nav, Jobs or Crew on the other. |
-| **Compact** | A landscape phone. Switch between warnings and timers, radio and volume, station selection and lights, or shields and ship warnings. |
+| **Compact** | A landscape phone. Switch between Wilma and timers, radio, warning lights and vitals, or shields and ship warnings. |
 
 ## Pair over Wi-Fi
 
@@ -25,13 +25,19 @@ In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD 
 
 ## Arrange your controls
 
-The **Wingman** tab puts six panels on one page. For live updates use [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) 0.2.7+, [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) 0.1.175+ or [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) 0.1.6+ on the same assistant. Missing skills leave their buttons unavailable. In the MFD editor, add, move or resize individual panels like any built-in instrument. On **Crew**, Wilma and Timers already sit beside the ship instruments. Both layouts use VerseMFD’s own theme, text, lighting and touch feedback.
+The **Wingman** tab groups music, alerts and reminders above your vitals, fuel and shields. For live updates use [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) 0.2.7+, [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) 0.1.175+ or [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) 0.1.6+ on the same assistant. Missing skills leave their buttons unavailable. In the MFD editor, add, move or resize individual panels like any built-in instrument. On **Crew**, Wilma and Timers already sit beside the ship instruments. Both layouts use VerseMFD’s own theme, text, lighting and touch feedback.
 
 The station, volume and next countdown update automatically. **Warning Lights** shows Wilma’s top confirmed alert and clears as soon as its evidence expires. A blank light means no current alert for that group. **No data** means that the panel has no fresh reading. **Last alert** is a separate record of what Wilma said. For a matching cue on your game screen, turn on Wingman’s HUD and information panel, then enable **Show warnings on Wingman HUD** in Wilma.
 
 **Upgrading an older layout?** Import the new file, review **Wingman Controls** in **Add-ons → Modules**, then make a new display from the updated template. Keep the old display until the new one works. Its Radio, Stations and Wilma tabs still work with the updated module.
 
-With **Wingman Controls 0.1.3**, tap **20%**, **40%**, **60%** or **80%** for a quick level. **Lower** and **Raise** adjust by ten points. For an exact value say **“Set music volume to 35%.”** The meter follows the reported volume. Muting keeps that setting. A bar under the station name counts down your 20 seconds to tune. Timers show a bar in the final minute.
+### Radio console
+
+In **Wingman Controls 0.1.4**, one strip replaces the separate music panels. **Prev** and **Next** browse your SC Radio station list, including stations you add. **Tune** switches to the previewed name within 20 seconds. A volume change keeps your preview open. **Back** and **Skip** move through tracks. **List** starts your personal playlist.
+
+With **SC Radio 0.2.9** or later, a station can also show the current song. Long titles scroll during playback. Personal song tags are opt-in in SC Radio. If a source supplies no title, the station stays visible.
+
+Choose a level from **20%** to **80%**. **Lower** and **Raise** change it by ten points. For an exact value say “Set music volume to 35%.” Muting keeps the chosen level. The older Radio, Volume and Stations panels remain available if you prefer your own arrangement.
 
 <details>
 <summary>All 15 tabs and their game controls</summary>
@@ -42,7 +48,7 @@ With **Wingman Controls 0.1.3**, tap **20%**, **40%**, **60%** or **80%** for a 
 | --- | --- |
 | Flight | Read speed, heading and altitude across the top. Check fuel, boost, shields and warnings below. |
 | HUD | See shields around the FleetYards ship display. Gear, doors and engine power are live touch controls. |
-| Wingman · Radio | Change playback and volume. Use the station arrows to browse, then **Tune** within 20 seconds. The presets and personal playlist play immediately. Optional AI Radio Chatter can use provider credits. |
+| Wingman · Radio | Change playback and volume. Use the station arrows to browse, then **Tune** within 20 seconds. **List** starts your playlist. The separate Radio Chatter panel can use provider credits. |
 | Wingman · Timers | Recall the last warning category, mute or unmute Wilma, check the next countdown or start a reminder for 5 or 15 minutes. |
 | Nav · Route | Follow turns, distance, ETA, altitude and speed on Nav. Check the destination, current fix and daylight or toggle the overlays on Route. |
 | Jobs | Tap a contract tab for its giver, current objective and completed count. Check jump progress, ETA, both fuels, your location, jurisdiction and wallet beside the objective. |

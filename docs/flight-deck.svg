@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="658" viewBox="0 0 1280 658" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="744" viewBox="0 0 1280 744" role="img" aria-labelledby="title desc">
   <title id="title">Flight Deck · Wingman panels</title>
-  <desc id="desc">One-page illustration of the six native panels. SC Radio, Volume and Stations run across the top. Wailing Wilma, Timers and Warning Lights sit below. Each has its own status line.</desc>
+  <desc id="desc">Illustrative readings. The Wingman page groups a radio tuner, track and volume controls above Wailing Wilma, timers and warning lights. The bottom row shows pilot vitals, fuel and shields.</desc>
   <defs>
     <linearGradient id="space" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="#143149"/><stop offset=".5" stop-color="#071624"/><stop offset="1" stop-color="#0b2035"/>
@@ -15,13 +15,13 @@
       .note{font-weight:600;letter-spacing:1.4px;font-size:14px;fill:#6ed2f8}
       .value{font-size:20px;fill:#bed3e6}
       .label{font-weight:600;font-size:16px;fill:#d2e5f4;letter-spacing:.6px}
-      .key{fill:#102237;stroke:#304762;stroke-width:1.4}
+      .readout{font-size:17px;fill:#a2cce0;font-weight:500}.sub{font-size:15px;font-weight:600;fill:#a4bacd;letter-spacing:1.4px}.key{fill:#102237;stroke:#304762;stroke-width:1.4}
       .icon{fill:none;stroke:#91cfe8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
       .panel{fill:url(#glass);stroke:#35506a;stroke-width:1.5}
       .tab{font-size:13px;fill:#a7bfd2;font-weight:600}
     </style>
   </defs>
-  <rect width="1280" height="658" rx="24" fill="url(#space)"/>
+  <rect width="1280" height="744" rx="24" fill="url(#space)"/>
   <g transform="translate(28 20)">
     <path fill="#71dcfa" d="M0 16 15 1l15 15-6 1-9-8-9 8ZM6 23l9-8 9 8-9 6Z"/>
     <text x="46" y="23" class="brand">FLIGHT DECK</text>
@@ -29,135 +29,34 @@
     <text x="1222" y="21" class="note" text-anchor="end">WINGMAN CONTROLS</text>
   </g>
   <g transform="translate(18 64)">
-    <rect class="panel" width="456" height="276" rx="10"/>
-    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
-    <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(33 15) scale(1.000)"/>
-    <text class="title" x="68" y="34">SC RADIO</text>
-    <text class="note" text-anchor="end" x="439" y="33">PLAYING</text>
-    <g transform="translate(19 48)">
-      <text class="value" text-anchor="middle" x="209" y="30">The Base</text>
-    </g>
-    <g transform="translate(19 102)">
-      <rect class="key" width="97" height="73" rx="6"/>
-      <path class="icon" d="M6 4L20 12L6 20Z" transform="translate(37 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="48.5" y="58.5">PLAY</text>
-    </g>
-    <g transform="translate(126 102)">
-      <rect class="key" width="97" height="73" rx="6"/>
-      <path class="icon" d="M6 4H10V20H6Z M14 4H18V20H14Z" transform="translate(37 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="48.5" y="58.5">PAUSE</text>
-    </g>
-    <g transform="translate(233 102)">
-      <rect class="key" width="97" height="73" rx="6"/>
-      <path class="icon" d="M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12Z M10 8L16 12L10 16Z" transform="translate(37 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="48.5" y="58.5">RESUME</text>
-    </g>
-    <g transform="translate(340 102)">
-      <rect class="key" width="97" height="73" rx="6"/>
-      <path class="icon" d="M5 4H19Q20 4 20 5V19Q20 20 19 20H5Q4 20 4 19V5Q4 4 5 4Z" transform="translate(37 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="48.5" y="58.5">STOP</text>
-    </g>
-    <g transform="translate(19 184)">
-      <rect class="key" width="132" height="73" rx="6"/>
-      <path class="icon" d="M5 4V20 M19 5L8 12L19 19Z" transform="translate(54.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="66" y="58.5">PREV</text>
-    </g>
-    <g transform="translate(162 184)">
-      <rect class="key" width="132" height="73" rx="6"/>
-      <path class="icon" d="M2 12H7L10 4L14 20L17 12H22" transform="translate(54.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="66" y="58.5">STATUS</text>
-    </g>
-    <g transform="translate(304 184)">
-      <rect class="key" width="132" height="73" rx="6"/>
-      <path class="icon" d="M19 4V20 M5 5L16 12L5 19Z" transform="translate(54.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="66" y="58.5">NEXT</text>
-    </g>
+    <rect class="panel" width="1244" height="184" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 16v19"/>
+    <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(33 13)"/>
+    <text class="title" x="68" y="32">SC RADIO</text>
+    <text class="note" x="1224" y="32" text-anchor="end">PLAYING  ·  48%</text>
+    <g transform="translate(19 46)"><rect width="92.86" height="53.19" rx="6" class="key"/><path class="icon" d="M15 5L8 12L15 19" transform="translate(8.43 17.6) scale(.79)"/><text class="label" text-anchor="middle" x="58.43" y="32.6">PREV</text></g>
+    <text text-anchor="middle" class="value" x="303.01" y="66.7">The Base</text>
+    <text text-anchor="middle" class="readout" x="303.01" y="92.99">Astral Drift  ·  Night Transit</text>
+    <g transform="translate(497.78 46)"><rect width="92.86" height="53.19" rx="6" class="key"/><path class="icon" d="M9 5L16 12L9 19" transform="translate(8.43 17.6) scale(.79)"/><text class="label" text-anchor="middle" x="58.43" y="32.6">NEXT</text></g>
+    <g transform="translate(595.47 46)"><rect width="147.13" height="53.19" rx="6" class="key"/><path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(35.57 17.6) scale(.79)"/><text class="label" text-anchor="middle" x="85.57" y="32.6">TUNE</text></g>
+    <g transform="translate(19 112.61)"><rect width="95.27" height="55.39" rx="6" class="key"/><path class="icon" d="M5 4V20 M19 5L8 12L19 19Z" transform="translate(37.64 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.64" y="47.39" style="font-size:14px">BACK</text></g>
+    <g transform="translate(123.92 112.61)"><rect width="95.27" height="55.39" rx="6" class="key"/><path class="icon" d="M6 4L20 12L6 20Z" transform="translate(37.64 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.64" y="47.39" style="font-size:14px">PLAY</text></g>
+    <g transform="translate(228.84 112.61)"><rect width="95.27" height="55.39" rx="6" class="key"/><path class="icon" d="M6 4H10V20H6Z M14 4H18V20H14Z" transform="translate(37.64 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.64" y="47.39" style="font-size:14px">PAUSE</text></g>
+    <g transform="translate(333.77 112.61)"><rect width="95.27" height="55.39" rx="6" class="key"/><path class="icon" d="M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12Z M10 8L16 12L10 16Z" transform="translate(37.64 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.64" y="47.39" style="font-size:14px">RESUME</text></g>
+    <g transform="translate(438.69 112.61)"><rect width="95.27" height="55.39" rx="6" class="key"/><path class="icon" d="M5 4H19Q20 4 20 5V19Q20 20 19 20H5Q4 20 4 19V5Q4 4 5 4Z" transform="translate(37.64 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.64" y="47.39" style="font-size:14px">STOP</text></g>
+    <g transform="translate(543.61 112.61)"><rect width="95.27" height="55.39" rx="6" class="key"/><path class="icon" d="M19 4V20 M5 5L16 12L5 19Z" transform="translate(37.64 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.64" y="47.39" style="font-size:14px">SKIP</text></g>
+    <g transform="translate(648.53 112.61)"><rect width="94.07" height="55.39" rx="6" class="key"/><path class="icon" d="M3 5H20 M3 12H10 M3 19H9 M14 10L22 15L14 20Z" transform="translate(37.03 4) scale(.79)"/><text class="label" text-anchor="middle" x="47.04" y="47.39" style="font-size:14px">LIST</text></g>
+    <g transform="translate(771.54 46)"><rect width="106.13" height="53.19" rx="6" class="key"/><text class="label" text-anchor="middle" x="53.07" y="32.6">20%</text></g>
+    <g transform="translate(887.32 46)"><rect width="106.13" height="53.19" rx="6" class="key"/><text class="label" text-anchor="middle" x="53.07" y="32.6">40%</text></g>
+    <g transform="translate(1003.1 46)"><rect width="106.13" height="53.19" rx="6" class="key"/><text class="label" text-anchor="middle" x="53.07" y="32.6">60%</text></g>
+    <g transform="translate(1118.87 46)"><rect width="106.13" height="53.19" rx="6" class="key"/><text class="label" text-anchor="middle" x="53.07" y="32.6">80%</text></g>
+    <path stroke="#2f506f" stroke-width="5" stroke-linecap="round" d="M773 106H1224"/><path stroke-linecap="round" stroke-width="5" stroke="#6acbf5" d="M773 106H990"/>
+    <g transform="translate(771.54 112.61)"><rect width="106.13" height="55.39" rx="6" class="key"/><path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 12H22" transform="translate(10.06 18.7) scale(.79)"/><text class="label" text-anchor="middle" x="65.07" y="33.7">LOWER</text></g>
+    <g transform="translate(887.32 112.61)"><rect width="106.13" height="55.39" rx="6" class="key"/><path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 12H22 M19 9V15" transform="translate(10.06 18.7) scale(.79)"/><text class="label" text-anchor="middle" x="65.07" y="33.7">RAISE</text></g>
+    <g transform="translate(1003.1 112.61)"><rect width="106.13" height="55.39" rx="6" class="key"/><path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15" transform="translate(15.06 18.7) scale(.79)"/><text class="label" text-anchor="middle" x="65.07" y="33.7">MUTE</text></g>
+    <g transform="translate(1118.87 112.61)"><rect width="106.13" height="55.39" rx="6" class="key"/><path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" transform="translate(5.06 18.7) scale(.79)"/><text class="label" text-anchor="middle" x="65.07" y="33.7">UNMUTE</text></g>
   </g>
-  <g transform="translate(487 64)">
-    <rect class="panel" width="305" height="276" rx="10"/>
-    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
-    <path class="icon" d="M1 12H4L7 4L11 20L15 8L18 14H23" transform="translate(33 15) scale(1.000)"/>
-    <text class="title" x="68" y="34">VOLUME</text>
-    <text class="note" text-anchor="end" x="288" y="33">48%</text>
-    <g transform="translate(19 48)">
-      <rect class="key" x="0" y="1" width="63" height="47" rx="6"/>
-      <text class="label" text-anchor="middle" x="31.5" y="30">20%</text>
-      <rect class="key" x="68" y="1" width="63" height="47" rx="6"/>
-      <text class="label" text-anchor="middle" x="99.5" y="30">40%</text>
-      <rect class="key" x="136" y="1" width="63" height="47" rx="6"/>
-      <text class="label" text-anchor="middle" x="167.5" y="30">60%</text>
-      <rect class="key" x="204" y="1" width="63" height="47" rx="6"/>
-      <text class="label" text-anchor="middle" x="235.5" y="30">80%</text>
-      <g transform="translate(0 131.5)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="11.35 2" d="M0 0h267"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="11.35 2" d="M0 0h133.5"/></g>
-    </g>
-    <g transform="translate(19 102)">
-      <rect class="key" width="130" height="73" rx="6"/>
-      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 12H22" transform="translate(53.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="65" y="58.5">LOWER</text>
-    </g>
-    <g transform="translate(156 102)">
-      <rect class="key" width="130" height="73" rx="6"/>
-      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 12H22 M19 9V15" transform="translate(53.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="65" y="58.5">RAISE</text>
-    </g>
-    <g transform="translate(19 184)">
-      <rect class="key" width="130" height="73" rx="6"/>
-      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15" transform="translate(53.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="65" y="58.5">MUTE</text>
-    </g>
-    <g transform="translate(156 184)">
-      <rect class="key" width="130" height="73" rx="6"/>
-      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" transform="translate(53.5 12.5) scale(0.958)"/>
-      <text class="label" text-anchor="middle" x="65" y="58.5">UNMUTE</text>
-    </g>
-  </g>
-  <g transform="translate(805 64)">
-    <rect class="panel" width="457" height="276" rx="10"/>
-    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
-    <path class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 9A3 3 0 1 1 11.99 9M6 12Q6 7 12 6" transform="translate(33 15) scale(1.000)"/>
-    <text class="title" x="68" y="34">STATIONS</text>
-    <text class="note" text-anchor="end" x="440" y="33">TUNE 14s</text>
-    <g transform="translate(19 48)">
-      <text class="value" text-anchor="middle" x="209.5" y="24">2/6  HCN Radio</text>
-      <g transform="translate(0 36)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="18.95 2" d="M0 0h419"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="18.95 2" d="M0 0h293.3"/></g>
-    </g>
-    <g transform="translate(19 88)">
-      <rect class="key" width="134" height="52" rx="6"/>
-      <path class="icon" d="M15 5L8 12L15 19" transform="translate(33.4 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="82" y="31">PREV</text>
-    </g>
-    <g transform="translate(161 88)">
-      <rect class="key" width="134" height="52" rx="6"/>
-      <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(33.4 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="82" y="31">TUNE</text>
-    </g>
-    <g transform="translate(304 88)">
-      <rect class="key" width="134" height="52" rx="6"/>
-      <path class="icon" d="M9 5L16 12L9 19" transform="translate(33.4 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="82" y="31">NEXT</text>
-    </g>
-    <g transform="translate(19 146)">
-      <rect class="key" width="204" height="52" rx="6"/>
-      <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(48.8 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="117" y="31">THE BASE</text>
-    </g>
-    <g transform="translate(234 146)">
-      <rect class="key" width="204" height="52" rx="6"/>
-      <path class="icon" d="M1 12H4L7 4L11 20L15 8L18 14H23" transform="translate(73.3 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="117" y="31">HCN</text>
-    </g>
-    <g transform="translate(19 205)">
-      <rect class="key" width="204" height="52" rx="6"/>
-      <path class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 9A3 3 0 1 1 11.99 9M6 12Q6 7 12 6" transform="translate(48.8 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="117" y="31">SC RADIO</text>
-    </g>
-    <g transform="translate(234 205)">
-      <rect class="key" width="204" height="52" rx="6"/>
-      <path class="icon" d="M3 5H20 M3 12H10 M3 19H9 M14 10L22 15L14 20Z" transform="translate(48.8 15.5) scale(0.875)"/>
-      <text class="label" text-anchor="middle" x="117" y="31">PLAYLIST</text>
-    </g>
-  </g>
-  <g transform="translate(18 353)">
+  <g transform="translate(18 262)">
     <rect class="panel" width="456" height="223" rx="10"/>
     <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
     <path class="icon" d="M4 18Q6 16 6 10A6 6 0 0 1 18 10Q18 16 20 18ZM10 21Q12 23 14 21" transform="translate(33 15) scale(1.000)"/>
@@ -168,7 +67,7 @@
     </g>
     <g transform="translate(19 89)">
       <rect class="key" width="204" height="55" rx="6"/>
-      <path class="icon" d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM12 7V12M12 16V16.1" transform="translate(58.599999999999994 17) scale(0.875)"/>
+      <path class="icon" d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM12 7V12M12 16V16.1" transform="translate(58.6 17) scale(0.875)"/>
       <text class="label" text-anchor="middle" x="117" y="32.5">STATUS</text>
     </g>
     <g transform="translate(233 89)">
@@ -183,19 +82,19 @@
     </g>
     <g transform="translate(233 149)">
       <rect class="key" width="204" height="55" rx="6"/>
-      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" transform="translate(58.599999999999994 17) scale(0.875)"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" transform="translate(58.6 17) scale(0.875)"/>
       <text class="label" text-anchor="middle" x="117" y="32.5">UNMUTE</text>
     </g>
   </g>
-  <g transform="translate(487 353)">
+  <g transform="translate(487 262)">
     <rect class="panel" width="381" height="223" rx="10"/>
     <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
     <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(33 15) scale(1.000)"/>
     <text class="title" x="68" y="34">TIMERS</text>
     <text class="note" text-anchor="end" x="364" y="33">LAST MIN</text>
     <g transform="translate(19 48)">
-      <text class="value" text-anchor="middle" x="171.5" y="24">Timers: 2  Next 00:00:35</text>
-      <g transform="translate(0 36)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="26.583333333333332 2" d="M0 0h343"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="26.583333333333332 2" d="M0 0h200.08333333333331"/></g>
+      <text class="value" text-anchor="middle" x="171.5" y="24">2 timers · Next in 00:35</text>
+      <g transform="translate(0 36)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="26.58 2" d="M0 0h343"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="26.58 2" d="M0 0h200.08333333333331"/></g>
     </g>
     <g transform="translate(19 89)">
       <rect class="key" width="343" height="55" rx="6"/>
@@ -209,11 +108,11 @@
     </g>
     <g transform="translate(195 149)">
       <rect class="key" width="167" height="55" rx="6"/>
-      <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(40.099999999999994 17) scale(0.875)"/>
+      <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(40.1 17) scale(0.875)"/>
       <text class="label" text-anchor="middle" x="98.5" y="32.5">15 MIN</text>
     </g>
   </g>
-  <g transform="translate(881 353)">
+  <g transform="translate(881 262)">
     <rect class="panel" width="381" height="223" rx="10"/>
     <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
     <path class="icon" d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM12 7V12M12 16V16.1" transform="translate(33 15) scale(1.000)"/>
@@ -223,15 +122,38 @@
       <text class="value" text-anchor="middle" x="171.5" y="24">Torque imbalance</text>
     </g>
     <g transform="translate(19 89)">
-      <g transform="translate(0 0)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">SHIELD</text></g>
-      <g transform="translate(176.5 0)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">SHIP</text></g>
-      <g transform="translate(0 38.333333333333336)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">FUEL</text></g>
-      <g transform="translate(176.5 38.333333333333336)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#b93a36" stroke="#ff9282"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle" style="fill:white">FLIGHT</text></g>
-      <g transform="translate(0 76.66666666666667)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">THREAT</text></g>
-      <g transform="translate(176.5 76.66666666666667)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">PILOT</text></g>
+      <g transform="translate(0 0)"><rect width="165.5" height="33.33" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.17" text-anchor="middle">SHIELD</text></g>
+      <g transform="translate(176.5 0)"><rect width="165.5" height="33.33" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.17" text-anchor="middle">SHIP</text></g>
+      <g transform="translate(0 38.33)"><rect width="165.5" height="33.33" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.17" text-anchor="middle">FUEL</text></g>
+      <g transform="translate(176.5 38.33)"><rect width="165.5" height="33.33" rx="4" fill="#b93a36" stroke="#ff9282"/><text class="label" x="82.75" y="22.17" text-anchor="middle" style="fill:white">FLIGHT</text></g>
+      <g transform="translate(0 76.67)"><rect width="165.5" height="33.33" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.17" text-anchor="middle">THREAT</text></g>
+      <g transform="translate(176.5 76.67)"><rect width="165.5" height="33.33" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.17" text-anchor="middle">PILOT</text></g>
     </g>
   </g>
-  <g transform="translate(18 594)">
+  <g transform="translate(18 499)">
+    <rect class="panel" width="381" height="166" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 16v19"/>
+    <path class="icon" d="M2 12H6L9 5L14 20L17 12H22" transform="translate(33 13)"/>
+    <text class="title" x="68" y="32">PILOT</text>
+    <g transform="translate(24 59)"><text class="sub" y="14">HEALTH</text><text class="label" x="331" y="14" text-anchor="end">100%</text><path stroke="#2c4258" stroke-width="7" stroke-linecap="round" d="M0 29H331"/><path stroke="#84e4c1" stroke-width="7" stroke-linecap="round" d="M0 29H331"/></g>
+    <g transform="translate(24 111)"><text class="sub" y="14">OXYGEN</text><text class="label" x="331" y="14" text-anchor="end">97%</text><path stroke="#2c4258" stroke-width="7" stroke-linecap="round" d="M0 29H331"/><path stroke="#6acbf5" stroke-width="7" stroke-linecap="round" d="M0 29H321.07"/></g>
+  </g>
+  <g transform="translate(412 499)">
+    <rect class="panel" width="535" height="166" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 16v19"/>
+    <path class="icon" d="M3 21H15 M5 21V4H14V21 M5 11H14 M14 14H17V17Q17 20 21 18V9L18 6" transform="translate(33 13)"/>
+    <text class="title" x="68" y="32">FUEL</text>
+    <g transform="translate(24 59)"><text class="sub" y="14">HYDROGEN</text><text class="label" x="484" y="14" text-anchor="end">82%</text><path stroke="#2c4258" stroke-width="7" stroke-linecap="round" d="M0 29H484"/><path stroke="#6acbf5" stroke-width="7" stroke-linecap="round" d="M0 29H396.88"/></g>
+    <g transform="translate(24 111)"><text class="sub" y="14">QUANTUM</text><text class="label" x="484" y="14" text-anchor="end">54%</text><path stroke="#2c4258" stroke-width="7" stroke-linecap="round" d="M0 29H484"/><path stroke="#6acbf5" stroke-width="7" stroke-linecap="round" d="M0 29H261.36"/></g>
+  </g>
+  <g transform="translate(960 499)">
+    <rect class="panel" width="302" height="166" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 16v19"/>
+    <path class="icon" d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM12 5V19" transform="translate(33 13)"/>
+    <text class="title" x="68" y="32">SHIELDS</text>
+    <g transform="translate(151 99)"><path class="icon" stroke-width="8" d="M-34 -26Q0 -51 34 -26 M41 -19Q55 0 41 22 M-41 -19Q-55 0 -41 22 M-34 28Q0 53 34 28" style="stroke-width:6"/><text class="value" text-anchor="middle" y="8">96%</text></g>
+  </g>
+  <g transform="translate(18 681)">
     <rect x="0" width="76" height="44" rx="6" class="key"/>
     <text text-anchor="middle" class="tab" x="38" y="27">Flight</text>
     <rect x="82" width="69" height="44" rx="6" class="key"/>

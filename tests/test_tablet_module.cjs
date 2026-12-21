@@ -58,7 +58,7 @@ function start(send = () => true) {
 test("the module exposes only the companion link and fixed display bindings", () => {
   assert.equal(manifest.id, "wingman-controls");
   assert.equal(manifest.name, "Wingman Controls");
-  assert.equal(manifest.version, "0.1.3");
+  assert.equal(manifest.version, "0.1.4");
   assert.equal(manifest.contact, "unexpectedinquisition@gmail.com");
   assert.equal(manifest.license, "GPL-3.0-only");
   assert.deepEqual(manifest.permissions, { link: true, publish: true });
@@ -608,4 +608,84 @@ test("changing the volume preserves the browsed station only until its original 
   app.tap("station_tune", {}, "wingman-presets");
   assert.equal(app.sent.length, 2);
   assert.equal(app.screen["meter.tune"], null);
+});
+
+test("one compact radio inherits the theme and keeps transport, browsing and volume together", () => {
+  const card = JSON.parse(read("panels/audio/panel.json"));
+  assert.equal(card.id, "wingman-audio");
+  assert.deepEqual(card.size, [16, 3]);
+  assert.equal(card.tap, undefined);
+  const rects = [], actual = [];
+  for (const widget of card.widgets) {
+    for (const key of ["look", "size", "font", "opacity", "frame", "colors", "icon_always"])
+      assert.equal(widget[key], undefined);
+    const [x,y,w,h] = widget.rect;
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x+w <= 1 && y+h <= 1);
+    for (const [l,t,r,b] of rects)
+      assert.ok(x >= r || y >= b || x+w <= l || y+h <= t, "overlap " + widget.label);
+    rects.push([x,y,x+w,y+h]);
+    if (!widget.tap) continue;
+    const action = widget.tap[0].command;
+    actual.push(action);
+    assert.deepEqual(widget.tap, [{plugin:manifest.id,command:action}]);
+    assert.equal(widget.bind, "plugins.wingman-controls.available." + action);
+    assert.equal(widget.unavailable, "disable");
+  }
+  assert.deepEqual(actual.sort(), [...controlActions.filter(x => x !== "status"), ...tuner, ...steps, "personal_playlist"].sort());
+  for (const action of actions) {
+    const app = start();
+    app.open(); app.receive(ready); app.tap(action, {}, card.id);
+    assert.equal(app.sent.length, Number(actual.includes(action) && action !== "station_tune"));
+  }
+});
+
+test("a volume change keeps the named preview and original deadline, with no blind Tune", () => {
+  const app = start(), panel = "wingman-audio";
+  app.open(); app.receive(ready);
+  app.tap("station_next", {}, panel);
+  app.receive({...reply, text:"33/33  Étoile FM"});
+  assert.equal(app.screen["reply.audio"], "33/33  Étoile FM");
+  assert.match(app.screen["reply.song"], /PREVIEW/);
+  app.advance(8000);
+  app.tap("level_20", {}, panel);
+  app.receive({...reply, seq:2, text:"Radio: volume 20%"});
+  assert.equal(app.screen["reply.audio"], "33/33  Étoile FM");
+  assert.equal(app.screen["meter.tune"], 12);
+  app.advance(12000);
+  app.tap("station_tune", {}, panel);
+  assert.equal(app.sent.length, 2);
+  assert.ok(!app.screen["reply.audio"].includes("Étoile"));
+  app.tap("station_prev", {}, panel);
+  app.receive({...reply, seq:3, text:"1/33  夜航"});
+  app.tap("station_tune", {}, panel);
+  assert.deepEqual(app.sent.map(v=>v.action), ["station_next", "level_20", "station_prev", "station_tune"]);
+  assert.equal(app.screen["meter.tune"], null);
+});
+
+test("song scrolls locally after a pause, survives heartbeats, resets on change and expires", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  const song = "Low Orbit — Signal from the edge of the system";
+  const playing = {state:"playing", volume:50, muted:false, station:"Radio 104.7", song};
+  app.receive(live("radio",playing));
+  assert.equal(app.screen["reply.audio"], playing.station);
+  assert.equal(app.screen["reply.song"], song.slice(0,28));
+  app.advance(1500);
+  assert.equal(app.screen["reply.song"], song.slice(0,28));
+  app.advance(100);
+  assert.equal(app.screen["reply.song"], song.slice(1,29));
+  app.receive(live("radio",playing,2,11600));
+  app.advance(250);
+  assert.equal(app.screen["reply.song"], song.slice(2,30));
+  app.receive(live("radio",{...playing, song:"Small Song"},3,11850));
+  assert.equal(app.screen["reply.song"], "Small Song");
+  app.receive(live("radio",{...playing, song:"https://private.local"},4,11850));
+  assert.equal(app.screen["reply.song"], "Small Song");
+  app.receive(live("radio",{...playing, state:"paused"},5,11850));
+  app.advance(4000);
+  assert.equal(app.screen["reply.song"], song);
+  app.advance(3000);
+  assert.equal(app.screen["reply.song"], "");
+  assert.equal(app.screen["state.radio"], "NO DATA");
+  assert.equal(app.sent.length, 0);
 });

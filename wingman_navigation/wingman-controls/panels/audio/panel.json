@@ -1,0 +1,360 @@
+{
+  "format": 3,
+  "id": "wingman-audio",
+  "name": "Wingman · Radio console",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "size": [16, 3],
+  "needs": "",
+  "title": "SC RADIO",
+  "icon": "radio",
+  "note": "{plugins.wingman-controls.state.radio}  ·  {plugins.wingman-controls.state.volume}",
+  "widgets": [
+    {
+      "type": "button",
+      "rect": [0, 0, 0.077, 0.436],
+      "label": "PREV",
+      "icon": "chevron-left",
+      "bind": "plugins.wingman-controls.available.station_prev",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "station_prev"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "text",
+      "rect": [0.081, 0, 0.309, 0.241],
+      "text": "{plugins.wingman-controls.reply.audio}",
+      "wrap": true,
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "rect": [0.081, 0.249, 0.309, 0.174],
+      "text": "{plugins.wingman-controls.reply.song}",
+      "align": "center"
+    },
+    {
+      "type": "button",
+      "rect": [0.397, 0, 0.077, 0.436],
+      "label": "NEXT",
+      "icon": "chevron-right",
+      "bind": "plugins.wingman-controls.available.station_next",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "station_next"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.478, 0, 0.122, 0.436],
+      "label": "TUNE",
+      "icon": "radio",
+      "bind": "plugins.wingman-controls.available.station_tune",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "station_tune"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "bar",
+      "rect": [0.081, 0.44, 0.309, 0.036],
+      "bind": "plugins.wingman-controls.meter.tune",
+      "min": 0,
+      "max": 20,
+      "segments": 20,
+      "unavailable": "hide"
+    },
+    {
+      "type": "button",
+      "rect": [0, 0.546, 0.079, 0.454],
+      "label": "BACK",
+      "icon": "wm-previous",
+      "bind": "plugins.wingman-controls.available.previous",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "previous"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.087, 0.546, 0.079, 0.454],
+      "label": "PLAY",
+      "icon": "wm-play",
+      "bind": "plugins.wingman-controls.available.play_default",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "play_default"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.174, 0.546, 0.079, 0.454],
+      "label": "PAUSE",
+      "icon": "wm-pause",
+      "bind": "plugins.wingman-controls.available.pause",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "pause"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.261, 0.546, 0.079, 0.454],
+      "label": "RESUME",
+      "icon": "wm-resume",
+      "bind": "plugins.wingman-controls.available.resume",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "resume"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.348, 0.546, 0.079, 0.454],
+      "label": "STOP",
+      "icon": "wm-stop",
+      "bind": "plugins.wingman-controls.available.stop",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "stop"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.435, 0.546, 0.079, 0.454],
+      "label": "SKIP",
+      "icon": "wm-skip",
+      "bind": "plugins.wingman-controls.available.skip",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "skip"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.522, 0.546, 0.078, 0.454],
+      "label": "LIST",
+      "icon": "wm-playlist",
+      "bind": "plugins.wingman-controls.available.personal_playlist",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "personal_playlist"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.624, 0, 0.088, 0.436],
+      "label": "20%",
+      "bind": "plugins.wingman-controls.available.level_20",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_20"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.72, 0, 0.088, 0.436],
+      "label": "40%",
+      "bind": "plugins.wingman-controls.available.level_40",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_40"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.816, 0, 0.088, 0.436],
+      "label": "60%",
+      "bind": "plugins.wingman-controls.available.level_60",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_60"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.912, 0, 0.088, 0.436],
+      "label": "80%",
+      "bind": "plugins.wingman-controls.available.level_80",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_80"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "bar",
+      "rect": [0.624, 0.469, 0.376, 0.043],
+      "bind": "plugins.wingman-controls.meter.volume",
+      "min": 0,
+      "max": 100,
+      "segments": 20,
+      "unavailable": "hide"
+    },
+    {
+      "type": "button",
+      "rect": [0.624, 0.546, 0.088, 0.454],
+      "label": "LOWER",
+      "icon": "wm-quieter",
+      "bind": "plugins.wingman-controls.available.quieter",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "quieter"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.72, 0.546, 0.088, 0.454],
+      "label": "RAISE",
+      "icon": "wm-louder",
+      "bind": "plugins.wingman-controls.available.louder",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "louder"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.816, 0.546, 0.088, 0.454],
+      "label": "MUTE",
+      "icon": "wm-mute",
+      "bind": "plugins.wingman-controls.available.mute",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "mute"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.912, 0.546, 0.088, 0.454],
+      "label": "UNMUTE",
+      "icon": "wm-unmute",
+      "bind": "plugins.wingman-controls.available.unmute",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "unmute"
+        }
+      ],
+      "on": [
+        "pressed"
+      ]
+    }
+  ],
+  "icons": {
+    "wm-previous": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4V20 M19 5L8 12L19 19Z\"/></svg>",
+    "wm-play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4L20 12L6 20Z\"/></svg>",
+    "wm-pause": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4H10V20H6Z M14 4H18V20H14Z\"/></svg>",
+    "wm-resume": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12Z M10 8L16 12L10 16Z\"/></svg>",
+    "wm-stop": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4H19Q20 4 20 5V19Q20 20 19 20H5Q4 20 4 19V5Q4 4 5 4Z\"/></svg>",
+    "wm-skip": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 4V20 M5 5L16 12L5 19Z\"/></svg>",
+    "wm-playlist": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5H20 M3 12H10 M3 19H9 M14 10L22 15L14 20Z\"/></svg>",
+    "wm-quieter": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9H7L12 5V19L7 15H3Z M16 12H22\"/></svg>",
+    "wm-louder": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9H7L12 5V19L7 15H3Z M16 12H22 M19 9V15\"/></svg>",
+    "wm-mute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15\"/></svg>",
+    "wm-unmute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19\"/></svg>"
+  }
+}

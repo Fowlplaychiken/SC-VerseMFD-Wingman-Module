@@ -241,7 +241,8 @@ def test_native_import_includes_only_the_display_and_our_pinned_controls(tmp_pat
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows module discovery")
 @pytest.mark.parametrize("published", [False, True])
-def test_older_verified_controls_keep_their_own_capabilities(tmp_path, monkeypatch, published):
+@pytest.mark.parametrize("version", ["0.1.2", "0.1.3"])
+def test_older_verified_controls_keep_their_own_capabilities(tmp_path, monkeypatch, published, version):
     modules = tmp_path / "modules"
     name = setup.MARKET_CONTROLS if published else "wingman-controls"
     module = modules / name
@@ -249,8 +250,9 @@ def test_older_verified_controls_keep_their_own_capabilities(tmp_path, monkeypat
     (module / "main.js").write_bytes(b"prior release")
     import hashlib
     monkeypatch.setattr(setup, "_modules_directory", lambda: modules)
-    monkeypatch.setattr(setup, "_MARKET_012_PINS" if published else "_LOCAL_012_PINS",
+    key = ("_MARKET_" if published else "_LOCAL_") + version.replace(".", "") + "_PINS"
+    monkeypatch.setattr(setup, key,
                         {"main.js": hashlib.sha256(b"prior release").hexdigest()})
-    assert setup.control_installation() == setup.InstalledModule(name, "0.1.2")
+    assert setup.control_installation() == setup.InstalledModule(name, version)
     (module / "main.js").write_bytes(b"changed")
     assert setup.control_installation() is None

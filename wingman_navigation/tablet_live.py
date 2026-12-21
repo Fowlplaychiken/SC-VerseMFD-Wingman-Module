@@ -42,17 +42,21 @@ def _packet(value):
     return packet
 
 
-def _radio(text):
+def _radio(text, *, console=False):
     data = _packet(text)
     state = data.get("state")
     if state not in ("idle", "playing", "paused", "unknown"):
         return None
     volume, muted = data.get("volume"), data.get("muted")
+    active = state in ("playing", "paused")
+    # Older Controls require exactly four fields, even on a new SC Radio.
+    song = actions.panel_label(data.get("song"), 96) if console and active else None
     return {
+        **({"song": song} if song else {}),
         "state": state,
         "volume": volume if type(volume) is int and 0 <= volume <= 100 else None,
         "muted": muted if type(muted) is bool else None,
-        "station": actions._station_label(data.get("station")) if state in ("playing", "paused") else None,
+        "station": actions._station_label(data.get("station"), native=console) if active else None,
     }
 
 
@@ -71,7 +75,7 @@ def _wilma(text):
     return {"state": state, "muted": muted, "warning": cue}
 
 
-async def read(wingman, source):
+async def read(wingman, source, *, console=False):
     """Read a provider's typed snapshot, never a model tool or a chat message."""
     owner, name = actions._TOOLS[SOURCES[source]]
     if not actions._owned(wingman, owner, name):
@@ -80,7 +84,7 @@ async def read(wingman, source):
     if text is None or not actions._owned(wingman, owner, name):
         return None
     if source == "radio":
-        return _radio(text)
+        return _radio(text, console=console)
     if source == "wilma":
         return _wilma(text)
     data = _packet(text)
@@ -114,7 +118,7 @@ async def status_reply(wingman, action):
     return "Wilma: " + value["state"]
 
 
-async def watch(ws, wingman, session, source, changed, clock=time.time):
+async def watch(ws, wingman, session, source, changed, clock=time.time, *, console=False):
     """One reader per source, never one per tablet. A slow source cannot stall another."""
     previous = object()
     sent = 0.0
@@ -125,7 +129,7 @@ async def watch(ws, wingman, session, source, changed, clock=time.time):
         stamp = int(clock() * 1000)
         try:
             async with asyncio.timeout(0.9):
-                value = await read(wingman, source)
+                value = await read(wingman, source, console=console)
         except Exception:
             value = None
         # An intervening command supersedes this sample. Read again after the tap.

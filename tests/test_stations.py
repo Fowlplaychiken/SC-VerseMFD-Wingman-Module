@@ -42,7 +42,7 @@ class StationTests(unittest.TestCase):
                 self.assertEqual((manifest["id"], manifest["kind"]), ("flight-deck", "mfd"))
                 self.assertEqual((alternate["id"], alternate["kind"]), ("flight-deck-layouts", "mfd"))
                 self.assertEqual(alternate["needs"], [*manifest["needs"], {
-                    "kind": "module", "id": build.MARKET_CONTROLS, "version": "0.1.2"}])
+                    "kind": "module", "id": build.MARKET_CONTROLS, "version": "0.1.4"}])
                 self.assertEqual(set(original.namelist()), {
                     "vmfd.json", "modules/wingman-controls/module.json",
                     "modules/wingman-flight/module.json", *files,
@@ -96,39 +96,46 @@ class StationTests(unittest.TestCase):
         pilot["pages"][0]["panels"].clear()
         self.assertTrue(ops["pages"][0]["panels"])
         self.assertEqual([p["name"] for p in data["flight-deck-compact"]["mfd"]["pages"]],
-                         ["Wilma", "Radio", "Stations", "Status"])
+                         ["Wilma", "Radio", "Watch", "Status"])
 
     def test_phone_pairs_native_cards_and_keeps_status_read_only(self):
         pages = templates()["flight-deck-compact"]["mfd"]["pages"]
-        for page, names in zip(pages, (("wilma", "timers"), ("radio", "volume"), ("presets", "watch"))):
-            ids = ["wingman-" + name for name in names]
-            self.assertEqual(page["panels"], ids)
+        pair, audio, watch, status = pages
+        self.assertEqual(pair["panels"], ["wingman-wilma", "wingman-timers"])
+        self.assertEqual(audio["panels"], ["wingman-audio"])
+        self.assertEqual(audio["trees"]["wide"]["root"], "wingman-audio")
+        self.assertEqual(watch["panels"], ["wingman-watch", "cockpit-vitals"])
+        for page in (pair, audio, watch):
             self.assertEqual(page["trees"]["wide"]["shape"], 16 / 9)
             row = page["trees"]["wide"]["root"]
-            self.assertEqual(row["row"], ids)
-            self.assertEqual(row["shares"], [page["sizes"][panel][0] for panel in ids])
-            self.assertTrue(row["pin"])
+            if page is not audio:
+                self.assertEqual(row["row"], page["panels"])
+                self.assertEqual(row["shares"], [page["sizes"][key][0] for key in page["panels"]])
+                self.assertTrue(row["pin"])
             commands = set()
-            for folder, key, share in zip(names, ids, row["shares"]):
+            total = sum(page["sizes"][key][0] for key in page["panels"])
+            for key in page["panels"]:
+                if not key.startswith("wingman-"):
+                    continue
+                folder = key.removeprefix("wingman-")
                 card = json.loads((PANELS / folder / "panel.json").read_text(encoding="utf-8"))
                 self.assertEqual(card["id"], key)
                 for nominal, placed in zip(card["size"], page["sizes"][key]):
                     self.assertLessEqual(nominal / 2, placed)
                     self.assertLessEqual(placed, 2 * nominal)
-                # Conservative landscape phone body with the tab and title already removed.
-                width = 590 * share / sum(row["shares"]) - 16
+                width = 590 * page["sizes"][key][0] / total - 16
                 for taps, w, h in phone_buttons(card["widgets"], width, 196):
-                    # The four numeric level presets share one strip. The original controls
-                    # retain their full-width touch targets in exactly the same positions.
-                    stepped = taps[0]["command"].startswith("level_")
-                    self.assertGreaterEqual(w, 46 if stepped else 82)
+                    self.assertGreaterEqual(w, 44 if page is audio else 82)
                     self.assertGreaterEqual(h, 48)
                     self.assertEqual(len(taps), 1)
                     self.assertEqual(taps[0]["plugin"], "wingman-controls")
                     commands.add(taps[0]["command"])
-            self.assertTrue(commands)
-            if page["id"] == "phone-wilma":
+            if page is pair:
                 self.assertTrue({"timer_5", "timer_15", "timers_status", "wilma_status"} <= commands)
+            elif page is audio:
+                self.assertTrue({"station_next", "station_tune", "level_20", "stop", "mute"} <= commands)
+            else:
+                self.assertFalse(commands)
         status = pages[-1]
         panels = ["ship-status-shields", "ship-status-warnings"]
         self.assertEqual(status["id"], "phone-status")
