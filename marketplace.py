@@ -14,7 +14,7 @@ DEFAULT_MODULES = ("wingman-controls", "wingman-flight")
 MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIGHT}
 CONTROL_PANELS = (
     "controls", "alerts", "stations", "radio", "volume", "presets",
-    "timers", "wilma", "chatter", "watch",
+    "timers", "wilma", "chatter", "watch", "audio",
 )
 MODULE_FILES = {
     "wingman-controls": ("module.json", "main.js", "icon.svg") + tuple(

@@ -319,3 +319,17 @@ def test_chatter_requires_separate_opt_in_for_on(host, action, tool, reply, rece
     assert action not in supported(host, allow_chatter=True)
     assert asyncio.run(dispatch(host, action, allow_chatter=True)) == "Action unavailable or unconfirmed"
     assert not host.tools.calls
+
+def test_console_browses_native_custom_names_and_tunes_the_exact_not_truncated_label(host):
+    stations = ["Étoile FM 93.1", "星間通信局", "High Orbit " * 4 + "FM", "me@private.example"]
+    host.tools.invoke = _catalog_method(host, stations)
+    cursor = StationCursor(native=True)
+    def tap(action):
+        return asyncio.run(cursor.handle(host, "station_" + action))
+    assert tap("next") == "1/4  Étoile FM 93.1"
+    assert tap("next") == "2/4  星間通信局"
+    assert tap("next").endswith("…")
+    assert tap("tune").startswith("Playing: High Orbit")
+    assert host.tools.calls[-1] == ("sc_radio_play", {"kind": "station", "name": stations[2]})
+    assert tap("prev") == "Hidden name. Browse again."
+    assert tap("tune") == "Choose a station first"

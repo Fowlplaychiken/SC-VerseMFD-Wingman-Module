@@ -23,6 +23,19 @@
     "wingman-timers": ["timers_status", "timer_5", "timer_15"],
     "wingman-chatter": ["chatter_status", "chatter_off", "chatter_on"]
   };
+  // The combined console reuses the individual controls and their independent
+  // receipts. A volume tap must never replace a station preview or extend it.
+  decks["wingman-audio"] = decks["wingman-radio"].filter(function (name) {
+    return name !== "status";
+  }).concat(decks["wingman-volume"], ["station_prev", "station_next", "station_tune", "personal_playlist"]);
+
+  function receiptPanel(panel, name) {
+    if (panel !== "wingman-audio") return panel;
+    if (decks["wingman-volume"].indexOf(name) >= 0) return "wingman-volume";
+    if (decks["wingman-presets"].indexOf(name) >= 0) return "wingman-presets";
+    return "wingman-radio";
+  }
+
   // A shared companion is a single writer. Its receipts belong to the source
   // panel, not to whichever page the pilot happens to open afterwards.
   var panels = {
@@ -97,19 +110,25 @@
   var received = {};
   var rendered = null;
 
+  // Metadata is text, never a template, a command, a web address or a file path.
+  function safeText(value, max) {
+    return typeof value === "string" && value.length > 0 && Array.from(value).length <= max &&
+      value === value.trim() && !/[\x00-\x1f\x7f-\x9f\u200B-\u200F\u2028-\u202E\u2060-\u206F<>{}\\/@=]|www\.|(?:^|\s)\S+\.[a-z][a-z0-9-]+\b|\b[0-9a-f]{32,}\b/i.test(value);
+  }
+
   function statusValue(source, value) {
     if (value === null) return true;
     if (source === "timers") return typeof value === "string" &&
       /^Timers: [0-9]{1,4}(?:  Next (?:[0-9]{2}:[0-5][0-9]:[0-5][0-9]|[0-9]{1,5}d [0-9]{2}h))?$/.test(value);
     if (source === "radio") {
-      return fields(value, ["state", "volume", "muted", "station"]) &&
-        ["idle", "playing", "paused", "unknown"].indexOf(value.state) >= 0 &&
+      var base = ["state", "volume", "muted", "station"];
+      if (!fields(value, base) && !fields(value, base.concat(["song"]))) return false;
+      var active = value.state === "playing" || value.state === "paused";
+      return (active || value.state === "idle" || value.state === "unknown") &&
         (value.volume === null || (Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100)) &&
         (value.muted === null || typeof value.muted === "boolean") &&
-        (value.station === null || (typeof value.station === "string" &&
-         (value.state === "playing" || value.state === "paused") &&
-         /^[ -~]{1,37}$/.test(value.station) && value.station.trim() === value.station &&
-         !/[<>{}:\\@=]|www\.|(?:^|\s)\/\w|\b[0-9a-f]{32,}\b/i.test(value.station)));
+        (value.station === null || (active && safeText(value.station, 37))) &&
+        (value.song === undefined || (active && safeText(value.song, 96)));
     }
     if (!fields(value, ["state", "muted", "warning"]) || typeof value.muted !== "boolean" ||
         ["stopped", "starting", "standby", "watching", "unavailable"].indexOf(value.state) < 0) return false;
@@ -195,6 +214,29 @@
     return prefix + time.map(function (part) { return (part < 10 ? "0" : "") + part; }).join(":");
   }
 
+  // The native renderer owns fonts, colours and sizing. Move a small window
+  // through the tag on its own clock; never ask Wingman for animation frames.
+  var songKey = "", songStart = 0;
+  function songText(audio, now) {
+    var song = audio && audio.song;
+    if (!song) { songKey = ""; return ""; }
+    var key = JSON.stringify([audio.station, song, audio.state]);
+    if (key !== songKey || now < songStart) {
+      songKey = key;
+      songStart = now;
+    }
+    var letters = Array.from(song);
+    var width = 28;
+    if (letters.length <= width || audio.state !== "playing") return song;
+    var steps = letters.length - width;
+    var cycle = 1600 + steps * 250 + 1900;
+    var elapsed = (now - songStart) % cycle;
+    var offset = Math.min(steps, Math.max(0, 1 + Math.floor((elapsed - 1600) / 250)));
+    var delay = offset === steps ? cycle - elapsed : 1600 + offset * 250 - elapsed;
+    nextUpdate = Math.min(nextUpdate, now + delay);
+    return letters.slice(offset, offset + width).join("");
+  }
+
   function display(state, text) {
     var now = Date.now();
     lastRender = now;
@@ -262,6 +304,25 @@
       values["state." + key] = localState;
       values["reply." + key] = localText;
     });
+    // The name between the arrows is live unless a numbered preview is open.
+    // Surface failures on this strip too, even when the standalone tile is absent.
+    var radioKey = pending ? pending.panel : latest;
+    var lastRadio = radioKey && replies[radioKey];
+    var preset = radioKey === "wingman-presets";
+    var isRadio = preset || radioKey === "wingman-radio" || radioKey === "wingman-volume";
+    var ack = isRadio && (pending || lastRadio && (lastRadio.check || now - lastRadio.at < 2000));
+    var message = values[preset ? "reply.presets" : radioKey === "wingman-volume" ? "reply.volume" : "reply.radio"];
+    var playing = audio && (audio.state === "playing" || audio.state === "paused");
+    var nowPlaying = playing && audio.station || values["reply.radio"];
+    if (selection) {
+      values["reply.audio"] = selection.text;
+      values["reply.song"] = "PREVIEW   /   TUNE " + remaining + "s";
+    } else {
+      values["reply.audio"] = ack && radioKey !== "wingman-volume" ? message : nowPlaying;
+      var tag = songText(audio, now);
+      values["reply.song"] = ack && (radioKey === "wingman-volume" || lastRadio && lastRadio.check)
+        ? (radioKey === "wingman-volume" ? message : "") : tag;
+    }
     actions.forEach(function (action) {
       // A missing binding disables its native button, including during a request.
       // Available is not a latched button state. Native momentary buttons use
@@ -280,6 +341,7 @@
   function reset(id) {
     streams = {};
     received = {};
+    songKey = "";
     rendered = null;
     connection = id;
     replies = {};
@@ -355,11 +417,22 @@
     if (changed) redraw();
   }
 
+  function safeResult(action, text) {
+    if (typeof text !== "string" || Array.from(text).length > 72) return false;
+    if (action === "station_prev" || action === "station_next") {
+      var pick = /^([1-9][0-9]{0,9})\/([1-9][0-9]{0,9})  (.+)$/.exec(text);
+      if (pick) return Number(pick[1]) <= Number(pick[2]) && safeText(pick[3], 37);
+    }
+    if (action === "station_tune" && text.indexOf("Playing: ") === 0)
+      return safeText(text.slice(9), 37);
+    return /^[\x20-\x7e]{1,72}$/.test(text);
+  }
+
   function result(data) {
     expire();
     if (!pending || !fields(data, ["t", "v", "session", "seq", "text"]) ||
         data.session !== session || data.seq !== pending.seq ||
-        typeof data.text !== "string" || !/^[\x20-\x7e]{1,72}$/.test(data.text) ||
+        !safeResult(pending.action, data.text) ||
         !data.text.trim() || /[<>{}\\]|:\/\/|(?:^|\s)\/\w|\b[0-9a-f]{32}\b/i.test(data.text)) return;
     finish(data.text, /unavailable|unconfirmed|unknown|not connected|failed/i.test(data.text));
   }
@@ -400,7 +473,7 @@
     Object.keys(replies).forEach(function (key) {
       if (replies[key].family === family) delete replies[key];
     });
-    pending = { seq: ++sequence, started: Date.now(), panel: command.panel };
+    pending = { seq: ++sequence, started: Date.now(), panel: receiptPanel(command.panel, command.name) };
     pending.action = command.name;
     pending.limit = /^(play_default|personal_playlist|station_(tune|the_base|hcn|star_citizen))$/.test(command.name)
       ? 40000 : 8000;

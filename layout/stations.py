@@ -51,8 +51,13 @@ def templates() -> dict[str, dict]:
         if phone:
             selected = [
                 _pair("Wilma", "bell", ["wingman-wilma", "wingman-timers"], [5, 4], 5),
-                _pair("Radio", "radio", ["wingman-radio", "wingman-volume"], [7, 4], 6),
-                _pair("Stations", "disc", ["wingman-presets", "wingman-watch"], [5, 4], 5),
+                {
+                    "id": "phone-radio", "name": "Radio", "icon": "radio",
+                    "panels": ["wingman-audio"],
+                    "sizes": {"wingman-audio": [16, 6]},
+                    "trees": {"wide": {"shape": 16 / 9, "root": "wingman-audio"}},
+                },
+                _pair("Watch", "shield-alert", ["wingman-watch", "cockpit-vitals"], [5, 5], 5),
                 _pair("Status", "shield", ["ship-status-shields", "ship-status-warnings"], [8, 8], 9),
             ]
         else:

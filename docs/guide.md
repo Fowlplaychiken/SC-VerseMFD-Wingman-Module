@@ -25,7 +25,7 @@
 
 | VerseMFD add-on | What it supplies on this PC |
 | --- | --- |
-| **Wingman Controls** | Sends taps to the skill and returns current music, timer and warning status to your display. |
+| **Wingman Controls** | Sends taps to the skill and shows radio, timer and warning updates on your display. The optional song line uses display tags and never falls back to filenames. |
 | **Wingman Flight** | Reports seat and travel status when Wingman has no native pilot data. It never steers. |
 | **Wingman Navigation** | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
 

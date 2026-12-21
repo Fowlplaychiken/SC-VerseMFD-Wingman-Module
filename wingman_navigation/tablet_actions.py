@@ -114,7 +114,23 @@ async def _invoke(wingman, owner, name, arguments):
     return response
 
 
-def _station_label(name):
+def panel_label(text, limit):
+    """Bound a display label, preserving native station spelling and song tags."""
+    if type(text) is not str or not 1 <= len(text) <= 100 or not text.isprintable() or text != text.strip():
+        return None
+    folded = unicodedata.normalize("NFKC", text)
+    if not any(c.isalnum() for c in text) or re.search(
+        r"[<>{}@=\\/]|://|www\.|(?:^|\s)\S+\.[a-z][a-z0-9-]+(?:\b|$)|\b[0-9a-f]{32,}\b|"
+        r"\b(?:authorization|bearer|password|secret|token)\s*[: ]", folded, re.I
+    ):
+        return None
+    text = unicodedata.normalize("NFC", text)
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def _station_label(name, *, native=False):
+    if native:
+        return panel_label(name, 37)
     # Only the station name goes back to paired screens. Never fall back to
     # displaying a tool response, URL, path, track title or source identifier.
     if (type(name) is not str or not name or not name.isprintable() or name != name.strip()
@@ -152,8 +168,9 @@ async def _station_page(wingman, start):
 class StationCursor:
     """Keep the selection on this one link. A tap carries no user-supplied name."""
 
-    def __init__(self, clock=time.monotonic):
+    def __init__(self, clock=time.monotonic, *, native=False):
         self._clock = clock
+        self._native = native
         self._selection = None
 
     def clear(self):
@@ -175,7 +192,7 @@ class StationCursor:
                         or not 0 <= self._clock() - when < 20):
                     return "List changed. Choose again."
                 reply = await _invoke(wingman, _RADIO, "sc_radio_play", {"kind": "station", "name": name})
-                return ("Playing: " + _station_label(name)
+                return ("Playing: " + _station_label(name, native=self._native)
                         if reply == f"Playing {name}." else "Radio: play unconfirmed")
             if action not in _BROWSE:
                 return "Action unavailable"
@@ -194,7 +211,7 @@ class StationCursor:
                     if count != total:
                         return "List changed. Choose again."
             name = names[index % 32]
-            display = _station_label(name)
+            display = _station_label(name, native=self._native)
             # Continue browsing past a hidden label, but never let Tune play it.
             self._selection = (index, total, name if display else None, self._clock())
             return f"{index + 1}/{total}  {display}" if display else "Hidden name. Browse again."

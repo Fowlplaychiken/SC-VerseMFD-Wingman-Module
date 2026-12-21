@@ -4,7 +4,7 @@ Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination
 
 **[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases)** · [Navigation guide](docs/guide.md) · [Display layouts](layout/README.md)
 
-![Illustrated Flight Deck with music, volume, stations, ship alerts, reminders and warning lights on one tab](docs/flight-deck.svg)
+![One compact radio with station picker and volume above warnings, reminders, vitals, fuel and shields](docs/flight-deck.svg)
 
 ## Start with voice
 
@@ -16,7 +16,7 @@ Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination
 
 ## Add a display
 
-1. In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already installed the Marketplace controls? Choose **Flight-Deck-Layouts.vmfd** instead.
+1. In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using Marketplace **Wingman Controls 0.1.4** or newer? Choose **Flight-Deck-Layouts.vmfd** instead.
 2. Choose **MFD → New MFD → From a template → Flight Deck**. Under **Other devices**, pair the display on trusted Wi-Fi.
 3. Enable **Tablet controls** for one assistant, allow **Wingman Controls** in VerseMFD and ask **“Check tablet controls.”**
 
@@ -24,7 +24,7 @@ The **Wingman** tab works with these optional skills on the same assistant. The 
 
 | Skill | What you get |
 | --- | --- |
-| [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) | Browse stations, tune in and adjust volume. |
+| [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) | Browse your stations, see song titles and adjust volume on one panel. |
 | [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) | Start a reminder and see the next countdown. |
 | [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) | See current ship warnings and recall the last spoken alert. |
 

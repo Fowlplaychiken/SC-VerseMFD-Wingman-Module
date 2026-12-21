@@ -141,7 +141,7 @@ def test_marketed_module_never_stages_a_second_copy(tmp_path, monkeypatch, sourc
     artifact = marketplace.export(source, "reviewed-handle", 2026, tmp_path, verify=True)
     with ZipFile(artifact) as z:
         z.extractall(tmp_path)
-    assert selected() == (published if flight else setup.InstalledModule(published, "0.1.3"))
+    assert selected() == (published if flight else setup.InstalledModule(published, "0.1.4"))
     assert "is installed" in install()
     assert not (modules / source).exists()
     (modules / source).mkdir()

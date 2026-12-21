@@ -21,7 +21,7 @@ _PROFILE_CHECK = 30
 
 
 async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=False, allow_levels=False,
-                   clock=time.time, dispatch=tablet_actions.dispatch):
+                   console=False, clock=time.time, dispatch=tablet_actions.dispatch):
     """A new link invalidates all outstanding requests, including timed-out ones."""
     session = secrets.token_hex(16)
     capabilities = {"allow_chatter": allow_chatter, "allow_tuner": allow_tuner, "allow_levels": allow_levels}
@@ -32,20 +32,20 @@ async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=Fals
     refresh = {name: asyncio.Event() for name, action in tablet_live.SOURCES.items()
                if allow_tuner and action in enabled}
     if not refresh:
-        return await _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch)
+        return await _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch, console)
     async with asyncio.TaskGroup() as group:
-        readers = [group.create_task(tablet_live.watch(ws, wingman, session, name, event, clock))
+        readers = [group.create_task(tablet_live.watch(ws, wingman, session, name, event, clock, console=console))
                    for name, event in refresh.items()]
         try:
-            await _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch)
+            await _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch, console)
         finally:
             for task in readers:
                 task.cancel()
 
 
-async def _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch):
+async def _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch, console):
     allow_chatter = capabilities["allow_chatter"]
-    cursor = tablet_actions.StationCursor()
+    cursor = tablet_actions.StationCursor(native=console)
     last = 0
     stream = aiter(ws)
     recheck = _STARTUP_CHECK
@@ -101,7 +101,9 @@ async def _requests(ws, wingman, preset, session, enabled, capabilities, refresh
                             reply = await dispatch(wingman, action, preset, allow_chatter=allow_chatter)
             except Exception:
                 reply = _UNCONFIRMED
-        if (type(reply) is not str or not re.fullmatch(r"[ -~]{1,72}", reply)
+        native_label = (console and tap["action"] in tablet_actions.TUNER and type(reply) is str
+                        and 0 < len(reply) <= 72 and reply.isprintable())
+        if (type(reply) is not str or not (native_label or re.fullmatch(r"[ -~]{1,72}", reply))
                 or not reply.strip() or re.search(r"[<>{}\\]|://|(?:^|\s)/\w|\b[0-9a-fA-F]{32}\b", reply)):
             reply = _UNCONFIRMED
         await ws.send(json.dumps({
@@ -149,8 +151,9 @@ class Tablet:
                         delay = 1
                         self.state = "Wingman Controls connected."
                         await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter,
-                                       allow_tuner=installed.version in {"0.1.2", "0.1.3"},
-                                       allow_levels=installed.version == "0.1.3")
+                                       allow_tuner=installed.version in {"0.1.2", "0.1.3", "0.1.4"},
+                                       allow_levels=installed.version in {"0.1.3", "0.1.4"},
+                                       console=installed.version == "0.1.4")
                         self.state = "Waiting for VerseMFD."
             except transport.Declined:
                 self.state = "Check Wingman Controls in VerseMFD, then reload your Wingman."

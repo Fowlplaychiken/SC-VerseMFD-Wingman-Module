@@ -1,12 +1,12 @@
 {
   "id": "wingman-controls",
   "name": "Wingman Controls",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": "Fowlplaychiken",
   "contact": "unexpectedinquisition@gmail.com",
   "license": "GPL-3.0-only",
   "website": "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
-  "description": "Use the Wingman AI voice assistant with SC Radio for music, Enhanced Timers for reminders and Wailing Wilma for ship warnings. Taps go to the Wingman Navigation skill on this PC. No game inputs or direct game telemetry. Get Wingman AI at https://www.wingman-ai.com/.",
+  "description": "Browse your SC Radio stations, set Enhanced Timers and see Wailing Wilma alerts with Wingman AI. Taps go to Wingman Navigation on this PC. No game input or direct telemetry. Get Wingman AI at https://www.wingman-ai.com/.",
   "api": 1,
   "icon": "icon.svg",
   "run": {
@@ -442,6 +442,16 @@
       "type": "number",
       "label": "Last minute of next timer",
       "unit": "s"
+    },
+    {
+      "path": "reply.audio",
+      "type": "text",
+      "label": "Radio station, preview or action result"
+    },
+    {
+      "path": "reply.song",
+      "type": "text",
+      "label": "Now playing or preview timer"
     }
   ]
 }
