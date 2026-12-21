@@ -16,8 +16,8 @@ Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination
 
 ## Add a display
 
-1. In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) from the Marketplace? Choose **Flight-Deck-Layouts.vmfd** instead.
-2. Choose **MFD → New MFD → From a template → Flight Deck**. Under **Other devices**, pair the display on trusted Wi-Fi.
+1. [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/displays-v0.1.5). In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) from the Marketplace? Choose **Flight-Deck-Layouts.vmfd** instead.
+2. Choose **MFD → New MFD → From a template**. Pick **Flight Deck** for a tablet or **Compact** for a landscape phone. Under **Other devices**, pair the display on trusted Wi-Fi.
 3. Enable **Tablet controls** for one assistant, allow **Wingman Controls** in VerseMFD and ask **“Check tablet controls.”**
 
 The **Wingman** tab works with these optional skills on the same assistant. The illustration shows the controls bundled with this preview.

@@ -41,6 +41,7 @@ class StationTests(unittest.TestCase):
                 alternate = json.loads(extra.read("vmfd.json"))
                 self.assertEqual((manifest["id"], manifest["kind"]), ("flight-deck", "mfd"))
                 self.assertEqual((alternate["id"], alternate["kind"]), ("flight-deck-layouts", "mfd"))
+                self.assertEqual((manifest["version"], alternate["version"]), ("0.1.5", "0.1.5"))
                 self.assertEqual(alternate["needs"], [*manifest["needs"], {
                     "kind": "module", "id": build.MARKET_CONTROLS, "version": "0.1.4"}])
                 self.assertEqual(set(original.namelist()), {
@@ -64,7 +65,9 @@ class StationTests(unittest.TestCase):
                 self.assertEqual(set(shared.namelist()), set(local.namelist()))
                 for bundle, controls, voice in ((local, "wingman-controls", "voice-comms"),
                                                  (shared, build.MARKET_CONTROLS, "voice-comms-4x81p")):
-                    needs = {dep["id"]: dep.get("version") for dep in json.loads(bundle.read("vmfd.json"))["needs"]}
+                    manifest = json.loads(bundle.read("vmfd.json"))
+                    self.assertEqual(manifest["version"], "0.1.1")
+                    needs = {dep["id"]: dep.get("version") for dep in manifest["needs"]}
                     self.assertEqual((needs[controls], needs[voice]), ("0.1.4", "0.1.0"))
                 originals = templates()
                 originals["flight-deck"] = json.loads((ROOT / "layout/flight-deck.json").read_bytes())
@@ -88,6 +91,19 @@ class StationTests(unittest.TestCase):
                         for side in ("panels", "other"):
                             self.assertCountEqual(crew[side], [*old[side], "voice-comms-panel"])
                         self.assertEqual(crew["when"], old["when"])
+
+    def test_only_landscape_phones_move_and_enlarge_the_switcher(self):
+        for displays in (templates(), build.crew_templates()):
+            for role, template in displays.items():
+                with self.subTest(role=role):
+                    display = template["mfd"]
+                    if role.endswith("-compact"):
+                        self.assertTrue(display["tabs"] and display["swipe"])
+                        self.assertEqual((display["tabs_side"], display["tabs_size"]), ("top", 3))
+                        self.assertEqual(display["scale"], 1)
+                    else:
+                        self.assertFalse(display.get("tabs_side"))
+                        self.assertNotIn("tabs_size", display)
 
     def test_portable_files_have_distinct_manual_displays(self):
         files = station_files()
