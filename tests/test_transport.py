@@ -60,7 +60,8 @@ class TransportTests(unittest.TestCase):
 
 
 class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
-    async def exchange(self, action=None, *, outcome="normal", current=lambda: True, states=None):
+    async def exchange(self, action=None, *, outcome="normal", current=lambda: True, states=None,
+                       module=t.ID, welcome=None):
         self.calls = []
         finished = asyncio.Event()
 
@@ -68,7 +69,7 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
             hello = json.loads(await ws.recv())
             if hello != {"t": "hello", "app": t.APP, "token": "test-only"}:
                 return
-            await ws.send(json.dumps({"t": "welcome", "app": "VerseMFD", "module": t.ID, "port": port}))
+            await ws.send(json.dumps({"t": "welcome", "app": "VerseMFD", "module": welcome or module, "port": port}))
             try:
                 async for msg in ws:
                     request = json.loads(msg)
@@ -93,13 +94,31 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
 
         async with serve(local, "127.0.0.1", 0) as endpoint:
             port = endpoint.sockets[0].getsockname()[1]
-            with patch.object(t, "read_link", return_value=t.Link(port, "test-only")), \
+            with patch.object(t, "navigation_module", return_value=module), \
+                    patch.object(t, "read_link", return_value=t.Link(port, "test-only")) as read, \
                     patch.object(t, "verify_peer") as verify:
                 result = await t.request(action, current=current)
+                read.assert_called_once_with(module)
                 verify.assert_called_once()
                 self.assertEqual(verify.call_args.args[0], port)
                 await asyncio.wait_for(finished.wait(), 2)
                 return result
+
+    async def test_marketplace_bridge_verifies_the_same_module_before_any_command(self):
+        state = await self.exchange(module=t.MARKET_NAV)
+        self.assertTrue(state["link.connected"])
+        result = await self.exchange(t.Display("route", False), module=t.MARKET_NAV)
+        self.assertEqual(result, "confirmed")
+        with self.assertRaises(t.NotReady):
+            await self.exchange(t.Display("route", False), module=t.MARKET_NAV, welcome=t.ID)
+        self.assertEqual(self.calls, [])
+
+    async def test_no_connection_to_a_stale_descriptor(self):
+        for identity in ("", t.MARKET_FLIGHT, t.ID + "-unknown"):
+            with patch.object(t, "navigation_module", return_value=identity), patch.object(t, "read_link") as read:
+                with self.assertRaisesRegex(t.NotReady, "one verified"):
+                    await t.request(t.Display("route", False))
+                read.assert_not_called()
 
     async def test_read_and_confirm_against_new_snapshot(self):
         self.assertIs((await self.exchange())["link.connected"], True)

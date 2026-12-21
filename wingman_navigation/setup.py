@@ -39,6 +39,7 @@ _ORIGIN_INBOX = 2
 # Stable Marketplace identities. Only these exact IDs can use the reviewed MIT bundles.
 MARKET_CONTROLS = "wingman-controls-dbz6t"
 MARKET_FLIGHT = "wingman-flight-6v7kf"
+MARKET_NAV = "wingman-nav-7n9km"
 _ORIGIN_STORE = 3
 _SYSTEM32 = 0x800
 _INSUFFICIENT_BUFFER = 122
@@ -144,6 +145,12 @@ _MARKET_FLIGHT_PINS = {
     "icon.svg": "0d36566323073091eecaa5a8fd6ec5de81545161efec8e6d012fd54a73c2f518",
     "main.js": "1c0c035603c5b258dea424818b95a799db3da545ab9c2a472abab0f1d96091ae",
     "module.json": "73a62ae1e9c6238f6ee3587dfbca58d684a15adf607a6d30c4aa8e682837c7c7",
+}
+_MARKET_NAV_PINS = {
+    "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
+    "icon.svg": "651218bbcc7a51797bce66e01653bd7bacc1264aa65c7eb298d0e0e72983462b",
+    "main.js": "3085ca5b0c0f31693c7a208127081ba13ab461cb56be5af1d50bf7de803d0ac6",
+    "module.json": "42be27c3ae26f60836cf86a8bc3c6301af0f5321a5cc474a4a7c5557aaade6b4",
 }
 _PREVIOUS_SHA256 = {
     "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
@@ -537,7 +544,7 @@ def local_api_status() -> bool | None:
     return enabled if isinstance(enabled, bool) else None
 
 
-def _verified_bundle(directory: Path, expected=None, *, installed=False) -> dict[str, bytes]:
+def _verified_bundle(directory: Path, expected=None, *, installed=False, module_id="wingman-nav") -> dict[str, bytes]:
     expected = _BUNDLE_SHA256 if expected is None else expected
     _plain_directory(directory)
     names = {entry.name for entry in directory.iterdir()}
@@ -561,7 +568,7 @@ def _verified_bundle(directory: Path, expected=None, *, installed=False) -> dict
     permissions = manifest["permissions"]
     telemetry = permissions["telemetry"]
     if (
-        manifest["id"] != "wingman-nav" or manifest["run"] != {"script": "main.js"}
+        manifest["id"] != module_id or manifest["run"] != {"script": "main.js"}
         or manifest["icon"] != "icon.svg" or set(permissions) != {"telemetry", "link", "actions"}
         or permissions["link"] is not True or permissions["actions"] is not True
         or len(telemetry) != len(_TELEMETRY) or set(telemetry) != _TELEMETRY
@@ -785,6 +792,45 @@ def _previous_bridge(directory: Path) -> str | None:
     return None
 
 
+class _DuplicateBridge(ValueError):
+    pass
+
+
+class _OutdatedBridge(ValueError):
+    pass
+
+
+def _navigation_module() -> str:
+    """Select the one installed, reviewed bridge. Access still depends on live readings."""
+    modules = _modules_directory()
+    _plain_directory(modules)
+    local = modules / "wingman-nav"
+    public = modules / MARKET_NAV
+    if _present(public):
+        if _present(local):
+            raise _DuplicateBridge
+        _verified_bundle(public, _MARKET_NAV_PINS, installed=True, module_id=MARKET_NAV)
+        return MARKET_NAV
+    try:
+        _verified_bundle(local, installed=True)
+    except ValueError:
+        # 0.1.1 has identical runtime code and predates the contact change.
+        try:
+            _verified_bundle(local, _LOCAL_011_SHA256, installed=True)
+        except ValueError:
+            _verified_bundle(local, _PREVIOUS_SHA256, installed=True)
+            raise _OutdatedBridge
+    return "wingman-nav"
+
+
+def navigation_module() -> str:
+    """Do not connect via a stale link file after removal, a change or a duplicate install."""
+    try:
+        return _navigation_module()
+    except (AttributeError, OSError, ValueError):
+        return ""
+
+
 def _upgrade_bridge(modules: Path, content: dict[str, bytes], version: str) -> str:
     # Keep rollback outside the directory VerseMFD scans. Windows renames
     # refuse an existing target, including a prior backup or a new add-on.
@@ -840,6 +886,8 @@ def install_bridge(*, update=False) -> str:
         return "Wingman Navigation could not verify the VerseMFD add-ons folder."
     try:
         _plain_directory(modules)
+        if _present(modules / MARKET_NAV):
+            return "Manage Wingman Navigation in the VerseMFD Marketplace. Keep only one copy."
     except FileNotFoundError:
         pass
     except OSError:
@@ -873,24 +921,15 @@ def setup_status() -> str:
     if missing:
         return "Install " + " and ".join(missing) + " from Microsoft Store."
     try:
-        destination = _modules_directory() / "wingman-nav"
-    except (AttributeError, OSError, ValueError):
-        return "Check the VerseMFD installation before pairing."
-    try:
-        _verified_bundle(destination, installed=True)
+        _navigation_module()
     except FileNotFoundError:
         if _needs_marketplace(versions["mfd"]):
             return _MARKETPLACE
         return "VerseGuide Desktop and VerseMFD are installed. Ask to install Wingman Navigation."
-    except ValueError:
-        previous = _previous_bridge(destination)
-        if previous == "0.1.1":
-            # Identical runtime. Let the actual link prove access, including a
-            # time-limited developer grant. No reinstall for a contact change.
-            return READY_TO_PAIR
-        if previous:
-            return _MARKETPLACE if _needs_marketplace(versions["mfd"]) else _UPDATE
-        return "Review the existing Wingman Navigation add-on before pairing."
-    except (AttributeError, OSError):
+    except _DuplicateBridge:
+        return "Two Wingman Navigation add-ons are installed. Keep one copy in VerseMFD and restart it."
+    except _OutdatedBridge:
+        return _MARKETPLACE if _needs_marketplace(versions["mfd"]) else _UPDATE
+    except (AttributeError, OSError, ValueError):
         return "Review the existing Wingman Navigation add-on before pairing."
     return READY_TO_PAIR

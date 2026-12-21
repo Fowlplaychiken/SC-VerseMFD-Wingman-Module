@@ -8,10 +8,17 @@ import re
 
 from build import ROOT, SKILL, _archive
 from wingman_navigation import setup
-from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT
+from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT, MARKET_NAV
 
 DEFAULT_MODULES = ("wingman-controls", "wingman-flight")
-MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIGHT}
+MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIGHT,
+              "wingman-nav": MARKET_NAV}
+NAV_DESCRIPTION = (
+    "Hear VerseGuide directions in Wingman AI and show or hide flight cards by voice. "
+    "Confirm before clearing a route. No game keys. Requires VerseGuide Desktop, its VerseMFD "
+    "add-on and the companion skill on this PC. Independent, not endorsed by ShipBit, VerseGuide "
+    "or CIG. https://www.wingman-ai.com/ https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
+)
 CONTROL_PANELS = (
     "controls", "alerts", "stations", "radio", "volume", "presets",
     "timers", "wilma", "chatter", "watch", "audio",
@@ -70,6 +77,8 @@ def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
             metadata.update(author=author, license="MIT")
             if name == "module.json":
                 metadata["id"] = published
+                if module_id == "wingman-nav":
+                    metadata["description"] = NAV_DESCRIPTION
             else:
                 metadata = _panel_refs(metadata, module_id, published)
             data = (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -86,7 +95,8 @@ def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
 def verify_release(module_id: str, files: dict[str, bytes]) -> None:
     """Check the exact Marketplace release against what the installed skill accepts."""
     pins = {"wingman-controls": setup._MARKET_CONTROL_PINS,
-            "wingman-flight": setup._MARKET_FLIGHT_PINS}.get(module_id)
+            "wingman-flight": setup._MARKET_FLIGHT_PINS,
+            "wingman-nav": setup._MARKET_NAV_PINS}.get(module_id)
     if pins is None or {name: sha256(data).hexdigest() for name, data in files.items()} != pins:
         raise ValueError(f"Review {module_id} files and runtime fingerprints before sharing")
 
@@ -113,17 +123,15 @@ def main() -> None:
     parser.add_argument("--author", required=True, help="Verified Marketplace handle")
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--only", choices=DEFAULT_MODULES,
+    parser.add_argument("--only", choices=tuple(MODULE_FILES),
                         help="Prepare one module for its own Marketplace entry")
     parser.add_argument("--verify", action="store_true",
                         help="Require exact skill fingerprints for the signed-off add-on")
     parser.add_argument("--include-nav", action="store_true",
-                        help="Include navigation only after separate owner approval")
+                        help="Also export Navigation separately for VerseGuide access review")
     args = parser.parse_args()
     if args.only and args.include_nav:
         parser.error("--only and --include-nav cannot be combined")
-    if args.verify and args.include_nav:
-        parser.error("Navigation requires its own VerseGuide access and verification")
     modules = (args.only,) if args.only else DEFAULT_MODULES + (("wingman-nav",) if args.include_nav else ())
     for module_id in modules:
         print(export(module_id, args.author, args.year, args.out, verify=args.verify))

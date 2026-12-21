@@ -1,13 +1,13 @@
 # Flight Deck
 
-[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.12) · [Navigation guide](../docs/guide.md)
+[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.13) · [Navigation guide](../docs/guide.md)
 
 ![Example of the six controls you can resize separately on the Wingman page.](../docs/flight-deck.svg)
 
 ## Choose one file
 
 - **Flight-Deck.vmfd** includes all four templates, Wingman Controls and Wingman Flight. Use it for a fresh install.
-- **Flight-Deck-Layouts.vmfd** includes just the four templates for Marketplace users. It needs Wingman Controls 0.1.4 or later. If the Marketplace still offers an earlier version, keep your existing layout until the update arrives. Keep only one copy of each module.
+- **Flight-Deck-Layouts.vmfd** includes just the four templates for Marketplace users. Install [Wingman Controls 0.1.4](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) first. Add [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) if you need seat and travel context. Keep one copy of each module.
 
 In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD → New MFD → From a template**. Make one display for each screen. Existing displays keep their layout.
 
