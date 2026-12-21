@@ -53,7 +53,7 @@ def test_events_run_one_read_and_no_keys_or_tool(monkeypatch):
         mission(event)
         update(state("seated", "pilot", "spaceship"))
         await checks._task
-        request.assert_awaited_once_with(wingman=host, background=True)
+        request.assert_awaited_once_with(wingman=host, background=True, source=checks.source)
         hud.add_info.assert_awaited_once()
         assert "/showlocation" in hud.add_info.await_args.args[1]
         assert "PRIVATE" not in repr(hud.add_info.await_args)

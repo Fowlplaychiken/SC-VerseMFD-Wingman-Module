@@ -10,7 +10,7 @@ from skills.skill_base import Skill, tool
 
 from . import destinations, director, flight, navigation, position, setup, starmap, transport
 from .direct import DirectCommand
-from .events import telemetry_access
+from .events import SIMULATOR_PAUSED, source_pause, telemetry_access
 from .local_voice import LocalVoice
 from .orders import Intent, Orders, PAGES
 from .tablet import Tablet
@@ -119,7 +119,7 @@ class WingmanNavigation(Skill):
             with self._guard:
                 if self._closed or self._feed:
                     return
-                feed = self._feed = flight.PilotFeed(self.wingman, self._checks.notice)
+                feed = self._feed = flight.PilotFeed(self.wingman, self._checks.notice, source=self._checks.source)
             await feed.start()
 
     async def _configure_tablet(self):
@@ -260,15 +260,24 @@ class WingmanNavigation(Skill):
         if destinations.bookmark(item, saved) is None and starmap.available(self.wingman):
             if not current():
                 return _INTERRUPTED, ""
+            pause = source_pause(self.wingman, self._checks.source)
+            if pause:
+                return pause, pause
             return await starmap.request_route(self.wingman, item)
         if not current():
             return _INTERRUPTED, ""
         line = await asyncio.to_thread(_open_page, item, saved=saved)
         return line, line
 
+    def _access(self, *, hot=False):
+        return telemetry_access(self.wingman, source=self._checks.source, hot=hot)
+
+    async def _request(self, *args, **kwargs):
+        return await transport.request(*args, wingman=self.wingman, source=self._checks.source, **kwargs)
+
     async def _report(self, topic, current):
         epoch = self._flight_epoch
-        data = self._checks.current(await transport.request(wingman=self.wingman))
+        data = self._checks.current(await self._request())
         if epoch != self._flight_epoch:
             return _INTERRUPTED, ""
         if data.get("link.connected") is not True:
@@ -285,7 +294,7 @@ class WingmanNavigation(Skill):
             return _INTERRUPTED, ""
 
         def fresh():
-            return (current() and epoch == self._flight_epoch and telemetry_access(self.wingman).allowed
+            return (current() and epoch == self._flight_epoch and self._access(hot=True).allowed
                     and (voice.output_started or time.monotonic() - received < 2.5))
 
         # No route data in the tool result, model prompt or an external voice request.
@@ -297,12 +306,14 @@ class WingmanNavigation(Skill):
         return message, message
 
     async def _check_setup(self):
+        if self._access().blocked == SIMULATOR_PAUSED:
+            return SIMULATOR_PAUSED
         status = await asyncio.to_thread(setup.setup_status)
         if status != setup.READY_TO_PAIR:
             return status
         if await asyncio.to_thread(setup.local_api_status) is False:
             return "In VerseGuide Desktop settings, enable Local API on this PC."
-        data = await transport.request(wingman=self.wingman)
+        data = await self._request()
         if data.get("link.connected") is not True:
             return _PAIR
         if data.get("telemetry.live") is not True:
@@ -315,8 +326,15 @@ class WingmanNavigation(Skill):
             if session:
                 await session.close()
             return "Flight director off."
+        if self._access(hot=True).blocked == SIMULATOR_PAUSED:
+            if session:
+                await session.close()
+            return SIMULATOR_PAUSED
         if session and session.running:
-            return "Flight director active. You have control."
+            if self._feed and self._feed.current().cruising:
+                return "Flight director active. You have control."
+            await session.close()
+            session = None
         if kind == "director_status":
             return "Flight director off."
         if session:
@@ -331,11 +349,15 @@ class WingmanNavigation(Skill):
         with self._guard:
             feed, epoch = self._feed, self._flight_epoch
         if not feed or not feed.current().cruising:
-            return "I need a live pilot seat in flight. Check game telemetry or Wingman Flight."
+            access = self._access()
+            if access.blocked == SIMULATOR_PAUSED:
+                return SIMULATOR_PAUSED
+            check = "Wingman Flight in VerseMFD" if access.legacy else "Star Citizen telemetry in Wingman"
+            return f"I need a live pilot seat in flight. Check {check}."
         height = int(item) if item else {
             "height_1000": 1000, "height_2000": 2000, "height_5000": 5000,
         }.get(self.retrieve_custom_property_value("director_height", []), 0)
-        data = self._checks.current(await transport.request(wingman=self.wingman))
+        data = self._checks.current(await self._request())
         reading = director.read(data, position._now_ms())
         if not reading or reading.warning or not reading.steerable:
             return "I need a clear, current VerseGuide course. Check the heading guide."
@@ -360,7 +382,7 @@ class WingmanNavigation(Skill):
         if kind == "setup":
             return await self._check_setup()
         if kind == "refresh":
-            data = self._checks.current(await transport.request(wingman=self.wingman))
+            data = self._checks.current(await self._request())
             return position.summary(data)
         if kind == "help":
             return _TABLET_HELP if item == "tablet" else _HELP
@@ -409,7 +431,7 @@ class WingmanNavigation(Skill):
             )
             if hint:
                 return hint
-            data = await transport.request(wingman=self.wingman)
+            data = await self._request()
             if data.get("link.connected") is not True:
                 return _PAIR
             key = "overlay." + item
@@ -443,7 +465,7 @@ class WingmanNavigation(Skill):
                       else transport.Display(item, kind == "show"))
         else:
             return _HELP
-        result = await transport.request(action, wingman=self.wingman, current=current)
+        result = await self._request(action, current=current)
         if result in ("confirmed", "shown", "hidden"):
             if action.panel == "clear":
                 return "VerseGuide route cleared."

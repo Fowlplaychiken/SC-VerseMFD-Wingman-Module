@@ -131,7 +131,7 @@ def test_skill_off_by_default_no_authority_and_prompt_stop(monkeypatch):
         assert not running._thread.is_alive()
         skill._voice.speak.assert_not_awaited()
         controls.assert_not_awaited()
-        request.assert_awaited_once_with(wingman=pilot)
+        request.assert_awaited_once_with(wingman=pilot, source=skill._checks.source)
     asyncio.run(exercise())
 
 
@@ -154,8 +154,9 @@ def test_director_cannot_cross_a_brief_seat_or_flight_change(monkeypatch):
         await skill._configure_checks()
         feed = skill._feed
         feed._update(cruise)
-        async def interrupted(*, wingman):
+        async def interrupted(*, wingman, source):
             assert wingman is pilot
+            assert source is skill._checks.source
             feed._update(Status("pilot", "normal", False))
             feed._update(cruise)
             return LIVE

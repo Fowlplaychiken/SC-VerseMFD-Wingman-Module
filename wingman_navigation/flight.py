@@ -8,7 +8,7 @@ import threading
 import time
 
 from . import setup, transport
-from .events import Notice, telemetry_access
+from .events import Notice, native_live, telemetry_access
 
 
 @dataclass(frozen=True)
@@ -45,10 +45,10 @@ def _number(x):
 
 def from_core(core):
     try:
-        if core.live is not True:
+        if not native_live(core):
             return _UNKNOWN
         state = core.state()
-        if core.available is not True or core.live is not True:
+        if not native_live(core):
             return _UNKNOWN
         vehicle, player, derived = state["vehicle"], state["player"], state["derived"]
         if (player["locomotion"] != "seated" or player["crew_role"] != "pilot"
@@ -73,31 +73,36 @@ def from_core(core):
 class PilotFeed:
     """Fallback for hosts without the native reader. Only runs for the optional add-on."""
 
-    def __init__(self, wingman, notify, *, clock=time.monotonic):
+    def __init__(self, wingman, notify, *, clock=time.monotonic, source=None):
         self.wingman = wingman
         self._notify = notify
         self._clock = clock
+        self._source = source
         self._stop = threading.Event()
         self._sample = (_UNKNOWN, float("-inf"))
         self._recent_other = float("-inf")
         self._lock = threading.Lock()
         self._task = self._thread = None
 
+    def _access(self):
+        return telemetry_access(self.wingman, source=self._source, hot=True)
+
     def current(self):
-        access = telemetry_access(self.wingman)
+        access = self._access()
         if self._stop.is_set() or not access.legacy:
             with self._lock:
                 self._sample = (_UNKNOWN, float("-inf"))
             if self._stop.is_set() or access.native is None:
                 return _UNKNOWN
-            return from_core(access.native)
+            status = from_core(access.native)
+            return status if self._access().native is not None else _UNKNOWN
         with self._lock:
             state, received = self._sample
         return state if not self._stop.is_set() and 0 <= self._clock() - received < 2.5 else _UNKNOWN
 
     def _update(self, state):
         now = self._clock()
-        active = not self._stop.is_set() and telemetry_access(self.wingman).legacy
+        active = not self._stop.is_set() and self._access().legacy
         with self._lock:
             previous, received = self._sample
             self._sample = (state, now) if active else (_UNKNOWN, float("-inf"))
@@ -129,7 +134,7 @@ class PilotFeed:
             self._notify(Notice(kind, "versemfd"))
 
     async def start(self):
-        if (self._stop.is_set() or not telemetry_access(self.wingman).legacy
+        if (self._stop.is_set() or not self._access().legacy
                 or not await asyncio.to_thread(setup.flight_installed)):
             return
         with self._lock:
@@ -146,17 +151,17 @@ class PilotFeed:
     async def _serve(self):
         self._task = asyncio.current_task()
         delay = 1
-        while not self._stop.is_set() and telemetry_access(self.wingman).legacy:
+        while not self._stop.is_set() and self._access().legacy:
             try:
                 module_id = await asyncio.to_thread(setup.flight_module)
-                if not module_id or self._stop.is_set() or not telemetry_access(self.wingman).legacy:
+                if not module_id or self._stop.is_set() or not self._access().legacy:
                     return
                 async with transport.open_link(module_id) as ws:
                     seq = 0
-                    while not self._stop.is_set() and telemetry_access(self.wingman).legacy:
+                    while not self._stop.is_set() and self._access().legacy:
                         async with asyncio.timeout(2.5):
                             message = await ws.recv()
-                        if not telemetry_access(self.wingman).legacy:
+                        if not self._access().legacy:
                             return
                         seq += 1
                         status = decode(message, expected=seq, now_ms=time.time_ns() // 1_000_000)

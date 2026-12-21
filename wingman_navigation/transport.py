@@ -257,13 +257,15 @@ async def open_link(module: str | None = None):
 _NAV_LINK = threading.Lock()
 
 
-def _require_navigation(wingman):
-    if not telemetry_access(wingman).allowed:
-        raise NotReady("Navigation readings are unavailable. Check Star Citizen telemetry in Wingman.")
+def _require_navigation(wingman, source):
+    access = telemetry_access(wingman, source=source)
+    if not access.allowed:
+        raise NotReady(access.blocked)
 
 
-async def request(action: Display | None = None, *, wingman, current=lambda: True, background=False):
-    _require_navigation(wingman)
+async def request(action: Display | None = None, *, wingman, current=lambda: True, background=False,
+                  source=None):
+    _require_navigation(wingman, source)
     # VerseMFD accepts one connection per module, even across different Wingman
     # loops. A second connection must not displace an outstanding button receipt.
     deadline = asyncio.get_running_loop().time() + (0 if background else 1.5)
@@ -272,22 +274,22 @@ async def request(action: Display | None = None, *, wingman, current=lambda: Tru
             raise NotReady("Navigation is busy. Please ask again shortly.")
         await asyncio.sleep(.025)
     try:
-        _require_navigation(wingman)
-        return await _request(action, wingman=wingman, current=current)
+        _require_navigation(wingman, source)
+        return await _request(action, wingman=wingman, current=current, source=source)
     finally:
         _NAV_LINK.release()
 
 
-async def _request(action: Display | None, *, wingman, current):
+async def _request(action: Display | None, *, wingman, current, source):
     """Read once or dispatch once then verify. The credential never reaches an LLM."""
     dispatched = False
     try:
         async with asyncio.timeout(3.5), open_link() as ws:
             async def exchange(operation, **options):
                 # Access can change while connecting, reading or waiting for a receipt.
-                _require_navigation(wingman)
+                _require_navigation(wingman, source)
                 answer = await _exchange(ws, operation, **options)
-                _require_navigation(wingman)
+                _require_navigation(wingman, source)
                 return answer
 
             if action is None:

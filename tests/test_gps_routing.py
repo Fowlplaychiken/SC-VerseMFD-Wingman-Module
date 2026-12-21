@@ -90,6 +90,18 @@ def test_explicit_station_is_spoken_once_and_never_replayed(gps, supplier_speech
     assert gps.opened == []
 
 
+def test_cockpit_with_no_source_cannot_delegate_a_starmap_route(gps):
+    gps.pilot.sc_telemetry = NS(situation=lambda: None)
+    assert "confirm the game source" in asyncio.run(instant(gps, "Set GPS to CRU-L1"))
+    assert gps.tools.calls == gps.opened == []
+
+
+def test_simulator_cannot_delegate_a_starmap_route(gps):
+    gps.pilot.sc_gamelog = NS(environment="SIMULATOR")
+    assert "cockpit simulator" in asyncio.run(instant(gps, "Set GPS to CRU-L1"))
+    assert gps.tools.calls == gps.opened == []
+
+
 @pytest.mark.parametrize("missing", ["skill", "owner", "facade"])
 def test_absent_or_wrong_owner_falls_back_to_the_public_body_index(gps, missing):
     if missing == "skill":
