@@ -172,7 +172,7 @@ class PositionChecks:
                 if token != self._token or not self._enabled:
                     return
                 self._last_check = self._clock()
-            data = self.current(await transport.request(background=True))
+            data = self.current(await transport.request(wingman=self._wingman, background=True))
             if data.get("route.active") is not True or quality(data, _now_ms()) != "needed":
                 return
             hud = getattr(self._wingman, "hud", None)

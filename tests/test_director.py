@@ -131,14 +131,14 @@ def test_skill_off_by_default_no_authority_and_prompt_stop(monkeypatch):
         assert not running._thread.is_alive()
         skill._voice.speak.assert_not_awaited()
         controls.assert_not_awaited()
-        request.assert_awaited_once_with()
+        request.assert_awaited_once_with(wingman=pilot)
     asyncio.run(exercise())
 
 
 def test_director_cannot_cross_a_brief_seat_or_flight_change(monkeypatch):
     monkeypatch.setitem(sys.modules, "skills.skill_base", NS(Skill=HostSkill, tool=lambda **kw: lambda fn: fn))
     main = NS(**run_module("wingman_navigation.main"))
-    pilot = NS(name="Scout", commands=None, conversation=NS(user_busy=False))
+    pilot = NS(name="Scout", commands=None, conversation=NS(user_busy=False), sc_telemetry=NS(released=False))
     skill = main.WingmanNavigation(None, None, pilot)
     skill.retrieve_custom_property_value = lambda key, _: {"director_mode": "spoken"}.get(key)
     skill._voice = NS(speak=AsyncMock(), active=False)
@@ -154,7 +154,8 @@ def test_director_cannot_cross_a_brief_seat_or_flight_change(monkeypatch):
         await skill._configure_checks()
         feed = skill._feed
         feed._update(cruise)
-        async def interrupted():
+        async def interrupted(*, wingman):
+            assert wingman is pilot
             feed._update(Status("pilot", "normal", False))
             feed._update(cruise)
             return LIVE
@@ -220,7 +221,7 @@ def test_only_own_current_course_card_is_retired_on_interrupt(monkeypatch, outco
 def test_seat_change_during_a_one_time_spoken_course_check(monkeypatch):
     monkeypatch.setitem(sys.modules, "skills.skill_base", NS(Skill=HostSkill, tool=lambda **kw: lambda fn: fn))
     main = NS(**run_module("wingman_navigation.main"))
-    pilot = NS(name="Scout", audio=NS(output_device=None))
+    pilot = NS(name="Scout", audio=NS(output_device=None), sc_telemetry=NS(released=False))
     skill = main.WingmanNavigation(None, None, pilot)
     skill._checks.configure(True, reminders=False)
     monkeypatch.setattr(transport, "request", AsyncMock(return_value=LIVE))

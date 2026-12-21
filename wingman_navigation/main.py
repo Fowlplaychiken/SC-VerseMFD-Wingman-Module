@@ -10,6 +10,7 @@ from skills.skill_base import Skill, tool
 
 from . import destinations, director, flight, navigation, position, setup, starmap, transport
 from .direct import DirectCommand
+from .events import telemetry_access
 from .local_voice import LocalVoice
 from .orders import Intent, Orders, PAGES
 from .tablet import Tablet
@@ -267,7 +268,7 @@ class WingmanNavigation(Skill):
 
     async def _report(self, topic, current):
         epoch = self._flight_epoch
-        data = self._checks.current(await transport.request())
+        data = self._checks.current(await transport.request(wingman=self.wingman))
         if epoch != self._flight_epoch:
             return _INTERRUPTED, ""
         if data.get("link.connected") is not True:
@@ -284,7 +285,7 @@ class WingmanNavigation(Skill):
             return _INTERRUPTED, ""
 
         def fresh():
-            return (current() and epoch == self._flight_epoch
+            return (current() and epoch == self._flight_epoch and telemetry_access(self.wingman).allowed
                     and (voice.output_started or time.monotonic() - received < 2.5))
 
         # No route data in the tool result, model prompt or an external voice request.
@@ -301,7 +302,7 @@ class WingmanNavigation(Skill):
             return status
         if await asyncio.to_thread(setup.local_api_status) is False:
             return "In VerseGuide Desktop settings, enable Local API on this PC."
-        data = await transport.request()
+        data = await transport.request(wingman=self.wingman)
         if data.get("link.connected") is not True:
             return _PAIR
         if data.get("telemetry.live") is not True:
@@ -334,7 +335,7 @@ class WingmanNavigation(Skill):
         height = int(item) if item else {
             "height_1000": 1000, "height_2000": 2000, "height_5000": 5000,
         }.get(self.retrieve_custom_property_value("director_height", []), 0)
-        data = self._checks.current(await transport.request())
+        data = self._checks.current(await transport.request(wingman=self.wingman))
         reading = director.read(data, position._now_ms())
         if not reading or reading.warning or not reading.steerable:
             return "I need a clear, current VerseGuide course. Check the heading guide."
@@ -359,7 +360,7 @@ class WingmanNavigation(Skill):
         if kind == "setup":
             return await self._check_setup()
         if kind == "refresh":
-            data = self._checks.current(await transport.request())
+            data = self._checks.current(await transport.request(wingman=self.wingman))
             return position.summary(data)
         if kind == "help":
             return _TABLET_HELP if item == "tablet" else _HELP
@@ -408,7 +409,7 @@ class WingmanNavigation(Skill):
             )
             if hint:
                 return hint
-            data = await transport.request()
+            data = await transport.request(wingman=self.wingman)
             if data.get("link.connected") is not True:
                 return _PAIR
             key = "overlay." + item
@@ -442,7 +443,7 @@ class WingmanNavigation(Skill):
                       else transport.Display(item, kind == "show"))
         else:
             return _HELP
-        result = await transport.request(action, current=current)
+        result = await transport.request(action, wingman=self.wingman, current=current)
         if result in ("confirmed", "shown", "hidden"):
             if action.panel == "clear":
                 return "VerseGuide route cleared."

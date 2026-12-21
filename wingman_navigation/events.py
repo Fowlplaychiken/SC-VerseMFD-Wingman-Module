@@ -19,6 +19,31 @@ class Notice:
     source: str
 
 
+@dataclass(frozen=True)
+class TelemetryAccess:
+    """Only an explicitly unreleased native reader permits the legacy feed."""
+
+    native: object | None = None
+    legacy: bool = False
+
+    @property
+    def allowed(self):
+        return self.legacy or self.native is not None
+
+
+def telemetry_access(wingman):
+    try:
+        reader = wingman.sc_telemetry
+        released = reader.released
+        if released is False:
+            return TelemetryAccess(legacy=True)
+        if released is True and reader.available is True:
+            return TelemetryAccess(native=reader)
+    except Exception:
+        pass
+    return TelemetryAccess()
+
+
 _LOG = {
     "mission_complete": "mission_complete",
     "qt_arrived": "quantum_arrived",
@@ -66,10 +91,8 @@ class EventAdapter:
         self._state_live = False
         try:
             log = getattr(wingman, "sc_gamelog", None)
-            telemetry = getattr(wingman, "sc_telemetry", None)
             self._log = log if log is not None and log.available is True else None
-            self._telemetry = (telemetry if telemetry is not None
-                               and telemetry.released is True and telemetry.available is True else None)
+            self._telemetry = telemetry_access(wingman).native
             if self._log is not None:
                 for name in _LOG:
                     self._subscriptions.append(self._log.on(
@@ -160,7 +183,8 @@ class EventAdapter:
                 return
             try:
                 kind = _TELEMETRY.get(event.type)
-                if not kind or self._telemetry.live is not True or not self._fresh(event.time):
+                if (not kind or self._telemetry.available is not True
+                        or self._telemetry.live is not True or not self._fresh(event.time)):
                     return
                 self._notice(kind, "telemetry_derived", ("telemetry", kind, event.time))
             except (AttributeError, TypeError, ValueError):
@@ -171,7 +195,8 @@ class EventAdapter:
             if not self._current(generation) or self._telemetry is None:
                 return
             try:
-                if not isinstance(state, Mapping) or self._telemetry.live is not True:
+                if (self._telemetry.available is not True or self._telemetry.live is not True
+                        or not isinstance(state, Mapping)):
                     was_live = self._state_live
                     self._state_live = False
                     self._pilot = None

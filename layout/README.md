@@ -1,6 +1,6 @@
 # Flight Deck
 
-[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.14) · [Navigation guide](../docs/guide.md)
+[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.15) · [Navigation guide](../docs/guide.md)
 
 ![Example of the six controls you can resize separately on the Wingman page.](../docs/flight-deck.svg)
 
