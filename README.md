@@ -28,6 +28,8 @@ The **Wingman** tab works with these optional skills on the same assistant. The 
 | [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) | Start a reminder and see the next countdown. |
 | [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) | See current ship warnings and recall the last spoken alert. |
 
-These buttons control Wingman. Other VerseMFD pages can send game inputs.
+**Using Discord?** [Crew Deck](layout/crew-deck.md) adds an optional Voice Comms panel beside the crew instruments. It can lower SC Radio when Discord plays sound.
+
+The Wingman buttons control your assistant. Other VerseMFD pages can send game inputs.
 
 [Help and privacy](docs/guide.md#privacy-and-removal) · [License](LICENSE)

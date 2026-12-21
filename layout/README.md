@@ -20,8 +20,13 @@ In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD 
 ## Pair over Wi-Fi
 
 1. In **Status** or **Settings → Other devices**, enable tablet access on a trusted network. Connected devices can see game data.
-2. Open the address shown in your device’s browser, enter the pairing code and select a display. On iPhone, use Safari and **Share → Add to Home Screen**. Pair in that shortcut if prompted.
-3. Start in landscape at 100% text size. If the screens switch together, press and hold the display, choose **Pick another MFD** and select a different one.
+2. Open the address shown in your device’s browser, enter the pairing code and select a display. On iPhone, use Safari and **Share → Add to Home Screen**. If available, turn on **Open as Web App**. Open the new icon and pair there if asked.
+3. Hold an empty part of the display to choose **Keep the screen on**. Full screen may need a tap after the PC restarts. Use a charger during long sessions.
+4. Start in landscape at 100% text size. If the screens switch together, press and hold the display, choose **Pick another MFD** and select a different one.
+
+## Add Discord audio
+
+[Optional Crew Deck layouts](crew-deck.md) keep the same instruments and add Voice Comms to the Crew page. The standard Flight Deck works without it.
 
 ## Arrange your controls
 
