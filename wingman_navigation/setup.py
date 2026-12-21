@@ -61,7 +61,7 @@ _ORIGINAL_CONTROL_PINS = {
     "panels/controls/panel.json": "6bba0445f5d0f6917f4b1690ea379ca663d4c335999dc575e00aab8cee1e06ae",
     "panels/stations/panel.json": "b726a4eb5b7488d3c848de22ef83bd02491588bd791f9a0d8ab05038231add36",
 }
-_CONTROL_PINS = {
+_COMPACT_CONTROL_PINS = {
     "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
     "main.js": "ad442e9352a393d857ab2513875e271b9409fdd92b22189f9e0a16a5e29db869",
     "module.json": "5a52412e95bba1ca8772536798304e2520610b5b7a2e0b5ab476f86d7f55a385",
@@ -74,6 +74,44 @@ _CONTROL_PINS = {
     "panels/timers/panel.json": "3999af3b17a7d5c16ece78f080b6a5e1467fe6a12f114d2637dc71c973d35cb2",
     "panels/volume/panel.json": "656094829a821f6e1488ba8896427776a8389af70a6783265f7412ce67dbe323",
     "panels/wilma/panel.json": "393c0f2bfab6b0166a92e2e24ee0292a41d27aa45be7669867ab46e4d6b2a75a",
+}
+_CONTROL_PINS = {
+    "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
+    "main.js": "5091f83f9b70f188a787925cca3074b9cc3ce3b584e82b88dd6b922edacc52e7",
+    "module.json": "d3eeb9c42ddbddfbacade17ebb62b9195e342f8c4979f59ab8731930378af8a5",
+    "panels/alerts/panel.json": "0cbb06413ec6fb73224f1376d56e8bc741e2d995b98dd4be16a7aa30468618d5",
+    "panels/chatter/panel.json": "a5c4b3ec79b3813d6c784f88b2ccd1ade6839aecfa6b91cd47f8ce1707c109c1",
+    "panels/controls/panel.json": "f0c7ccba8006afd3aee69d587b06cd782e69b48a8ad8fd44bf22e7182d94fc1a",
+    "panels/presets/panel.json": "aad228f415e85b6933a699be7a07f08dad0f8211f22a14859c55082407426780",
+    "panels/radio/panel.json": "6a0e90966831ee7f11721fe5dd8fe9c5d7007805493565eea38f5c41495193cd",
+    "panels/stations/panel.json": "93949424f670ffdb4c871b9384155de8c3e5358ad16a7a031f3e0463fd6f4d7c",
+    "panels/timers/panel.json": "ded916716abe97c05f5355191e70822b2fe38893afcbea85a652994ef8dc7a5b",
+    "panels/volume/panel.json": "ca85a4e95921f634c94ce88f9a587f053d2eb0bee59e8f37938d5e25e1f06fcf",
+    "panels/watch/panel.json": "f22f5516ef419da79e8445999196f775adf2043bc2ab00cd9aa512a834d66ba5",
+    "panels/wilma/panel.json": "fe6a7f6222e214218271a7f1edfba5a38e9b23228032ec7d5796f425c20fc0ad",
+}
+# Marketplace exports are separate, reviewed MIT copies.
+_MARKET_CONTROL_PINS = {
+    "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
+    "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
+    "main.js": "9452e961485f62c6d809da2cb4db548751b2123a20031201d7e31b4a57ae89d8",
+    "module.json": "db58f4acb83422a435756938f01d401c2df07cf352ff9bb3470ca40212c8595b",
+    "panels/alerts/panel.json": "b3896e45649459fac3cb97e7336dcfb24c2be6fc6680536637b8190af7e77d8e",
+    "panels/chatter/panel.json": "2c0f4a90590b5063958f2017232b06054f07f2300ee6cc260f2eb644ab517c84",
+    "panels/controls/panel.json": "e05c08832a5bafa72800b21b9448e25d682c745730de1c3e5f459aa8abb50be7",
+    "panels/presets/panel.json": "317abad62bdc2f0ef56e02783edd9f7025508dbb72dfb65a3e57b18dce62a815",
+    "panels/radio/panel.json": "35a84627875f685a6cf89d81d9fb101f80ff3aa93d426bec5cd0715e1467111d",
+    "panels/stations/panel.json": "b2ef35409e57b813aba6809b91e83c0b7a09342439c9dae84670f3bd43a1f907",
+    "panels/timers/panel.json": "c88d218eb008000c6b461b35739457629d0329982707b44863c9e722a0d9d295",
+    "panels/volume/panel.json": "04aea5eadb7a408a81b49cbc0cfab256888d49e0dee5dbd678ac3a006106d0bd",
+    "panels/watch/panel.json": "59f78684d816952e90ac5de1fb53b5e3bac45848a21cf6b245cbf18454510695",
+    "panels/wilma/panel.json": "7cd5eeee588cbb0f7f70a7aa55f838e209d1e5ab7048b74fe7f1474a82e4bc2c",
+}
+_MARKET_FLIGHT_PINS = {
+    "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
+    "icon.svg": "0d36566323073091eecaa5a8fd6ec5de81545161efec8e6d012fd54a73c2f518",
+    "main.js": "1c0c035603c5b258dea424818b95a799db3da545ab9c2a472abab0f1d96091ae",
+    "module.json": "e96b4824b72a853624dd865558164c126425e08d73e775a86ffd94a9033ca6ee",
 }
 _PREVIOUS_SHA256 = {
     "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
@@ -508,7 +546,7 @@ def _verified_controls(directory: Path, expected=None) -> dict[str, bytes]:
     """No alternate scripts, junctions or user-supplied action definitions."""
     _plain_directory(directory)
     pins = dict(_CONTROL_PINS if expected is None else expected)
-    if (directory / "LICENSE").exists():
+    if "LICENSE" not in pins and (directory / "LICENSE").exists():
         pins["LICENSE"] = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     tree = {directory: set()}
     for name in pins:
@@ -533,27 +571,32 @@ def _verified_controls(directory: Path, expected=None) -> dict[str, bytes]:
 
 
 def flight_installed() -> bool:
-    if os.name != "nt":
-        return False
-    try:
-        _verified_controls(_modules_directory() / "wingman-flight", _FLIGHT_PINS)
-        return True
-    except (OSError, ValueError):
-        return False
+    if os.name == "nt":
+        for pins in (_FLIGHT_PINS, _MARKET_FLIGHT_PINS):
+            try:
+                _verified_controls(_modules_directory() / "wingman-flight", pins)
+                return True
+            except (OSError, ValueError):
+                continue
+    return False
+
+
+def control_version() -> str:
+    """Only advertise the tuner to a verified deck that understands it."""
+    if os.name == "nt":
+        for version, pins in (("0.1.2", _CONTROL_PINS), ("0.1.2", _MARKET_CONTROL_PINS),
+                              ("0.1.1", _COMPACT_CONTROL_PINS),
+                              ("0.1.0", _ORIGINAL_CONTROL_PINS)):
+            try:
+                _verified_controls(_modules_directory() / "wingman-controls", pins)
+                return version
+            except (OSError, ValueError):
+                continue
+    return ""
 
 
 def controls_installed() -> bool:
-    if os.name != "nt":
-        return False
-    # The original deck speaks the same protocol. Keep its existing grant
-    # usable while the pilot reviews the new panels in VerseMFD.
-    for pins in (_CONTROL_PINS, _ORIGINAL_CONTROL_PINS):
-        try:
-            _verified_controls(_modules_directory() / "wingman-controls", pins)
-            return True
-        except (OSError, ValueError):
-            continue
-    return False
+    return bool(control_version())
 
 
 def install_controls() -> str:
@@ -588,6 +631,9 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
             try:
                 _verified_controls(destination, pins)
             except (OSError, ValueError):
+                if ((bundle == _CONTROL_BUNDLE and control_version() == "0.1.2")
+                        or (bundle == _FLIGHT_BUNDLE and flight_installed())):
+                    return f"{label} is installed. " + review
                 if bundle == _CONTROL_BUNDLE and controls_installed():
                     return ("Your original controls still work. Add the new Starbuck file in VerseMFD "
                             "and review Wingman Controls for the six separate panels.")

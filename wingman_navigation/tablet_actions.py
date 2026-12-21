@@ -2,10 +2,15 @@
 
 import ast
 import json
+import math
 import re
+import time
+import unicodedata
 
 
 _RADIO = "ScRadio"
+_BROWSE = ("station_prev", "station_next")
+TUNER = (*_BROWSE, "station_tune")
 _STATIONS_FIXED = {
     "station_the_base": "The Base",
     "station_hcn": "HCN Radio",
@@ -26,6 +31,8 @@ _TOOLS = {
     "timer_5": ("EnhancedTimers", "set_timer"),
     "timer_15": ("EnhancedTimers", "set_timer"),
     **{action: (_RADIO, "sc_radio_play") for action in _STATIONS_FIXED},
+    **{action: (_RADIO, "sc_radio_list") for action in _BROWSE},
+    "station_tune": (_RADIO, "sc_radio_play"),
     "personal_playlist": (_RADIO, "sc_radio_play"),
     "chatter_status": ("RadioChatter", "radio_status"),
     "chatter_off": ("RadioChatter", "turn_off_radio"),
@@ -63,10 +70,14 @@ def _owned(wingman, owner, name):
         return False
 
 
-def supported(wingman, preset: str = "", *, allow_chatter: bool = False) -> list[str]:
+def supported(wingman, preset: str = "", *, allow_chatter: bool = False,
+              allow_tuner: bool = False) -> list[str]:
     """Return currently exposed actions. This never activates or invokes a skill."""
     actions = []
     for action, (owner, name) in _TOOLS.items():
+        if action in TUNER and (not allow_tuner or not _owned(wingman, _RADIO, "sc_radio_list")
+                                or not _owned(wingman, _RADIO, "sc_radio_play")):
+            continue
         if not _owned(wingman, owner, name):
             continue
         if action == "play_default" and not (
@@ -96,6 +107,108 @@ async def _invoke(wingman, owner, name, arguments):
     if type(response) is not str or len(response) > 32768:
         raise ValueError("unverified")
     return response
+
+
+def _station_label(name):
+    # Only the station name goes back to paired screens. Never fall back to
+    # displaying a tool response, URL, path, track title or source identifier.
+    if (type(name) is not str or not name or not name.isprintable() or name != name.strip()
+            or len(name) > 100 or re.search(r"[<>:\\{}@=]|(?:^|\s)/\w|www\.|\b[0-9a-f]{32,}\b", name, re.I)):
+        return None
+    name = name.translate(str.maketrans({"–": "-", "—": "-", "’": "'"}))
+    label = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().strip()
+    if not re.search(r"[A-Za-z0-9]", label):
+        return None
+    return label if len(label) <= 37 else label[:34].rstrip() + "..."
+
+
+async def _station_page(wingman, start):
+    raw = await _invoke(wingman, _RADIO, "sc_radio_list", {
+        "kind": "stations", "station_format": "json", "station_offset": start,
+    })
+    if raw.startswith("Stations: "):
+        raise NotImplementedError
+    page = json.loads(raw)
+    if (type(page) is not dict or set(page) != {"v", "offset", "total", "names", "next_offset"}
+            or type(page["v"]) is not int or page["v"] != 1
+            or type(page["offset"]) is not int or page["offset"] != start):
+        raise ValueError
+    total, names, more = page["total"], page["names"], page["next_offset"]
+    if (type(total) is not int or not 0 <= total <= 2**31 - 1 or (start and start >= total)
+            or type(names) is not list or len(names) != min(total - start, 32)
+            or any(type(name) is not str or not name for name in names)
+            or len(set(name.casefold() for name in names)) != len(names)
+            or (more is not None and type(more) is not int)
+            or more != (start + 32 if total > start + 32 else None)):
+        raise ValueError
+    return total, names
+
+
+class StationCursor:
+    """Keep the selection on this one link. A tap carries no user-supplied name."""
+
+    def __init__(self, clock=time.monotonic):
+        self._clock = clock
+        self._selection = None
+
+    def clear(self):
+        self._selection = None
+
+    async def handle(self, wingman, action):
+        previous = self._selection
+        self.clear()
+        if previous:
+            index, count, name, when = previous
+            if not 0 <= self._clock() - when < 20:
+                previous = None
+        try:
+            if action == "station_tune":
+                if not previous or name is None:
+                    return "Choose a station first"
+                total, names = await _station_page(wingman, index // 32 * 32)
+                if (total != count or names[index % 32] != name
+                        or not 0 <= self._clock() - when < 20):
+                    return "List changed. Choose again."
+                reply = await _invoke(wingman, _RADIO, "sc_radio_play", {"kind": "station", "name": name})
+                return ("Playing: " + _station_label(name)
+                        if reply == f"Playing {name}." else "Radio: play unconfirmed")
+            if action not in _BROWSE:
+                return "Action unavailable"
+            if previous:
+                index = (index + (1 if action == "station_next" else -1)) % count
+                total, names = await _station_page(wingman, index // 32 * 32)
+                if total != count:
+                    return "List changed. Choose again."
+            else:
+                total, names = await _station_page(wingman, 0)
+                if not total:
+                    return "No stations configured"
+                index = 0 if action == "station_next" else total - 1
+                if index >= 32:
+                    count, names = await _station_page(wingman, index // 32 * 32)
+                    if count != total:
+                        return "List changed. Choose again."
+            name = names[index % 32]
+            display = _station_label(name)
+            # Continue browsing past a hidden label, but never let Tune play it.
+            self._selection = (index, total, name if display else None, self._clock())
+            return f"{index + 1}/{total}  {display}" if display else "Hidden name. Browse again."
+        except NotImplementedError:
+            return "Update SC Radio to 0.2.6"
+        except Exception:
+            return "Radio: play unconfirmed" if action == "station_tune" else "Station list unavailable"
+
+
+def _timers_status(rows):
+    message = f"Timers: {len(rows)}"
+    seconds = [row.get("remaining_time_in_seconds") for row in rows if row["state"] == "pending"]
+    valid = [value for value in seconds if type(value) in (int, float) and 0 <= value < 86400]
+    if valid:
+        remaining = math.ceil(min(valid))
+        hours, rest = divmod(remaining, 3600)
+        minutes, seconds = divmod(rest, 60)
+        message += f"  Next {hours:02d}:{minutes:02d}:{seconds:02d}"
+    return message
 
 
 def _timer_rows(response):
@@ -138,7 +251,7 @@ def _last_warning(response):
 
 async def dispatch(wingman, action: str, preset: str = "", *, allow_chatter: bool = False) -> str:
     """Run one allowlisted action and return only a bounded, fixed-format receipt."""
-    if type(action) is not str or action not in _TOOLS:
+    if type(action) is not str or action not in _TOOLS or action in TUNER:
         return "Action unavailable"
     owner, name = _TOOLS[action]
     if action == "chatter_on" and allow_chatter is not True:
@@ -236,6 +349,8 @@ async def dispatch(wingman, action: str, preset: str = "", *, allow_chatter: boo
 
         response = await _invoke(wingman, owner, name, {})
         if action == "wilma_status":
+            if response.startswith("Wailing Wilma: standby;"):
+                return "Wilma: standby"
             if response.startswith("Wailing Wilma: stopped;"):
                 return "Wilma: stopped"
             if response.startswith("Wailing Wilma: watching;"):
@@ -244,7 +359,7 @@ async def dispatch(wingman, action: str, preset: str = "", *, allow_chatter: boo
                 return "Wilma: starting"
             return "Wilma: status unavailable"
         if action == "timers_status":
-            return f"Timers: {len(_timer_rows(response))}"
+            return _timers_status(_timer_rows(response))
     except (ValueError, TypeError, SyntaxError, RecursionError, AttributeError, RuntimeError):
         return "Action unavailable or unconfirmed"
     except Exception:

@@ -17,7 +17,8 @@
     ],
     "wingman-radio": ["play_default", "pause", "resume", "stop", "previous", "status", "skip"],
     "wingman-volume": ["quieter", "louder", "mute", "unmute"],
-    "wingman-presets": ["station_the_base", "station_hcn", "station_star_citizen", "personal_playlist"],
+    "wingman-presets": ["station_prev", "station_tune", "station_next", "station_the_base",
+                         "station_hcn", "station_star_citizen", "personal_playlist"],
     "wingman-wilma": ["wilma_status", "wilma_last", "wilma_mute", "wilma_unmute"],
     "wingman-timers": ["timers_status", "timer_5", "timer_15"],
     "wingman-chatter": ["chatter_status", "chatter_off", "chatter_on"]
@@ -30,7 +31,7 @@
     "wingman-alerts-deck": ["alerts", "Check warnings or set a timer."],
     "wingman-radio": ["radio", "Choose playback"],
     "wingman-volume": ["volume", "Audio level"],
-    "wingman-presets": ["presets", "Favorite channels"],
+    "wingman-presets": ["presets", "Browse or pick a preset"],
     "wingman-wilma": ["wilma", "Warnings"],
     "wingman-timers": ["timers", "Flight reminders"],
     "wingman-chatter": ["chatter", "Crew transmissions"]
@@ -44,8 +45,174 @@
   var replies = {};
   var latest = null;
 
+  // One link serves every panel. Readings never enter the command path.
+  var sources = ["radio", "timers", "wilma"];
+  var groups = ["shield", "ship", "fuel", "flight", "threat", "pilot"];
+  var warnings = {"shields":["Shields","shield"],
+    "fuel":["Hydrogen fuel","fuel"],
+    "quantum_fuel":["Quantum fuel","fuel"],
+    "hull":["Hull","ship"],
+    "armor":["Armor","ship"],
+    "oxygen":["Oxygen","pilot"],
+    "suit_oxygen":["Suit oxygen","pilot"],
+    "blood_oxygen":["Blood oxygen","pilot"],
+    "power":["Power","ship"],
+    "heat":["Heat warning","ship"],
+    "fire":["Fire","ship"],
+    "smoke":["Smoke","ship"],
+    "emp":["EMP","threat"],
+    "hydration":["Hydration","pilot"],
+    "nutrition":["Nutrition","pilot"],
+    "health":["Health","pilot"],
+    "blood_loss":["Blood loss","pilot"],
+    "incapacitation":["Incapacitated","pilot"],
+    "collision":["Proximity","flight"],
+    "impact":["Taking hits","threat"],
+    "life_support":["Life support","ship"],
+    "torque":["Torque imbalance","flight"],
+    "vehicle_health":["Vehicle health","ship"],
+    "boost":["Boost","flight"],
+    "pressure":["Pressure","pilot"],
+    "missile":["Missile warning","threat"],
+    "radar":["Radar warning","threat"],
+    "decoy":["No decoys","threat"],
+    "noise":["No noise charges","threat"],
+    "engines":["Engines","flight"],
+    "stick_shaker":["Stick shaker","flight"],
+    "thrusters":["Thrusters","flight"],
+    "overdose":["Overdose","pilot"],
+    "air":["Check atmosphere","pilot"],
+    "life_support_demand":["Life support demand","ship"],
+    "flight":["Flight systems","flight"],
+    "hot":["Heat exposure","pilot"],
+    "cold":["Cold exposure","pilot"],
+    "core_low":["Body temperature low","pilot"],
+    "core_high":["Body temperature high","pilot"],
+    "component":["Component fault","ship"],
+    "weapons":["Weapons warning","ship"],
+    "quantum_drive":["Quantum drive","ship"],
+    "radiation":["Ambient radiation","pilot"],
+    "atmosphere":["Atmospheric pressure","flight"]};
+  var streams = {};
+  var received = {};
+  var rendered = null;
+
+  function statusValue(source, value) {
+    if (value === null) return true;
+    if (source === "timers") return typeof value === "string" &&
+      /^Timers: [0-9]{1,4}(?:  Next (?:[0-9]{2}:[0-5][0-9]:[0-5][0-9]|[0-9]{1,5}d [0-9]{2}h))?$/.test(value);
+    if (source === "radio") {
+      return fields(value, ["state", "volume", "muted", "station"]) &&
+        ["idle", "playing", "paused", "unknown"].indexOf(value.state) >= 0 &&
+        (value.volume === null || (Number.isInteger(value.volume) && value.volume >= 0 && value.volume <= 100)) &&
+        (value.muted === null || typeof value.muted === "boolean") &&
+        (value.station === null || (typeof value.station === "string" &&
+         (value.state === "playing" || value.state === "paused") &&
+         /^[ -~]{1,37}$/.test(value.station) && value.station.trim() === value.station &&
+         !/[<>{}:\\@=]|www\.|(?:^|\s)\/\w|\b[0-9a-f]{32,}\b/i.test(value.station)));
+    }
+    if (!fields(value, ["state", "muted", "warning"]) || typeof value.muted !== "boolean" ||
+        ["stopped", "starting", "standby", "watching", "unavailable"].indexOf(value.state) < 0) return false;
+    var cue = value.warning;
+    return cue === null || (value.state === "watching" && fields(cue, ["key", "rank", "ttl_ms"]) &&
+      typeof cue.key === "string" && Object.prototype.hasOwnProperty.call(warnings, cue.key) &&
+      [1, 2, 3].indexOf(cue.rank) >= 0 && Number.isInteger(cue.ttl_ms) && cue.ttl_ms > 0 && cue.ttl_ms <= 2000);
+  }
+
+  function observe(data) {
+    var now = Date.now();
+    if (session === null || data.session !== session ||
+        !fields(data, ["t", "v", "session", "source", "seq", "at", "value"]) ||
+        sources.indexOf(data.source) < 0 || !Number.isSafeInteger(data.seq) ||
+        data.seq <= (received[data.source] || 0) || !Number.isSafeInteger(data.at) ||
+        data.at > now + 100 || now - data.at > 2500 || !statusValue(data.source, data.value)) return;
+    received[data.source] = data.seq;
+    // Sender and receiver are on this PC. A delayed frame never renews a cue.
+    streams[data.source] = { value: data.value, at: Math.min(data.at, now) };
+    redraw();
+  }
+
+  function fresh(source, now) {
+    var sample = streams[source];
+    return sample && now >= sample.at && now - sample.at < 7000 ? sample.value : null;
+  }
+
+  function alertNow(now) {
+    var wilma = fresh("wilma", now);
+    var cue = wilma && wilma.warning;
+    if (!cue || now - streams.wilma.at >= cue.ttl_ms) return null;
+    return { group: warnings[cue.key][1], text: warnings[cue.key][0],
+      label: ["", "CAUTION", "WARNING", "URGENT"][cue.rank],
+      lamp: ["", "warning", "danger", "urgent"][cue.rank] };
+  }
+
+  function observation(key, now, alert) {
+    var source = key === "volume" || key === "presets" || key === "controls" ? "radio" : key;
+    var value = fresh(source, now);
+    if (value === null) return streams[source] ? ["NO DATA", "Awaiting status"] : null;
+    if (source === "timers") {
+      var time = /^(Timers: [0-9]+  Next )([0-9]{2}):([0-5][0-9]):([0-5][0-9])$/.exec(value);
+      if (!time) return ["LIVE", value];
+      var left = Number(time[2]) * 3600 + Number(time[3]) * 60 + Number(time[4]) -
+        Math.floor((now - streams.timers.at) / 1000);
+      return ["LIVE", left > 0 ? timerText(time[1], left) : "Checking timer"];
+    }
+    if (source === "wilma") {
+      if (alert) return [alert.label, alert.text];
+      return [value.muted ? "MUTED" : "VOICE ON",
+        { watching: "Monitoring", starting: "Starting", standby: "Waiting for game", stopped: "Watch stopped", unavailable: "No data" }[value.state]];
+    }
+    if (key === "volume") return [value.muted === true ? "MUTED" : value.state === "idle" ? "PRESET" : "LIVE",
+      value.volume === null ? "Level unavailable" : value.volume + "%"];
+    if (key === "presets") return [value.station ? "TUNED" : "STATIONS", value.station || "Browse or pick a preset"];
+    return [value.state.toUpperCase(), value.station ||
+      { playing: "Playing", paused: "Paused", idle: "Radio idle", unknown: "Status unavailable" }[value.state]];
+  }
+
+  function redraw() {
+    if (pending) display("WAITING", "Waiting for Wingman.");
+    else if (session !== null) display("READY", latest ? replies[latest].text : "Choose a control.");
+  }
+
+  var nextUpdate = Infinity;
+  var lastRender = 0;
+
+  function canTune() {
+    var choice = replies["wingman-presets"];
+    if (!choice || !choice.selection) return false;
+    var age = Date.now() - choice.at;
+    return age >= 0 && age < 20000;
+  }
+
+  function timerText(prefix, left) {
+    var time = [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60];
+    return prefix + time.map(function (part) { return (part < 10 ? "0" : "") + part; }).join(":");
+  }
+
   function display(state, text) {
+    var now = Date.now();
+    lastRender = now;
+    nextUpdate = Infinity;
+    var alert = alertNow(now);
+    var watch = fresh("wilma", now);
     var values = { connection: state, status: text };
+    sources.forEach(function (source) {
+      var entry = streams[source];
+      if (!entry || entry.at > now || now - entry.at >= 7000) return;
+      nextUpdate = Math.min(nextUpdate, entry.at + 7000);
+      if (source === "timers" && entry.value && entry.value.indexOf("Next") >= 0)
+        nextUpdate = Math.min(nextUpdate, now + 1000 - ((now - entry.at) % 1000));
+    });
+    var watching = watch && watch.state === "watching";
+    var standby = watch && watch.state === "standby";
+    values["state.watch"] = alert ? alert.label : watching ? "MONITORING" :
+      !session ? state : standby ? "STANDBY" : watch && watch.state === "stopped" ? "STOPPED" : "NO DATA";
+    values["reply.watch"] = alert ? alert.text : watching ? "No current alert" :
+      !session ? "Open Wingman" : standby ? "Waiting for game" : watch && watch.state === "stopped" ? "Watch stopped" : "Waiting for Wilma";
+    groups.forEach(function (key) {
+      values["warning." + key] = alert && alert.group === key ? alert.lamp : watching ? "off" : null;
+    });
+    if (alert) nextUpdate = Math.min(nextUpdate, streams.wilma.at + watch.warning.ttl_ms);
     Object.keys(panels).forEach(function (panel) {
       var item = panels[panel], key = item[0];
       var last = replies[panel];
@@ -55,10 +222,19 @@
       if (session !== null) {
         localState = !active ? "OFF" : pending ? "BUSY" : "READY";
         localText = active ? item[1] : "Enable the skill in Wingman.";
-        if (pending && pending.panel === panel) {
+        var current = active ? observation(key, now, alert) : null;
+        if (current) {
+          localState = current[0];
+          localText = current[1];
+        }
+        if (active && key === "wilma" && alert) {
+          localState = alert.label;
+          localText = alert.text;
+        } else if (pending && pending.panel === panel) {
           localState = "WAITING";
           localText = "Waiting for Wingman.";
-        } else if (last) {
+        } else if (last && (!current || last.selection || last.check || now - last.at < 2000)) {
+          if (current && !last.selection && !last.check) nextUpdate = Math.min(nextUpdate, last.at + 2000);
           localText = last.text;
           if (last.check) localState = "CHECK";
         }
@@ -70,13 +246,20 @@
       // A missing binding disables its native button, including during a request.
       // Available is not a latched button state. Native momentary buttons use
       // an explicit "on" match so Pause, Resume and Stop never light together.
-      values["available." + action] = state === "READY" && enabled.indexOf(action) >= 0
+      values["available." + action] = state === "READY" && enabled.indexOf(action) >= 0 &&
+        (action !== "station_tune" || canTune())
         ? true : null;
     });
-    vmfd.publish(values);
+    var fingerprint = JSON.stringify(values);
+    if (fingerprint !== rendered) {
+      if (vmfd.publish(values) !== false) rendered = fingerprint;
+    }
   }
 
   function reset(id) {
+    streams = {};
+    received = {};
+    rendered = null;
     connection = id;
     replies = {};
     latest = null;
@@ -110,32 +293,45 @@
 
   function finish(text, check) {
     latest = pending.panel;
-    replies[latest] = { text: text, at: Date.now(), check: check, family: pending.family };
+    var last = replies[latest] = { text: text, at: Date.now(), check: check, family: pending.family };
+    last.selection = (pending.action === "station_next" || pending.action === "station_prev") &&
+      /^[1-9][0-9]*\/[1-9][0-9]*  \S/.test(text);
+    if (pending.action === "timers_status") {
+      var m = /^(Timers: [0-9]+  Next )([0-9]{2}):([0-5][0-9]):([0-5][0-9])$/.exec(text);
+      if (m) last.timer = { prefix: m[1], seconds: Number(m[2]) * 3600 + Number(m[3]) * 60 + Number(m[4]) };
+    }
     pending = null;
     display("READY", text);
   }
 
   function expire() {
-    if (!pending && !latest) return;
-    var now = Date.now(), changed = false;
+    var now = Date.now(), changed = now >= nextUpdate || now < lastRender;
+    if (now < lastRender) streams = {};
+    if (!pending && !latest && !changed) return;
     Object.keys(replies).forEach(function (key) {
       var elapsed = now - replies[key].at;
-      if (elapsed >= 0 && elapsed < 20000) return;
+      if (elapsed >= 0 && elapsed < 20000) {
+        var last = replies[key];
+        if (!last.timer) return;
+        var left = last.timer.seconds - Math.floor(elapsed / 1000);
+        if (left > 0) {
+          var text = timerText(last.timer.prefix, left);
+          if (text !== last.text) { last.text = text; changed = true; }
+          return;
+        }
+      }
       delete replies[key];
       changed = true;
     });
     if (!replies[latest]) latest = Object.keys(replies).pop() || null;
     if (pending) {
       var age = now - pending.started;
-      if (age < 0 || age >= 8000) {
+      if (age < 0 || age >= pending.limit) {
         finish("No reply. Check Wingman before trying again.", true);
         return;
       }
     }
-    if (changed) {
-      if (pending) display("WAITING", "Waiting for Wingman.");
-      else display("READY", latest ? replies[latest].text : "Choose a control.");
-    }
+    if (changed) redraw();
   }
 
   function result(data) {
@@ -164,6 +360,7 @@
     if (event.type !== "message" || !data || data.v !== 1) return;
     if (data.t === "controls.ready") ready(data);
     else if (data.t === "controls.result") result(data);
+    else if (data.t === "controls.live") observe(data);
   });
 
   vmfd.onCommand(function (command) {
@@ -172,6 +369,7 @@
         !Object.prototype.hasOwnProperty.call(decks, command.panel) ||
         (command.layout !== undefined && command.layout !== command.panel) ||
         decks[command.panel].indexOf(command.name) < 0 || enabled.indexOf(command.name) < 0 ||
+        (command.name === "station_tune" && !canTune()) ||
         (command.args !== undefined && !fields(command.args, [])) ||
         !Number.isSafeInteger(sequence + 1)) return;
     // Invalidate related feedback, including another layout's old reading.
@@ -182,6 +380,9 @@
       if (replies[key].family === family) delete replies[key];
     });
     pending = { seq: ++sequence, started: Date.now(), panel: command.panel };
+    pending.action = command.name;
+    pending.limit = /^(play_default|personal_playlist|station_(tune|the_base|hcn|star_citizen))$/.test(command.name)
+      ? 40000 : 8000;
     pending.family = family;
     display("WAITING", "Waiting for Wingman.");
     try {

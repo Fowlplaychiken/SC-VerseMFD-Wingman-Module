@@ -79,41 +79,24 @@ class StationTests(unittest.TestCase):
         self.assertNotIn("test", data["starbuck-pilot"]["mfd"]["look"]["off"])
         self.assertNotIn("test", templates()["starbuck-phone"]["mfd"]["look"]["off"])
 
-    def test_role_pages_cover_the_original_once_without_changing_the_instruments(self):
+    def test_both_tablets_have_the_same_controls_and_independent_pages(self):
         base = json.loads((ROOT / "layout" / "starbuck.json").read_text(encoding="utf-8"))["mfd"]
         self.assertTrue(base["logic"]["on"])
-        original = {page["id"]: page for page in base["pages"]}
-        roles = templates()
-        used = []
-        for key, titles in (
-            ("starbuck-pilot", ["Flight", "HUD", "Watch", "Combat", "Land", "Quantum", "Assists"]),
-            ("starbuck-ops", ["Nav", "Route", "Jobs", "Wingman", "Systems", "Mining", "Salvage",
-                              "Crew", "On foot", "Info"]),
-            ("starbuck-phone", ["Wilma", "Radio", "Stations", "Status"]),
-        ):
-            pages = roles[key]["mfd"]["pages"]
-            self.assertEqual([p["name"] for p in pages], titles)
-            for page in pages:
-                page_id = page["id"]
-                if page_id.startswith("phone-"):
-                    self.assertEqual(key, "starbuck-phone")
-                    continue
-                if page_id == "watch":
-                    self.assertEqual(key, "starbuck-pilot")
-                    self.assertEqual(page["panels"], ["ship-status-shields", "ship-status-warnings",
-                                                      "wingman-wilma", "wingman-timers"])
-                    self.assertEqual(page["trees"]["wide"]["root"]["shares"], [6, 4])
-                    continue
-                used.append(page_id)
-                expected = original[page_id]
-                if page_id == "session":
-                    expected["name"] = "Info"
-                self.assertEqual(page, expected)
-        self.assertCountEqual(used, original.keys())
+        data = templates()
+        pilot = data["starbuck-pilot"]["mfd"]
+        ops = data["starbuck-ops"]["mfd"]
+        self.assertEqual(pilot["pages"], base["pages"])
+        self.assertEqual(ops["pages"], pilot["pages"])
+        self.assertNotEqual(pilot["name"], ops["name"])
+        self.assertFalse(pilot["logic"]["on"] or ops["logic"]["on"])
+        pilot["pages"][0]["panels"].clear()
+        self.assertTrue(ops["pages"][0]["panels"])
+        self.assertEqual([p["name"] for p in data["starbuck-phone"]["mfd"]["pages"]],
+                         ["Wilma", "Radio", "Stations", "Status"])
 
     def test_phone_pairs_native_cards_and_keeps_status_read_only(self):
         pages = templates()["starbuck-phone"]["mfd"]["pages"]
-        for page, names in zip(pages, (("wilma", "timers"), ("radio", "volume"), ("presets", "chatter"))):
+        for page, names in zip(pages, (("wilma", "timers"), ("radio", "volume"), ("presets", "watch"))):
             ids = ["wingman-" + name for name in names]
             self.assertEqual(page["panels"], ids)
             self.assertEqual(page["trees"]["wide"]["shape"], 16 / 9)

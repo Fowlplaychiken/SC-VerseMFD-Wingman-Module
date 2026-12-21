@@ -10,7 +10,7 @@ import secrets
 import threading
 import time
 
-from . import setup, tablet_actions, transport
+from . import setup, tablet_actions, tablet_live, transport
 
 
 _TAP = frozenset(("t", "v", "session", "seq", "action", "sentAt"))
@@ -20,13 +20,32 @@ _STARTUP_CHECK = 5
 _PROFILE_CHECK = 30
 
 
-async def _receive(ws, wingman, preset, *, allow_chatter=False, clock=time.time, dispatch=tablet_actions.dispatch):
+async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=False,
+                   clock=time.time, dispatch=tablet_actions.dispatch):
     """A new link invalidates all outstanding requests, including timed-out ones."""
     session = secrets.token_hex(16)
-    enabled = tablet_actions.supported(wingman, preset, allow_chatter=allow_chatter)
+    capabilities = {"allow_chatter": allow_chatter, "allow_tuner": allow_tuner}
+    enabled = tablet_actions.supported(wingman, preset, **capabilities)
     await ws.send(json.dumps({
         "t": "controls.ready", "v": 1, "session": session, "enabled": enabled,
     }))
+    refresh = {name: asyncio.Event() for name, action in tablet_live.SOURCES.items()
+               if allow_tuner and action in enabled}
+    if not refresh:
+        return await _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch)
+    async with asyncio.TaskGroup() as group:
+        readers = [group.create_task(tablet_live.watch(ws, wingman, session, name, event, clock))
+                   for name, event in refresh.items()]
+        try:
+            await _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch)
+        finally:
+            for task in readers:
+                task.cancel()
+
+
+async def _requests(ws, wingman, preset, session, enabled, capabilities, refresh, clock, dispatch):
+    allow_chatter = capabilities["allow_chatter"]
+    cursor = tablet_actions.StationCursor()
     last = 0
     stream = aiter(ws)
     recheck = _STARTUP_CHECK
@@ -40,7 +59,7 @@ async def _receive(ws, wingman, preset, *, allow_chatter=False, clock=time.time,
                 await asyncio.wait((incoming,), timeout=recheck)
                 if not incoming.done():
                     recheck = _PROFILE_CHECK
-                    if enabled != tablet_actions.supported(wingman, preset, allow_chatter=allow_chatter):
+                    if enabled != tablet_actions.supported(wingman, preset, **capabilities):
                         return
             frame = incoming.result()
         finally:
@@ -64,8 +83,21 @@ async def _receive(ws, wingman, preset, *, allow_chatter=False, clock=time.time,
         # The JS add-on and Wingman use the same PC clock, not the tablet clock.
         if -500 <= clock() * 1000 - tap["sentAt"] <= 2500:
             try:
-                async with asyncio.timeout(6):
-                    reply = await dispatch(wingman, tap["action"], preset, allow_chatter=allow_chatter)
+                action = tap["action"]
+                # A public stream may need SC Radio's resolver and an audio-start check.
+                play = action in ("play_default", "personal_playlist", "station_tune") or (
+                    action.startswith("station_") and action not in tablet_actions.TUNER
+                )
+                async with asyncio.timeout(38 if play else 6):
+                    if action in tablet_actions.TUNER:
+                        reply = await cursor.handle(wingman, action)
+                    else:
+                        if not action.startswith(("timer", "wilma", "chatter")):
+                            cursor.clear()
+                        reply = (await tablet_live.status_reply(wingman, action)
+                                 if tablet_live.family(action) in refresh else None)
+                        if reply is None:
+                            reply = await dispatch(wingman, action, preset, allow_chatter=allow_chatter)
             except Exception:
                 reply = _UNCONFIRMED
         if (type(reply) is not str or not re.fullmatch(r"[ -~]{1,72}", reply)
@@ -74,6 +106,9 @@ async def _receive(ws, wingman, preset, *, allow_chatter=False, clock=time.time,
         await ws.send(json.dumps({
             "t": "controls.result", "v": 1, "session": session, "seq": last, "text": reply,
         }))
+        event = refresh.get(tablet_live.family(tap["action"]))
+        if event is not None:
+            event.set()
 
 
 class Tablet:
@@ -103,7 +138,8 @@ class Tablet:
             await asyncio.sleep(1)
         while not self._stop.is_set():
             try:
-                if not await asyncio.to_thread(setup.controls_installed):
+                version = await asyncio.to_thread(setup.control_version)
+                if not version:
                     self.state = "Install Wingman Controls and allow it in VerseMFD."
                 else:
                     async with transport.open_link(transport.CONTROLS) as ws:
@@ -111,7 +147,8 @@ class Tablet:
                             return
                         delay = 1
                         self.state = "Wingman Controls connected."
-                        await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter)
+                        await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter,
+                                       allow_tuner=version == "0.1.2")
                         self.state = "Waiting for VerseMFD."
             except transport.Declined:
                 self.state = "Check Wingman Controls in VerseMFD, then reload your Wingman."

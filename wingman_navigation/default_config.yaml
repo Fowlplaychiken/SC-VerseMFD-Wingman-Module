@@ -1,7 +1,7 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.6
+version: 0.1.8
 display_name: Wingman Navigation
 author: Fowlplaychiken
 description:
@@ -67,7 +67,7 @@ custom_properties:
     value: ''
   - id: tablet_controls
     name: Tablet controls
-    hint: Allow paired VerseMFD displays to use installed radio, warning and timer buttons. Enable this on only one Wingman. Say “Install Wingman Controls” to add the panels.
+    hint: Share live station, volume, timer countdown and current Wilma alerts with paired displays. Allow the matching controls. Enable on one Wingman. Say “Install Wingman Controls” to add the panels.
     property_type: boolean
     value: false
   - id: position_checks

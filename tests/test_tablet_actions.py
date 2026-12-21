@@ -1,11 +1,12 @@
 """Exercise only fake Wingman facades; no host, player or device is contacted."""
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
 
-from wingman_navigation.tablet_actions import dispatch, supported
+from wingman_navigation.tablet_actions import StationCursor, dispatch, supported
 
 
 class Tools:
@@ -62,6 +63,86 @@ def test_discoverable_enabled_tools_and_owner_collision(host):
     assert not host.tools.calls
 
 
+def _directory(names, offset=0):
+    return json.dumps({"v": 1, "offset": offset, "total": len(names),
+                       "names": names[offset:offset + 32],
+                       "next_offset": offset + 32 if offset + 32 < len(names) else None})
+
+
+def test_tuning_is_exact_and_single_use_across_pages(host):
+    names = [f"Station {i}" for i in range(32)] + ["Signal, Radio"]
+    host.tools.invoke = _catalog_method(host, names)
+    cursor = StationCursor()
+    assert "station_next" not in supported(host)
+    assert "station_next" in supported(host, allow_tuner=True)
+    assert asyncio.run(cursor.handle(host, "station_prev")) == "33/33  Signal, Radio"
+    assert len(host.tools.calls) == 2
+    assert all(tool == "sc_radio_list" for tool, _ in host.tools.calls)
+    assert asyncio.run(cursor.handle(host, "station_next")) == "1/33  Station 0"
+    assert asyncio.run(cursor.handle(host, "station_prev")) == "33/33  Signal, Radio"
+    assert asyncio.run(cursor.handle(host, "station_tune")) == "Playing: Signal, Radio"
+    assert host.tools.calls[-1] == ("sc_radio_play", {"kind": "station", "name": "Signal, Radio"})
+    assert asyncio.run(cursor.handle(host, "station_tune")) == "Choose a station first"
+    assert sum(tool == "sc_radio_play" for tool, _ in host.tools.calls) == 1
+    host.tools.owners.pop("sc_radio_play")
+    assert "station_next" not in supported(host, allow_tuner=True)
+
+
+def _catalog_method(host, names):
+    async def invoke(tool, args):
+        host.tools.calls.append((tool, args))
+        if tool == "sc_radio_list":
+            assert args["kind"] == "stations" and args["station_format"] == "json"
+            return SimpleNamespace(skill="ScRadio", response=_directory(names, args["station_offset"]))
+        return SimpleNamespace(skill="ScRadio", response=f"Playing {args['name']}.")
+    return invoke
+
+
+def test_selection_rechecks_age_name_and_owner_and_never_trusts_a_path(host):
+    now = [2]
+    cursor = StationCursor(clock=lambda: now[0])
+    names = ["Local", "https://private.example", "Fly"]
+    host.tools.invoke = _catalog_method(host, names)
+    def tap(action):
+        return asyncio.run(cursor.handle(host, "station_" + action))
+    assert tap("next") == "1/3  Local"
+    names[0] = "Changed"
+    assert "List changed" in tap("tune")
+    assert tap("next") == "1/3  Changed"
+    assert tap("next") == "Hidden name. Browse again."
+    assert "Choose" in tap("tune")
+    assert tap("next") == "1/3  Changed"
+    now[0] += 20
+    assert "Choose" in tap("tune")
+    tap("next")
+    host.tools.owners["sc_radio_play"] = "Other"
+    assert "unconfirmed" in tap("tune")
+    assert all(tool == "sc_radio_list" for tool, _ in host.tools.calls)
+
+
+@pytest.mark.parametrize("response", [
+    "Stations: First, Second.", "{}", "[]", _directory(["Same", "same"]),
+    _directory(["Alpha"]).replace('"total": 1', '"total": true'),
+    _directory(["Alpha"]).replace('"offset": 0', '"offset": 1'),
+    _directory(["Alpha"]).replace("null", "false"),
+])
+def test_invalid_or_previous_station_format_never_tunes(host, response):
+    host.tools.replies["sc_radio_list"] = response
+    cursor = StationCursor()
+    message = asyncio.run(cursor.handle(host, "station_next"))
+    assert message == ("Update SC Radio to 0.2.6" if response.startswith("Stations: ") else "Station list unavailable")
+    assert asyncio.run(cursor.handle(host, "station_tune")) == "Choose a station first"
+    assert len(host.tools.calls) == 1
+
+
+def test_timer_receipt_exposes_only_nearest_valid_pending_time(host):
+    host.tools.replies["get_timer_status"] = repr([
+        {"state": "pending", "remaining_time_in_seconds": seconds, "what": "private"}
+        for seconds in [True, -1, 80, 64.1]
+    ] + [{"state": "missed", "remaining_time_in_seconds": 0}])
+    assert run(host, "timers_status") == "Timers: 5  Next 00:01:05"
+
+
 @pytest.mark.parametrize("preset", ["https://example.com", "C:\\secret", " A", "A\nB", "", "x" * 41, "a,b"])
 def test_invalid_preset_never_invoked(host, preset):
     assert "play_default" not in supported(host, preset)
@@ -107,6 +188,8 @@ def test_volume_wilma_and_private_timer_rows(host):
     assert run(host, "louder") == "Radio: volume 35%"
     assert host.tools.calls[:2] == [("sc_radio_volume", {"change": -10}), ("sc_radio_volume", {"change": 10})]
     assert run(host, "wilma_status") == "Wilma: watching"
+    host.tools.replies["wilma_status"] = "Wailing Wilma: standby; screen reader off; private."
+    assert run(host, "wilma_status") == "Wilma: standby"
     assert run(host, "timers_status") == "Timers: 2"
     host.tools.replies["get_timer_status"] = "__import__('os').system('bad')"
     assert run(host, "timers_status") == "Action unavailable or unconfirmed"

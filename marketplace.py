@@ -1,0 +1,91 @@
+"""Export the original add-ons for offline VerseMFD Marketplace review."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+
+from build import ROOT, SKILL, _archive
+
+DEFAULT_MODULES = ("wingman-controls", "wingman-flight")
+CONTROL_PANELS = (
+    "controls", "alerts", "stations", "radio", "volume", "presets",
+    "timers", "wilma", "chatter", "watch",
+)
+MODULE_FILES = {
+    "wingman-controls": ("module.json", "main.js", "icon.svg") + tuple(
+        f"panels/{name}/panel.json" for name in CONTROL_PANELS
+    ),
+    "wingman-flight": ("module.json", "main.js", "icon.svg"),
+    "wingman-nav": ("module.json", "main.js", "icon.svg"),
+}
+OLD_SPDX = b"// SPDX-License-Identifier: GPL-3.0-only"
+NEW_SPDX = b"// SPDX-License-Identifier: MIT"
+
+
+def _identity(author: str, year: int) -> None:
+    if not isinstance(author, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}", author):
+        raise ValueError("Provide the verified Marketplace handle")
+    if type(year) is not int or not 2000 <= year <= 9999:
+        raise ValueError("Provide a four-digit copyright year")
+
+
+def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
+    """Return reviewed module-relative files. Navigation requires separate approval."""
+    _identity(author, year)
+    if module_id not in MODULE_FILES:
+        raise ValueError("Unknown module")
+    root = SKILL / module_id
+    files = {}
+    for name in MODULE_FILES[module_id]:
+        path = root / name
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"Invalid source file: {name}")
+        data = path.read_bytes()
+        if name == "module.json" or name.endswith("/panel.json"):
+            metadata = json.loads(data)
+            if (metadata.get("author") != "Fowlplaychiken"
+                    or metadata.get("license") != "GPL-3.0-only"
+                    or name == "module.json" and metadata.get("id") != module_id):
+                raise ValueError(f"Review source ownership: {name}")
+            metadata.update(author=author, license="MIT")
+            data = (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        elif name == "main.js":
+            if not data.startswith(OLD_SPDX) or data.count(OLD_SPDX) != 1:
+                raise ValueError("Review source SPDX header")
+            data = NEW_SPDX + data[len(OLD_SPDX):]
+        files[name] = data
+    template = (ROOT / "ADDON-LICENSE.md").read_text(encoding="utf-8")
+    files["LICENSE"] = template.format(author=author, year=year).encode("utf-8")
+    return files
+
+
+def export(module_id: str, author: str, year: int, destination: Path) -> Path:
+    files = module_files(module_id, author, year)
+    metadata = json.loads(files["module.json"])
+    manifest = {
+        "format": 1, "id": module_id, "kind": "module",
+        "name": metadata["name"], "version": metadata["version"],
+        "author": author, "license": "MIT", "app": "1.0.11",
+        "description": metadata["description"],
+    }
+    archive_files = {f"modules/{module_id}/{name}": data for name, data in files.items()}
+    archive_files["vmfd.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    return _archive(destination / f"{module_id}-{metadata['version']}-MIT.vmfd", archive_files)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--author", required=True, help="Verified Marketplace handle")
+    parser.add_argument("--year", type=int, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--include-nav", action="store_true",
+                        help="Include navigation only after separate owner approval")
+    args = parser.parse_args()
+    modules = DEFAULT_MODULES + (("wingman-nav",) if args.include_nav else ())
+    for module_id in modules:
+        print(export(module_id, args.author, args.year, args.out))
+
+
+if __name__ == "__main__":
+    main()

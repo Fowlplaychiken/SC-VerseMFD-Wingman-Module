@@ -1,12 +1,12 @@
 {
   "id": "wingman-controls",
   "name": "Wingman Controls",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Fowlplaychiken",
   "contact": "unexpectedinquisition@gmail.com",
   "license": "GPL-3.0-only",
   "website": "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
-  "description": "Control SC Radio, check or mute Wilma and start flight reminders through the local Wingman companion. Displays short replies. Sends no keys or game actions and reads no game telemetry. Independent fan add-on unaffiliated with ShipBit, VerseGuide or CIG.",
+  "description": "Show current Wilma warnings, radio and timers from the local Wingman companion. Control audio and flight reminders. Reads no game telemetry directly and sends no game inputs. Independent fan add-on unaffiliated with ShipBit, VerseGuide or CIG.",
   "api": 1,
   "icon": "icon.svg",
   "run": {
@@ -208,6 +208,21 @@
       "label": "15 minute reminder available"
     },
     {
+      "path": "available.station_prev",
+      "type": "bool",
+      "label": "Browse previous station"
+    },
+    {
+      "path": "available.station_next",
+      "type": "bool",
+      "label": "Browse next station"
+    },
+    {
+      "path": "available.station_tune",
+      "type": "bool",
+      "label": "Play selected station"
+    },
+    {
       "path": "available.station_the_base",
       "type": "bool",
       "label": "The Base available"
@@ -241,6 +256,154 @@
       "path": "available.chatter_on",
       "type": "bool",
       "label": "Chatter on available"
+    },
+    {
+      "path": "state.watch",
+      "type": "text",
+      "label": "Wilma monitoring state"
+    },
+    {
+      "path": "reply.watch",
+      "type": "text",
+      "label": "Current Wilma warning"
+    },
+    {
+      "path": "warning.shield",
+      "type": "enum",
+      "label": "SHIELD warning",
+      "values": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "warning",
+          "Caution"
+        ],
+        [
+          "danger",
+          "Warning"
+        ],
+        [
+          "urgent",
+          "Urgent"
+        ]
+      ]
+    },
+    {
+      "path": "warning.ship",
+      "type": "enum",
+      "label": "SHIP warning",
+      "values": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "warning",
+          "Caution"
+        ],
+        [
+          "danger",
+          "Warning"
+        ],
+        [
+          "urgent",
+          "Urgent"
+        ]
+      ]
+    },
+    {
+      "path": "warning.fuel",
+      "type": "enum",
+      "label": "FUEL warning",
+      "values": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "warning",
+          "Caution"
+        ],
+        [
+          "danger",
+          "Warning"
+        ],
+        [
+          "urgent",
+          "Urgent"
+        ]
+      ]
+    },
+    {
+      "path": "warning.flight",
+      "type": "enum",
+      "label": "FLIGHT warning",
+      "values": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "warning",
+          "Caution"
+        ],
+        [
+          "danger",
+          "Warning"
+        ],
+        [
+          "urgent",
+          "Urgent"
+        ]
+      ]
+    },
+    {
+      "path": "warning.threat",
+      "type": "enum",
+      "label": "THREAT warning",
+      "values": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "warning",
+          "Caution"
+        ],
+        [
+          "danger",
+          "Warning"
+        ],
+        [
+          "urgent",
+          "Urgent"
+        ]
+      ]
+    },
+    {
+      "path": "warning.pilot",
+      "type": "enum",
+      "label": "PILOT warning",
+      "values": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "warning",
+          "Caution"
+        ],
+        [
+          "danger",
+          "Warning"
+        ],
+        [
+          "urgent",
+          "Urgent"
+        ]
+      ]
     }
   ]
 }
