@@ -165,8 +165,8 @@ async def _exchange(ws, kind, *, require_controls=False, **args):
             # A blocked subscription and a missing upstream can both return
             # an empty snapshot. Neither is an explicit disconnect.
             raise NotReady(
-                "VerseMFD isn't sharing navigation data. Check both add-ons and "
-                "VerseGuide access for Wingman Navigation in the Marketplace."
+                "VerseMFD isn't sharing navigation data. Check your account in VerseGuide Desktop "
+                "under Connect, then check Wingman Navigation access in the Marketplace."
             )
         if require_controls and (type(result.get("controls")) is not int or result["controls"] != 2):
             raise NotReady("Update the navigation bridge and restart VerseMFD.")

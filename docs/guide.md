@@ -38,7 +38,13 @@ When VerseMFD mentions a **companion app on this PC**, it means the Wingman skil
 - **VerseMFD 1.0.12+** · Look for **Wingman Navigation** in the [Marketplace](https://mfd.verseguide.com/#/marketplace/modules). Spoken readings require a listed version approved for VerseGuide values. If it isn’t listed yet, you can still use your tablet, the Starmap and Desktop overlays.
 - **Already on 1.0.11** · Say **“Install the navigation bridge”** and restart VerseMFD.
 
-Keep one copy of **Wingman Navigation** in VerseMFD. Under **Add-ons → Modules**, review it and choose **Allow and start**. Say **“Check navigation setup.”** Waiting for game telemetry means your connection is working.
+Keep one copy of **Wingman Navigation** in VerseMFD. Under **Add-ons → Modules**, review it and choose **Allow and start**. Say **“Check navigation setup.”**
+
+| What you see or hear | What to do |
+| --- | --- |
+| VerseMFD shows **Connected** but Wingman says it can’t read navigation | Check **Connect** in VerseGuide Desktop. Reconnect your account if prompted, then check the bridge’s Marketplace access. Keep **Allow other PCs** off. |
+| Wingman says it’s waiting for game telemetry | The bridge is working. Enter the game and enable telemetry. |
+| No active route | Pick a destination in VerseGuide and send its directions to Desktop. |
 
 | Try saying | Result |
 | --- | --- |
