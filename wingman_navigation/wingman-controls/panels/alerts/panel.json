@@ -1,0 +1,93 @@
+{
+  "format": 3,
+  "id": "wingman-alerts-deck",
+  "name": "Wilma & Timers",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "size": [16, 9],
+  "needs": "",
+  "title": "WILMA & TIMERS",
+  "title_size": "L",
+  "icon": "bell",
+  "note": "{plugins.wingman-controls.connection}",
+  "look": [
+    { "if": { "bind": "plugins.wingman-controls.connection", "value": "READY" }, "text": "ok" },
+    { "text": "warning" }
+  ],
+  "widgets": [
+    {
+      "type": "text",
+      "rect": [0, 0, 1, 0.22],
+      "text": "{plugins.wingman-controls.status}",
+      "size": "L",
+      "wrap": true,
+      "align": "center",
+      "frame": true,
+      "look": [{ "line": "accent", "text": "text" }]
+    },
+    {
+      "type": "frame",
+      "rect": [0, 0.245, 0.594, 0.755],
+      "style": "line",
+      "title": "WAILING WILMA",
+      "icon": "scan",
+      "widgets": [
+        {
+          "type": "button", "rect": [0, 0, 0.485, 0.48],
+          "label": "WILMA STATUS", "icon": "scan",
+          "bind": "plugins.wingman-controls.available.wilma_status", "unavailable": "disable",
+          "look": [{ "line": "accent", "text": "text" }],
+          "tap": [{ "plugin": "wingman-controls", "command": "wilma_status" }]
+        },
+        {
+          "type": "button", "rect": [0.515, 0, 0.485, 0.48],
+          "label": "LAST WARNING", "icon": "history",
+          "bind": "plugins.wingman-controls.available.wilma_last", "unavailable": "disable",
+          "look": [{ "line": "warning", "text": "warning" }],
+          "tap": [{ "plugin": "wingman-controls", "command": "wilma_last" }]
+        },
+        {
+          "type": "button", "rect": [0, 0.52, 0.485, 0.48],
+          "label": "MUTE WILMA", "icon": "x",
+          "bind": "plugins.wingman-controls.available.wilma_mute", "unavailable": "disable",
+          "look": [{ "line": "warning", "text": "text" }],
+          "tap": [{ "plugin": "wingman-controls", "command": "wilma_mute" }]
+        },
+        {
+          "type": "button", "rect": [0.515, 0.52, 0.485, 0.48],
+          "label": "UNMUTE WILMA", "icon": "bell",
+          "bind": "plugins.wingman-controls.available.wilma_unmute", "unavailable": "disable",
+          "tap": [{ "plugin": "wingman-controls", "command": "wilma_unmute" }]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "rect": [0.608, 0.245, 0.392, 0.755],
+      "style": "line",
+      "title": "FLIGHT REMINDERS",
+      "icon": "timer",
+      "widgets": [
+        {
+          "type": "button", "rect": [0, 0, 1, 0.31],
+          "label": "TIMER COUNT", "icon": "timer",
+          "bind": "plugins.wingman-controls.available.timers_status", "unavailable": "disable",
+          "look": [{ "line": "warning", "text": "warning" }],
+          "tap": [{ "plugin": "wingman-controls", "command": "timers_status" }]
+        },
+        {
+          "type": "button", "rect": [0, 0.345, 1, 0.31],
+          "label": "START 5 MIN", "icon": "timer",
+          "bind": "plugins.wingman-controls.available.timer_5", "unavailable": "disable",
+          "tap": [{ "plugin": "wingman-controls", "command": "timer_5" }]
+        },
+        {
+          "type": "button", "rect": [0, 0.69, 1, 0.31],
+          "label": "START 15 MIN", "icon": "timer",
+          "bind": "plugins.wingman-controls.available.timer_15", "unavailable": "disable",
+          "tap": [{ "plugin": "wingman-controls", "command": "timer_15" }]
+        }
+      ]
+    }
+  ]
+}

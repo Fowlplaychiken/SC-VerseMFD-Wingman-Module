@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Wingman Flight">
+  <rect x="3" y="7" width="74" height="66" rx="14" fill="#092236" stroke="#65e4cf" stroke-width="4"/>
+  <path d="M40 17L48 39 65 49 65 56 47 50 44 62H36L33 50 15 56V49L32 39Z"
+        fill="#65e4cf" stroke="#e3fffa" stroke-width="2" stroke-linejoin="round"/>
+</svg>

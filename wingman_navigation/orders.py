@@ -14,6 +14,8 @@ PAGES = {
     "map": "https://verseguide.com/search",
     "nyx": "https://verseguide.com/location/NYX/I#globe",
     "radar": "https://verseguide.com/tools/addons",
+    "builder": "https://mfd.verseguide.com/#/builder",
+    "marketplace": "https://mfd.verseguide.com/#/marketplace",
 }
 _APPS = {"versemfd": "mfd", "verseguide": "guide", "verseguide desktop": "guide"}
 _PANELS = {
@@ -68,8 +70,9 @@ def normalize(message: str, *, pilot: str = "") -> str | None:
     text = re.sub(r"^(?:can|could|would) you (?:please )?", "", text)
     text = re.sub(r"\bverse ?(?:m ?f ?d|em ef dee)\b", "versemfd", text)
     text = re.sub(r"\bverse guide\b", "verseguide", text)
+    text = re.sub(r"\bg p s\b", "gps", text)
     # A quoted example, conditional instruction or two requests are not an order.
-    if not re.fullmatch(r"[a-z0-9 ']+", text):
+    if not re.fullmatch(r"(?:[a-z0-9 ']|(?<=[a-z0-9])-(?=[a-z0-9]))+", text):
         return None
     return text
 
@@ -85,15 +88,59 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
     if text in {"set up navigation", "setup navigation", "check navigation setup",
                 "set up verseguide", "navigation setup", "how do i set up navigation"}:
         return Intent("setup")
+    if text in {"refresh my gps", "refresh gps", "update my gps", "refresh my position",
+                "update my position", "refresh my location", "get a fresh fix",
+                "update my location", "refresh my position fix", "refresh my gps fix"}:
+        return Intent("refresh")
+    if text in {"flight director check", "flight director brief", "give me a flight director briefing",
+                "brief me on the approach", "approach brief"}:
+        return Intent("brief")
+    if text in {"stop flight director", "stop the flight director", "flight director off",
+                "cancel flight director", "stop navigation callouts", "silence the flight director"}:
+        return Intent("director_stop")
+    if text in {"flight director status", "check flight director", "is the flight director on"}:
+        return Intent("director_status")
+    if text in {"start flight director", "start the flight director", "flight director on",
+                "start navigation callouts"}:
+        return Intent("director_start")
+    watch = re.fullmatch(
+        r"start (?:the )?flight director at ([1-9][0-9]{2,4}) (?:meters|metres) above (?:the )?destination",
+        text,
+    )
+    if watch and 500 <= int(watch[1]) <= 20000:
+        return Intent("director_start", watch[1])
     if text in {"install the navigation bridge", "install wingman navigation",
                 "install navigation bridge", "install the versemfd bridge"}:
         return Intent("bridge")
     if text in {"update the navigation bridge", "update navigation bridge", "update the versemfd bridge"}:
         return Intent("update")
+    if text in {"install wingman controls", "install wingman tablet controls",
+                "install versemfd controls", "install the wingman controls add on"}:
+        return Intent("controls_install")
+    if text in {"install wingman flight", "install the wingman flight add on",
+                "install the wingman flight module"}:
+        return Intent("flight_install")
+    if text in {"check wingman controls", "check tablet controls", "tablet controls status",
+                "are my tablet controls connected", "check my versemfd controls"}:
+        return Intent("controls_status")
+    if text in {"open the versemfd builder", "open versemfd builder", "open versemfd panel builder",
+                "open the versemfd panel builder"}:
+        return Intent("page", "builder")
+    if text in {"open versemfd marketplace", "open the versemfd marketplace", "open versemfd add ons"}:
+        return Intent("page", "marketplace")
     if text in {"bring back the location card", "bring back my location card",
                 "show my last location card", "show the last location card",
                 "show the location card again", "show my last verseguide location"}:
         return Intent("recall")
+    if text.removeprefix("how do i ") in {
+        "connect my tablet to versemfd", "connect a tablet to versemfd",
+        "connect versemfd to my tablet", "set up my tablet for versemfd",
+        "pair my tablet with versemfd", "pair a tablet with versemfd",
+        "set up versemfd on my tablet", "use versemfd on my tablet",
+        "set up my navigation tablet", "setup my navigation tablet",
+        "use a tablet with versemfd", "versemfd tablet help",
+    }:
+        return Intent("help", "tablet")
     if text in {"how do i set a destination", "how do i plot a route", "navigation help",
                 "how do i get directions", "how do i get a position fix"}:
         return Intent("help")
@@ -136,6 +183,8 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
             return Intent(action, _PANELS[display[2]])
     name = destination(text)
     if name:
+        if re.fullmatch(r"set (?:my |the )?gps to " + re.escape(name), text):
+            return Intent("gps", name)
         return Intent("destination", name)
     text = text.removeprefix("verseguide ")
     for topic in REPORTS:

@@ -1,7 +1,7 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.4
+version: 0.1.5
 display_name: Wingman Navigation
 author: Fowlplaychiken
 description:
@@ -31,6 +31,15 @@ discovery_keywords:
   - route ETA
   - last position fix
   - VerseGuide bookmark
+  - VerseGuide GPS
+  - set my GPS
+  - refresh my position
+  - refresh my GPS
+  - flight director
+  - approach brief
+  - Wingman Controls
+  - tablet controls
+  - VerseMFD builder
 custom_properties:
   - id: use_instant_navigation
     name: Instant navigation commands
@@ -56,3 +65,49 @@ custom_properties:
     hint: Paste one location per line, for example Home = https://verseguide.com/location/STANTON/IV. Say “Open Home in VerseGuide.” Use a public location link. Leave out account, sign-in and invitation links.
     property_type: textarea
     value: ''
+  - id: tablet_controls
+    name: Tablet controls
+    hint: Allow paired VerseMFD displays to use installed radio, warning and timer buttons. Enable this on only one Wingman. Say “Install Wingman Controls” to add the panels.
+    property_type: boolean
+    value: false
+  - id: position_checks
+    name: Check GPS after game events
+    hint: Use available game events to check VerseGuide tracking after a mission, arrival or pilot seat change. Show a short HUD reminder if the route needs a fix. Never types into chat.
+    property_type: boolean
+    value: true
+  - id: tablet_station
+    name: Tablet radio station
+    hint: Name of a station in SC Radio for the Play button. Leave empty to disable Play.
+    property_type: string
+    value: The Base
+  - id: director_mode
+    name: Flight director
+    hint: Optional advice only. Say “Start flight director” for occasional route cues or “Stop flight director” for silence. Always starts off. Requires a live pilot seat and a surface route. Never moves the ship.
+    property_type: single_select
+    value: off_by_default
+    options:
+      - label: Ask for individual reports only
+        value: off_by_default
+      - label: Start HUD cues by voice
+        value: visual
+      - label: Start spoken cues by voice
+        value: spoken
+  - id: director_height
+    name: Height above destination
+    hint: Optional reference for flight director callouts. Terrain between you and the destination may be higher.
+    property_type: single_select
+    value: none
+    options:
+      - label: No height reminders
+        value: none
+      - label: 1,000 meters
+        value: height_1000
+      - label: 2,000 meters
+        value: height_2000
+      - label: 5,000 meters
+        value: height_5000
+  - id: tablet_chatter
+    name: Start Radio Chatter from the tablet
+    hint: Allow the Chatter On button to start generated dialogue. Your providers may charge for it. Status and Off work without this option.
+    property_type: boolean
+    value: false

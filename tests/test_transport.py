@@ -146,6 +146,17 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, "expired")
         self.assertEqual([r["t"] for r in self.calls], ["nav.read"])
 
+    async def test_withheld_data_is_not_a_disconnect_or_success(self):
+        for state in ({}, {"link.connected": None}, {"link.connected": 1, "route.active": True}):
+            with self.assertRaisesRegex(t.NotReady, "Marketplace"):
+                await self.exchange(states=[state])
+            with self.assertRaisesRegex(t.NotReady, "Marketplace"):
+                await self.exchange(t.Display("route", toggle=True), states=[state])
+            self.assertEqual([r["t"] for r in self.calls], ["nav.read"])
+        self.assertEqual(await self.exchange(states=[{"link.connected": False}]), {"link.connected": False})
+        self.assertEqual(await self.exchange(t.Display("clear"), states=[{}]), "uncertain")
+        self.assertEqual([r["t"] for r in self.calls], ["nav.clear", "nav.read"])
+
     async def test_no_retry_or_inferred_success(self):
         for mode, expected in (("no", "refused"), ("lost", "uncertain"), ("different", "uncertain")):
             self.assertEqual(await self.exchange(t.Display("clear"), outcome=mode), expected)

@@ -23,14 +23,23 @@ _LOCATION = re.compile(
     r"/?(?:#(?:globe|poi(?:\||%7[Cc])[A-Za-z0-9_-]{1,256}))?"
 )
 _LABEL = re.compile(r"[a-z0-9]+(?:[ '-][a-z0-9]+){0,8}")
-_RISK = re.compile(r"\b(?:then|or|and|if|unless|except|please|not|don'?t|never|instead|after|before)\b")
+_RISK = re.compile(
+    r"\b(?:then|or|and|if|unless|except|please|not|don'?t|never|instead|after|before|"
+    r"without|cancel|ignore|rather|when|but|until|stop|mission|missions|followed by|"
+    r"no|wait|i mean|scratch that|actually|correction|sorry|nevermind|hang on|hold on|"
+    r"forget|disregard|except|abort|maybe|unless|not now|in case|also)\b"
+)
 
 
 def destination(text: str) -> str | None:
     match = re.fullmatch(
         r"(?:(?:open|find|look up|show me) (.+) (?:in|on) verseguide|"
         r"verseguide (?:find|open|look up) (.+)|"
-        r"open (?:my )?verseguide bookmark (.+))", text
+        r"open (?:my )?verseguide bookmark (.+)|"
+        r"set (?:my |the )?(?:verseguide |versemfd )?gps to (.+?) (?:on|in|with) (?:versemfd|verseguide)|"
+        r"set (?:my |the )?(?:verseguide |versemfd )?gps to (.+)|"
+        r"(?:navigate|get directions|plot a route) to (.+?) (?:on|in|with) (?:versemfd|verseguide)|"
+        r"(?:verseguide|versemfd) (?:navigate|get directions|plot a route) to (.+))", text
     )
     if not match:
         return None
@@ -40,7 +49,7 @@ def destination(text: str) -> str | None:
     return None
 
 
-def resolve(name: str, saved: str) -> tuple[str | None, str]:
+def bookmark(name: str, saved: str) -> tuple[str | None, str] | None:
     """Return only a trusted URL and a brief next step. Never echo bookmark data."""
     if not isinstance(saved, str) or len(saved) > 32768:
         return None, "Check your VerseGuide bookmarks in Wingman Navigation."
@@ -55,6 +64,13 @@ def resolve(name: str, saved: str) -> tuple[str | None, str]:
         if not _LOCATION.fullmatch(matches[0]):
             return None, "Check the location link for that bookmark in Wingman Navigation."
         return matches[0], "Choose Directions, then Send to VerseGuide Desktop."
+    return None
+
+
+def resolve(name: str, saved: str) -> tuple[str | None, str]:
+    entry = bookmark(name, saved)
+    if entry is not None:
+        return entry
     if name in _INDEX:
         return _ROOT + _INDEX[name], "Select the destination, then Directions and Send to VerseGuide Desktop."
     return None, "I don't know that location yet. Say open VerseGuide search."

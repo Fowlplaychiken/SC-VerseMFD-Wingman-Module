@@ -1,11 +1,12 @@
 {
   "id": "wingman-nav",
   "name": "Wingman Navigation",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "icon": "icon.svg",
   "author": "Fowlplaychiken",
+  "contact": "unexpectedinquisition@gmail.com",
   "license": "GPL-3.0-only",
-  "description": "Shares selected VerseGuide navigation status with the local Wingman Navigation app. Explicit requests use only VerseGuide overlay commands, including clearing the route. It sends no game actions or keys.",
+  "description": "Lets Wingman Navigation read approved VerseGuide directions aloud on this PC. On request it can show or hide cards and clear a route after confirmation. It never flies, presses keys or saves a trip. Requires VerseGuide Desktop, its VerseMFD module and the Wingman skill. https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
   "api": 1,
   "run": {
     "script": "main.js"

@@ -1,0 +1,133 @@
+"""Opt-in VerseMFD controls. A paired display may only use the fixed deck buttons."""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import suppress
+import json
+import re
+import secrets
+import threading
+import time
+
+from . import setup, tablet_actions, transport
+
+
+_TAP = frozenset(("t", "v", "session", "seq", "action", "sentAt"))
+_UNCONFIRMED = "Check Wingman. Result unconfirmed."
+_STALE = "Tap expired. Check Wingman before trying again."
+_STARTUP_CHECK = 5
+_PROFILE_CHECK = 30
+
+
+async def _receive(ws, wingman, preset, *, allow_chatter=False, clock=time.time, dispatch=tablet_actions.dispatch):
+    """A new link invalidates all outstanding requests, including timed-out ones."""
+    session = secrets.token_hex(16)
+    enabled = tablet_actions.supported(wingman, preset, allow_chatter=allow_chatter)
+    await ws.send(json.dumps({
+        "t": "controls.ready", "v": 1, "session": session, "enabled": enabled,
+    }))
+    last = 0
+    stream = aiter(ws)
+    recheck = _STARTUP_CHECK
+    while True:
+        # A channel can finish preparing the other skills after this handshake.
+        # Check only the local registry during idle gaps. Changing the buttons
+        # starts a fresh link. Never interrupt an action or resubmit a tap.
+        incoming = asyncio.ensure_future(anext(stream, None))
+        try:
+            while not incoming.done():
+                await asyncio.wait((incoming,), timeout=recheck)
+                if not incoming.done():
+                    recheck = _PROFILE_CHECK
+                    if enabled != tablet_actions.supported(wingman, preset, allow_chatter=allow_chatter):
+                        return
+            frame = incoming.result()
+        finally:
+            if not incoming.done():
+                incoming.cancel()
+                with suppress(asyncio.CancelledError):
+                    await incoming
+        if frame is None:
+            return
+        tap = transport._object(frame)
+        if (tap.keys() != _TAP or tap["t"] != "controls.tap"
+                or type(tap["v"]) is not int or tap["v"] != 1
+                or tap["session"] != session or type(tap["seq"]) is not int
+                or not last + 1 == tap["seq"] <= 2**53 - 1
+                or type(tap["sentAt"]) is not int or type(tap["action"]) is not str
+                or tap["action"] not in enabled):
+            # A bad frame ends this session. Never resynchronize around a missed effect.
+            raise ValueError("Invalid control request")
+        last = tap["seq"]
+        reply = _STALE
+        # The JS add-on and Wingman use the same PC clock, not the tablet clock.
+        if -500 <= clock() * 1000 - tap["sentAt"] <= 2500:
+            try:
+                async with asyncio.timeout(6):
+                    reply = await dispatch(wingman, tap["action"], preset, allow_chatter=allow_chatter)
+            except Exception:
+                reply = _UNCONFIRMED
+        if (type(reply) is not str or not re.fullmatch(r"[ -~]{1,72}", reply)
+                or not reply.strip() or re.search(r"[<>{}\\]|://|(?:^|\s)/\w|\b[0-9a-fA-F]{32}\b", reply)):
+            reply = _UNCONFIRMED
+        await ws.send(json.dumps({
+            "t": "controls.result", "v": 1, "session": session, "seq": last, "text": reply,
+        }))
+
+
+class Tablet:
+    """Own one cancellable session even if Wingman changes event loops between turns."""
+
+    def __init__(self, wingman, preset="", *, allow_chatter=False):
+        self.wingman = wingman
+        self.preset = preset
+        self.allow_chatter = allow_chatter is True
+        self._stop = threading.Event()
+        self._task = None
+        self._thread = threading.Thread(target=self._run, name="WingmanControls", daemon=True)
+        self.state = "Waiting for VerseMFD."
+
+    def start(self):
+        self._thread.start()
+
+    def _run(self):
+        with suppress(asyncio.CancelledError):
+            asyncio.run(self._serve())
+
+    async def _serve(self):
+        self._task = asyncio.current_task()
+        delay = 1
+        # Other skills on the same profile may still be registering their tools.
+        if not self._stop.is_set():
+            await asyncio.sleep(1)
+        while not self._stop.is_set():
+            try:
+                if not await asyncio.to_thread(setup.controls_installed):
+                    self.state = "Install Wingman Controls and allow it in VerseMFD."
+                else:
+                    async with transport.open_link(transport.CONTROLS) as ws:
+                        if self._stop.is_set():
+                            return
+                        delay = 1
+                        self.state = "Wingman Controls connected."
+                        await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter)
+                        self.state = "Waiting for VerseMFD."
+            except transport.Declined:
+                self.state = "Check Wingman Controls in VerseMFD, then reload your Wingman."
+                return
+            except Exception:
+                self.state = "Waiting for VerseMFD. Check Wingman Controls in Add-ons."
+            if not self._stop.is_set():
+                # Reconnect the transport only. No requests are stored or replayed.
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, 30)
+
+    async def close(self):
+        self._stop.set()
+        task = self._task
+        if task and not task.done():
+            with suppress(RuntimeError):
+                task.get_loop().call_soon_threadsafe(task.cancel)
+        if self._thread.is_alive():
+            await asyncio.to_thread(self._thread.join, 2)

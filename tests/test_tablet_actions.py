@@ -1,0 +1,222 @@
+"""Exercise only fake Wingman facades; no host, player or device is contacted."""
+
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+
+from wingman_navigation.tablet_actions import dispatch, supported
+
+
+class Tools:
+    def __init__(self):
+        self.owners = {
+            "sc_radio_list": "ScRadio", "sc_radio_play": "ScRadio",
+            "sc_radio_control": "ScRadio", "sc_radio_volume": "ScRadio",
+            "wilma_status": "WailingWilma", "get_timer_status": "EnhancedTimers",
+            "wilma_state": "WailingWilma", "wilma_mute": "WailingWilma",
+            "set_timer": "EnhancedTimers",
+            "radio_status": "RadioChatter", "turn_off_radio": "RadioChatter",
+            "turn_on_radio": "RadioChatter",
+        }
+        self.active = set()
+        self.calls = []
+        self.replies = {}
+        self.result_owner = None
+
+    def has(self, name):
+        return name in self.active
+
+    def source(self, name):
+        return self.owners.get(name)
+
+    async def invoke(self, name, args):
+        self.calls.append((name, args))
+        reply = self.replies[name]
+        if isinstance(reply, Exception):
+            raise reply
+        return SimpleNamespace(response=reply, skill=self.result_owner or self.source(name))
+
+
+@pytest.fixture
+def host():
+    tools = Tools()
+    skills = SimpleNamespace(has=lambda name: name in {"ScRadio", "WailingWilma", "EnhancedTimers", "RadioChatter"})
+    return SimpleNamespace(tools=tools, skills=skills)
+
+
+def run(host, action, preset=""):
+    return asyncio.run(dispatch(host, action, preset))
+
+
+def test_discoverable_enabled_tools_and_owner_collision(host):
+    # Wingman can invoke registered tools before model activation.
+    assert not host.tools.has("sc_radio_control")
+    assert "pause" in supported(host)
+    assert "play_default" not in supported(host)
+    assert "play_default" in supported(host, "The Base")
+    assert not host.tools.calls
+    host.tools.owners["sc_radio_control"] = "OtherSkill"
+    assert "pause" not in supported(host)
+    assert run(host, "pause") == "Action unavailable or unconfirmed"
+    assert not host.tools.calls
+
+
+@pytest.mark.parametrize("preset", ["https://example.com", "C:\\secret", " A", "A\nB", "", "x" * 41, "a,b"])
+def test_invalid_preset_never_invoked(host, preset):
+    assert "play_default" not in supported(host, preset)
+    assert run(host, "play_default", preset) == "Radio: preset unavailable"
+    assert not host.tools.calls
+
+
+def test_play_verifies_named_station_and_does_not_return_name(host):
+    host.tools.replies.update(sc_radio_list="Stations: The Base, HCN Radio.", sc_radio_play="Playing The Base.")
+    assert run(host, "play_default", "The Base") == "Radio: playing"
+    assert host.tools.calls == [
+        ("sc_radio_list", {"kind": "stations"}),
+        ("sc_radio_play", {"kind": "station", "name": "The Base"}),
+    ]
+    host.tools.calls.clear()
+    assert run(host, "play_default", "Missing") == "Radio: preset unavailable"
+    assert len(host.tools.calls) == 1
+
+
+@pytest.mark.parametrize("action,reply,expected", [
+    ("pause", "SC Radio paused.", "Radio: paused"),
+    ("resume", "SC Radio resumed.", "Radio: resumed"),
+    ("stop", "SC Radio stopped.", "Radio: stopped"),
+    ("previous", "Returned to the previous track.", "Radio: previous track"),
+    ("skip", "Skipped to the next track.", "Radio: next track"),
+    ("mute", "SC Radio muted.", "Radio: muted"),
+    ("unmute", "SC Radio unmuted.", "Radio: unmuted"),
+    ("status", "Playing: PRIVATE TITLE.", "Radio: playing"),
+    ("status", "Paused: PRIVATE TITLE.", "Radio: paused"),
+    ("status", "SC Radio is idle.", "Radio: idle"),
+])
+def test_control_receipts(host, action, reply, expected):
+    host.tools.replies["sc_radio_control"] = reply
+    assert run(host, action) == expected
+    assert host.tools.calls == [("sc_radio_control", {"action": action})]
+
+
+def test_volume_wilma_and_private_timer_rows(host):
+    host.tools.replies.update(sc_radio_volume="SC Radio volume set to 35%.",
+                              wilma_status="Wailing Wilma: watching; private reading: SECRET.",
+                              get_timer_status="[{'state': 'pending', 'what': 'PRIVATE'}, {'state': 'missed'}]")
+    assert run(host, "quieter") == "Radio: volume 35%"
+    assert run(host, "louder") == "Radio: volume 35%"
+    assert host.tools.calls[:2] == [("sc_radio_volume", {"change": -10}), ("sc_radio_volume", {"change": 10})]
+    assert run(host, "wilma_status") == "Wilma: watching"
+    assert run(host, "timers_status") == "Timers: 2"
+    host.tools.replies["get_timer_status"] = "__import__('os').system('bad')"
+    assert run(host, "timers_status") == "Action unavailable or unconfirmed"
+
+
+def test_unknown_errors_and_owner_change_never_leak(host):
+    host.tools.replies["sc_radio_control"] = RuntimeError("PRIVATE PATH")
+    assert run(host, "status") == "Action unavailable or unconfirmed"
+    host.tools.replies["sc_radio_control"] = "Playing: PRIVATE."
+    host.tools.result_owner = "OtherSkill"
+    assert run(host, "status") == "Action unavailable or unconfirmed"
+    assert run(host, "wilma_start") == "Action unavailable"
+    assert len(host.tools.calls) == 2
+
+
+def test_missing_skill_and_tool_fail_closed(host):
+    host.skills.has = lambda _: False
+    assert supported(host) == []
+    assert run(host, "status") == "Action unavailable or unconfirmed"
+    assert not host.tools.calls
+    host.tools.active.add("sc_radio_control")
+    assert "status" in supported(host)
+    host.tools.owners.pop("sc_radio_control")
+    assert "status" not in supported(host)
+
+
+@pytest.mark.parametrize("minutes", [5, 15])
+def test_flight_timer_only_reminds_and_avoids_active_duplicate(host, minutes):
+    action = f"timer_{minutes}"
+    host.tools.replies["get_timer_status"] = "[]"
+    host.tools.replies["set_timer"] = f"Timer set with id abc123. Set for {minutes * 60} seconds from now.\n\nPRIVATE"
+    assert action in supported(host)
+    assert run(host, action) == f"Timer: {minutes} minutes set"
+    name, args = host.tools.calls[-1]
+    assert name == "set_timer" and args["function_name"] == "remind_me"
+    assert args["delay"] == minutes * 60
+    assert args["function_arguments_json"] == '{"message": "Flight timer %s minutes"}' % minutes
+    host.tools.calls.clear()
+    host.tools.replies["get_timer_status"] = repr([{"state": "pending", "what": f"Flight timer {minutes} minutes"}])
+    assert run(host, action) == f"Timer: {minutes} minutes already active"
+    assert host.tools.calls == [("get_timer_status", {})]
+
+
+def test_wilma_recall_and_session_mute(host):
+    host.tools.replies["wilma_state"] = "Last warning spoken, 3.2 s ago: Shields critically low (5%)."
+    assert run(host, "wilma_last") == "Wilma: last warning shields"
+    assert host.tools.calls[-1] == ("wilma_state", {"category": "last warning"})
+    host.tools.replies["wilma_state"] = "No warning spoken yet."
+    assert run(host, "wilma_last") == "Wilma: no spoken warning"
+    host.tools.replies["wilma_state"] = "Last warning. PRIVATE TITLE."
+    assert run(host, "wilma_last") == "Wilma: last warning recorded"
+    host.tools.replies["wilma_mute"] = "Wailing Wilma muted."
+    assert run(host, "wilma_mute") == "Wilma: muted"
+    assert host.tools.calls[-1] == ("wilma_mute", {"muted": True})
+    host.tools.replies["wilma_mute"] = "Wailing Wilma unmuted."
+    assert run(host, "wilma_unmute") == "Wilma: unmuted"
+    assert host.tools.calls[-1] == ("wilma_mute", {"muted": False})
+
+
+def test_timer_requires_status_and_never_sets_on_bad_read(host):
+    host.tools.replies["get_timer_status"] = "PRIVATE malformed"
+    assert run(host, "timer_5") == "Action unavailable or unconfirmed"
+    assert host.tools.calls == [("get_timer_status", {})]
+    host.tools.owners.pop("get_timer_status")
+    assert "timer_5" not in supported(host)
+
+
+@pytest.mark.parametrize("action,station", [
+    ("station_the_base", "The Base"), ("station_hcn", "HCN Radio"),
+    ("station_star_citizen", "Star Citizen Radio"),
+])
+def test_fixed_stations_require_current_owned_listing(host, action, station):
+    host.tools.replies.update(sc_radio_list="Stations: The Base, HCN Radio, Star Citizen Radio.",
+                              sc_radio_play=f"Playing {station}.")
+    assert action in supported(host)
+    assert run(host, action, "https://untrusted.invalid") == "Radio: playing"
+    assert host.tools.calls == [("sc_radio_list", {"kind": "stations"}),
+                                ("sc_radio_play", {"kind": "station", "name": station})]
+    host.tools.calls.clear()
+    host.tools.replies["sc_radio_list"] = "Stations: Other."
+    assert run(host, action) == "Radio: station unavailable"
+    assert host.tools.calls == [("sc_radio_list", {"kind": "stations"})]
+
+
+def test_personal_playlist_is_explicit_and_never_accepts_a_path(host):
+    host.tools.replies["sc_radio_play"] = "Playing Personal playlist."
+    assert run(host, "personal_playlist", "PRIVATE") == "Radio: playing personal playlist"
+    assert host.tools.calls == [("sc_radio_play", {"kind": "playlist"})]
+    host.tools.replies["sc_radio_play"] = "No songs are selected. Choose tracks from Wingman's Audio Library."
+    assert run(host, "personal_playlist") == "Radio: no personal tracks selected"
+    host.tools.replies["sc_radio_play"] = "PRIVATE"
+    assert run(host, "personal_playlist") == "Radio: play unconfirmed"
+
+
+@pytest.mark.parametrize("action,tool,reply,receipt", [
+    ("chatter_status", "radio_status", "Radio is off.", "Chatter: off"),
+    ("chatter_off", "turn_off_radio", "Radio is now off.", "Chatter: off"),
+    ("chatter_on", "turn_on_radio", "Radio is now on.", "Chatter: on"),
+])
+def test_chatter_requires_separate_opt_in_for_on(host, action, tool, reply, receipt):
+    host.tools.replies[tool] = reply
+    assert "chatter_on" not in supported(host)
+    assert "chatter_on" in supported(host, allow_chatter=True)
+    assert asyncio.run(dispatch(host, action, allow_chatter=True)) == receipt
+    assert host.tools.calls == [(tool, {})]
+    host.tools.calls.clear()
+    if action == "chatter_on":
+        assert run(host, action) == "Chatter: enable in skill settings"
+        assert not host.tools.calls
+    host.tools.owners[tool] = "OtherSkill"
+    assert action not in supported(host, allow_chatter=True)
+    assert asyncio.run(dispatch(host, action, allow_chatter=True)) == "Action unavailable or unconfirmed"
+    assert not host.tools.calls

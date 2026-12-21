@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import ctypes
+from contextlib import asynccontextmanager
 from ctypes import wintypes
 from dataclasses import dataclass, field
 import json
@@ -15,6 +16,7 @@ import secrets
 import socket
 import stat
 import struct
+import threading
 
 try:
     # Custom dependencies are in the Wingman import path during skill loading.
@@ -25,6 +27,9 @@ except ImportError:
 ID = "wingman-nav"
 FAMILY = "VerseGuide.VerseMFD_3xejh9t981ba0"
 APP = "Wingman Navigation"
+CONTROLS = "wingman-controls"
+FLIGHT = "wingman-flight"
+_APPS = {ID: APP, CONTROLS: "Wingman Controls", FLIGHT: "Wingman Flight"}
 PANELS = ("guide", "route", "card", "extra1", "extra2")
 _MAX = 8192
 _LOG = logging.Logger("wingman_navigation.private", level=logging.CRITICAL + 1)
@@ -70,13 +75,14 @@ def _object(text):
     return data
 
 
-def read_link() -> Link:
+def read_link(module: str = ID) -> Link:
     """A local link is an app-owned capability. Never log it or run its start field."""
+    _check(module in _APPS)
     base = Path(os.environ["LOCALAPPDATA"])
     _check(base.is_absolute())
     path = base
     try:
-        for part in ("Packages", FAMILY, "LocalState", "links", ID + ".json"):
+        for part in ("Packages", FAMILY, "LocalState", "links", module + ".json"):
             path /= part
             info = path.lstat()
             _check(not stat.S_ISLNK(info.st_mode) and
@@ -85,8 +91,12 @@ def read_link() -> Link:
         with path.open("rb") as f:
             desc = _object(f.read(_MAX + 1).decode("utf-8-sig"))
     except FileNotFoundError:
+        if module == FLIGHT:
+            raise NotReady("Open VerseMFD and review Wingman Flight in Add-ons.") from None
+        if module == CONTROLS:
+            raise NotReady("Open VerseMFD and review Wingman Controls in Add-ons.") from None
         raise NotReady("Open VerseMFD. In Add-ons, then Modules, review VerseGuide and Wingman Navigation.") from None
-    _check(desc.get("app") == "VerseMFD" and desc.get("module") == ID)
+    _check(desc.get("app") == "VerseMFD" and desc.get("module") == module)
     port, token = desc.get("port"), desc.get("token")
     _check(type(port) is int and 29610 <= port <= 29629)
     _check(type(token) is str and re.fullmatch(r"[a-fA-F0-9]{32}", token))
@@ -148,6 +158,13 @@ async def _exchange(ws, kind, *, require_controls=False, **args):
     _check(type(result.get("v")) is int and result["v"] == 1 and result.get("nonce") == nonce)
     if kind == "nav.read":
         _check(result.get("t") == "nav.state" and type(result.get("values")) is dict)
+        if type(result["values"].get("link.connected")) is not bool:
+            # A blocked subscription and a missing upstream can both return
+            # an empty snapshot. Neither is an explicit disconnect.
+            raise NotReady(
+                "VerseMFD isn't sharing navigation data. Check both add-ons and "
+                "VerseGuide access for Wingman Navigation in the Marketplace."
+            )
         if require_controls and (type(result.get("controls")) is not int or result["controls"] != 2):
             raise NotReady("Update the navigation bridge and restart VerseMFD.")
         return result["values"]
@@ -192,74 +209,110 @@ class Display:
         )
 
 
-async def request(action: Display | None = None, *, current=lambda: True):
-    """Read once or dispatch once then verify. The credential never reaches an LLM."""
-    dispatched = False
+class Declined(NotReady):
+    """Do not keep asking a user who declined a native permission prompt."""
+
+
+@asynccontextmanager
+async def open_link(module: str = ID):
+    """Check the Store peer before hello. Long-lived controls only time out setup."""
+    _check(module in _APPS)
     sock = None
     try:
         if connect is None:
             raise NotReady("Reinstall the Wingman Navigation release with its dependencies.")
-        async with asyncio.timeout(3.5):
-            link = await asyncio.to_thread(read_link)
+        async with asyncio.timeout(3.5) as startup:
+            link = await asyncio.to_thread(read_link, module)
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.setblocking(False)
             await asyncio.get_running_loop().sock_connect(sock, ("127.0.0.1", link.port))
             await asyncio.to_thread(verify_peer, link.port, sock.getsockname()[1])
             async with connect(
                 f"ws://127.0.0.1:{link.port}/", sock=sock, proxy=None, compression=None,
-                max_size=_MAX, max_queue=2, ping_interval=None, open_timeout=1.2,
+                max_size=_MAX, max_queue=2, ping_interval=30 if module != ID else None, open_timeout=1.2,
                 close_timeout=0.2, logger=_LOG,
             ) as ws:
                 sock = None  # The WebSocket transport owns it now.
-                await ws.send(json.dumps({"t": "hello", "app": APP, "token": link.token}))
+                await ws.send(json.dumps({"t": "hello", "app": _APPS[module], "token": link.token}))
                 first = _object(await ws.recv())
                 if first.get("t") == "denied":
-                    raise NotReady("Check Wingman Navigation under VerseMFD Add-ons.")
+                    raise Declined(f"Check {_APPS[module]} under VerseMFD Add-ons.")
                 _check(first.get("t") == "welcome" and first.get("app") == "VerseMFD"
-                       and first.get("module") == ID and first.get("port") == link.port)
-                if action is None:
-                    return await _exchange(ws, "nav.read")
-                _check(isinstance(action, Display))
+                       and first.get("module") == module and first.get("port") == link.port)
+                startup.reschedule(None)
+                yield ws
+    finally:
+        if sock is not None:
+            sock.close()
+
+
+_NAV_LINK = threading.Lock()
+
+
+async def request(action: Display | None = None, *, current=lambda: True, background=False):
+    # VerseMFD accepts one connection per module, even across different Wingman
+    # loops. A second connection must not displace an outstanding button receipt.
+    deadline = asyncio.get_running_loop().time() + (0 if background else 1.5)
+    while not _NAV_LINK.acquire(blocking=False):
+        if asyncio.get_running_loop().time() >= deadline:
+            raise NotReady("Navigation is busy. Please ask again shortly.")
+        await asyncio.sleep(.025)
+    try:
+        return await _request(action, current=current)
+    finally:
+        _NAV_LINK.release()
+
+
+async def _request(action: Display | None, *, current):
+    """Read once or dispatch once then verify. The credential never reaches an LLM."""
+    dispatched = False
+    try:
+        async with asyncio.timeout(3.5), open_link() as ws:
+            if action is None:
+                return await _exchange(ws, "nav.read")
+            _check(isinstance(action, Display))
+            if not current():
+                return "expired"
+            selected = ()
+            toggle = action.toggle
+            if toggle or action.panel in ("all", "last"):
+                before = await _exchange(ws, "nav.read", require_controls=True)
+                selected = action.selected(before)
+                if not selected:
+                    return "unavailable"
+                if toggle:
+                    # Resolve a toggle to one idempotent set. Never invert again after a lost receipt.
+                    shown = [before.get(f"overlay.{name}.visible") for name in selected]
+                    if any(type(value) is not bool for value in shown):
+                        return "unavailable"
+                    action = Display(action.panel, not any(shown))
                 if not current():
                     return "expired"
-                selected = ()
-                toggle = action.toggle
-                if toggle or action.panel in ("all", "last"):
-                    before = await _exchange(ws, "nav.read", require_controls=True)
-                    selected = action.selected(before)
-                    if not selected:
-                        return "unavailable"
+            dispatched = True
+            if action.panel == "clear":
+                result = await _exchange(ws, "nav.clear")
+            elif action.panel == "last":
+                result = await _exchange(ws, "nav.recall")
+            else:
+                result = await _exchange(ws, "nav.display", panel=action.panel, visible=action.visible)
+            if result != "sent":
+                return result
+            # A command receipt proves only delivery, never a visible change.
+            for delay in (.12, .26, .45, .50):
+                if not current():
+                    break
+                await asyncio.sleep(delay)
+                after = await _exchange(ws, "nav.read")
+                if selected and action.selected(after) != selected:
+                    return "uncertain"
+                if action.matches(after):
                     if toggle:
-                        # Resolve a toggle to one idempotent set. Never invert again after a lost receipt.
-                        shown = [before.get(f"overlay.{name}.visible") for name in selected]
-                        if any(type(value) is not bool for value in shown):
-                            return "unavailable"
-                        action = Display(action.panel, not any(shown))
-                    if not current():
-                        return "expired"
-                dispatched = True
-                if action.panel == "clear":
-                    result = await _exchange(ws, "nav.clear")
-                elif action.panel == "last":
-                    result = await _exchange(ws, "nav.recall")
-                else:
-                    result = await _exchange(ws, "nav.display", panel=action.panel, visible=action.visible)
-                if result != "sent":
-                    return result
-                # A command receipt proves only delivery, never a visible change.
-                for delay in (.12, .26, .45, .50):
-                    if not current():
-                        break
-                    await asyncio.sleep(delay)
-                    after = await _exchange(ws, "nav.read")
-                    if selected and action.selected(after) != selected:
-                        return "uncertain"
-                    if action.matches(after):
-                        if toggle:
-                            return "shown" if action.visible else "hidden"
-                        return "confirmed"
-                return "uncertain"
+                        return "shown" if action.visible else "hidden"
+                    return "confirmed"
+            return "uncertain"
     except NotReady:
+        if dispatched:
+            return "uncertain"
         raise
     except ConnectionRefusedError:
         if not dispatched:
@@ -269,6 +322,3 @@ async def request(action: Display | None = None, *, current=lambda: True):
         if dispatched:
             return "uncertain"
         raise NotReady("Navigation link unavailable. Check the two VerseMFD add-ons.") from None
-    finally:
-        if sock is not None:
-            sock.close()

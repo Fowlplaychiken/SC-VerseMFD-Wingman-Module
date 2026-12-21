@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Starbuck · A second screen for the cockpit</title>
+  <desc id="desc">Illustration of the Wilma tab in the optional Starbuck tablet layout. Last warning, mute and unmute buttons are on the left. The timer controls on the right show a successful five-minute reminder.</desc>
+  <defs>
+    <linearGradient id="space" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#123348"/><stop offset=".56" stop-color="#091d30"/><stop offset="1" stop-color="#091423"/>
+    </linearGradient>
+    <radialGradient id="horizon" cx=".62" cy="0" r=".42">
+      <stop stop-color="#277695"/><stop offset=".36" stop-color="#133d53"/><stop offset="1" stop-color="#0c2336"/>
+    </radialGradient>
+    <clipPath id="clip"><rect width="1200" height="420" rx="26"/></clipPath>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #ebf6fa }
+      .tag { font-size: 17px; font-weight: 700; letter-spacing: 2px; fill: #6de6ce }
+      .title { font-size: 51px; font-weight: 700; letter-spacing: -1px }
+      .body { font-size: 24px; fill: #c8dbe7 }
+      .tab { font-size: 18px; font-weight: 600; fill: #bbd2dc }
+      .key { font-size: 17px; font-weight: 700; letter-spacing: .6px }
+      .plate { fill: #122d41; stroke: #3c6174; stroke-width: 1.5 }
+      .symbol { fill: none; stroke: #79ebd7; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round }
+    </style>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="420" fill="url(#space)"/>
+    <g fill="#85d1e1">
+      <circle cx="27" cy="123" r="1.5"/><circle cx="425" cy="36" r="1"/><circle cx="239" cy="22" r="1.5"/>
+      <circle cx="270" cy="204" r="1"/><circle cx="388" cy="277" r="2"/><circle cx="322" cy="68" r="1"/>
+      <circle cx="94" cy="314" r="1.5"/><circle cx="21" cy="287" r="1"/><circle cx="357" cy="170" r="1"/>
+    </g>
+    <ellipse cx="470" cy="904" rx="738" ry="584" fill="url(#horizon)" stroke="#59c0dd" stroke-width="2"/>
+    <path d="M-10 407Q150 304 468 306" fill="none" stroke="#72d2ed" stroke-opacity=".2" stroke-width="4"/>
+    <path d="M43 62h24m-12-12v24M48 55l14 14M62 55L48 69" fill="none" stroke="#7ce6cf" stroke-width="2"/>
+    <text x="82" y="68" class="tag">OPTIONAL  /  WI-FI</text>
+    <text x="44" y="142" class="title">Starbuck</text>
+    <text x="44" y="199" class="title">flight deck</text>
+    <text x="46" y="255" class="body">18 pages. Swipe or tap.</text>
+    <text x="46" y="289" class="body">Keep the game in view.</text>
+    <g transform="translate(439 24)">
+      <rect x="0" y="5" width="719" height="370" rx="28" fill="#030b16"/>
+      <rect width="719" height="370" rx="28" fill="#071627" stroke="#517489" stroke-width="2"/>
+      <g text-anchor="middle">
+        <text x="64" y="46" class="tab">Flight</text><text x="148" y="46" class="tab">HUD</text>
+        <text x="229" y="46" class="tab">Radio</text><text x="327" y="46" class="tab">Stations</text>
+        <rect x="386" y="17" width="94" height="44" rx="9" fill="#174844"/>
+        <text x="433" y="46" style="fill:#89ffdf;font-size:19px;font-weight:700">Wilma</text>
+        <text x="523" y="46" class="tab">Nav</text><text x="599" y="46" class="tab">Route</text><text x="670" y="46" class="tab">Jobs</text>
+        <rect x="22" y="77" width="675" height="58" rx="9" fill="#0e333e"/>
+        <g class="symbol"><circle cx="228" cy="106" r="11"/><path d="m223 106 4 4 7-8"/></g>
+        <text x="381" y="114" style="font-size:22px;font-weight:600;fill:#90ffe5">Timer: 5 minutes set</text>
+        <g class="plate">
+          <rect x="22" y="150" width="194" height="91" rx="9"/><rect x="228" y="150" width="194" height="91" rx="9"/>
+          <rect x="22" y="253" width="194" height="94" rx="9"/><rect x="228" y="253" width="194" height="94" rx="9"/>
+          <rect x="438" y="150" width="259" height="58" rx="9"/><rect x="438" y="289" width="259" height="58" rx="9"/>
+        </g>
+        <rect x="438" y="219" width="259" height="59" rx="9" fill="#114440" stroke="#6de6ce" stroke-width="2"/>
+        <g class="symbol">
+          <path d="M102 182h10l5-12 6 23 5-11h9M315 171a12 12 0 1 1-1 16M314 166v9h9M325 174v8l5 4"/>
+          <path d="M107 278l24 24m0-24-24 24M313 296h24l-4-6v-6a8 8 0 0 0-16 0v6zM322 301a4 4 0 0 0 6 0"/>
+          <circle cx="494" cy="250" r="11"/><path d="M490 234h8m-4 10v6l4 3"/>
+        </g>
+        <g class="key">
+          <text x="119" y="220">WILMA STATUS</text><text x="325" y="220">LAST WARNING</text>
+          <text x="119" y="329">MUTE WILMA</text><text x="325" y="329">UNMUTE WILMA</text>
+          <text x="568" y="185">TIMER COUNT</text><text x="584" y="255" fill="#9cffeb">START 5 MIN</text>
+          <text x="568" y="324">START 15 MIN</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

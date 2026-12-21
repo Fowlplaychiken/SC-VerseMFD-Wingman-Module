@@ -1,0 +1,253 @@
+{
+  "format": 3,
+  "id": "wingman-stations-deck",
+  "name": "Stations & Comms",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "size": [
+    16,
+    9
+  ],
+  "needs": "",
+  "title": "STATIONS & COMMS",
+  "title_size": "L",
+  "icon": "radio",
+  "note": "{plugins.wingman-controls.connection}",
+  "look": [
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.connection",
+        "value": "READY"
+      },
+      "text": "ok"
+    },
+    {
+      "text": "warning"
+    }
+  ],
+  "widgets": [
+    {
+      "type": "text",
+      "rect": [
+        0,
+        0,
+        1,
+        0.22
+      ],
+      "text": "{plugins.wingman-controls.status}",
+      "size": "L",
+      "wrap": true,
+      "align": "center",
+      "frame": true,
+      "look": [
+        {
+          "line": "accent",
+          "text": "text"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "rect": [
+        0,
+        0.245,
+        0.594,
+        0.755
+      ],
+      "style": "line",
+      "title": "SC RADIO",
+      "icon": "radio",
+      "widgets": [
+        {
+          "type": "button",
+          "rect": [
+            0,
+            0,
+            0.485,
+            0.48
+          ],
+          "label": "THE BASE",
+          "icon": "radio",
+          "bind": "plugins.wingman-controls.available.station_the_base",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "station_the_base"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "rect": [
+            0.515,
+            0,
+            0.485,
+            0.48
+          ],
+          "label": "HCN RADIO",
+          "icon": "radio",
+          "bind": "plugins.wingman-controls.available.station_hcn",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "station_hcn"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "rect": [
+            0,
+            0.52,
+            0.485,
+            0.48
+          ],
+          "label": "STAR CITIZEN",
+          "icon": "radio",
+          "bind": "plugins.wingman-controls.available.station_star_citizen",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "station_star_citizen"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "rect": [
+            0.515,
+            0.52,
+            0.485,
+            0.48
+          ],
+          "label": "MY PLAYLIST",
+          "icon": "disc",
+          "bind": "plugins.wingman-controls.available.personal_playlist",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "personal_playlist"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "rect": [
+        0.608,
+        0.245,
+        0.392,
+        0.755
+      ],
+      "style": "line",
+      "title": "RADIO CHATTER",
+      "icon": "radio",
+      "widgets": [
+        {
+          "type": "button",
+          "rect": [
+            0,
+            0,
+            1,
+            0.31
+          ],
+          "label": "STATUS",
+          "icon": "radio",
+          "bind": "plugins.wingman-controls.available.chatter_status",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "chatter_status"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "rect": [
+            0,
+            0.345,
+            1,
+            0.31
+          ],
+          "label": "OFF",
+          "icon": "radio",
+          "bind": "plugins.wingman-controls.available.chatter_off",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "chatter_off"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "rect": [
+            0,
+            0.69,
+            1,
+            0.31
+          ],
+          "label": "ON (AI)",
+          "icon": "radio",
+          "bind": "plugins.wingman-controls.available.chatter_on",
+          "unavailable": "disable",
+          "look": [
+            {
+              "line": "accent",
+              "text": "text"
+            }
+          ],
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "chatter_on"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

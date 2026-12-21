@@ -1,0 +1,27 @@
+{
+  "id": "wingman-flight",
+  "name": "Wingman Flight",
+  "version": "0.1.0",
+  "author": "Fowlplaychiken",
+  "contact": "unexpectedinquisition@gmail.com",
+  "license": "GPL-3.0-only",
+  "website": "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
+  "description": "Sends a small, temporary pilot, travel and airborne status to the local Wingman companion. Reads only the listed game state fields while connected. No game actions, network access or saved telemetry. Independent fan add-on.",
+  "api": 1,
+  "icon": "icon.svg",
+  "run": { "script": "main.js" },
+  "permissions": {
+    "link": true,
+    "telemetry": [
+      "game.state",
+      "game.menu_open",
+      "actor.state.crew_role",
+      "actor.state.locomotion",
+      "vehicle.state.type",
+      "vehicle.state.quantum_travel.state",
+      "vehicle.state.flight.state.is_landed",
+      "vehicle.state.flight.instruments.radar_altitude",
+      "vehicle.state.flight.instruments.altitude"
+    ]
+  }
+}

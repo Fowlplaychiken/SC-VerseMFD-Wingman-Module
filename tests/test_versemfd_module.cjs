@@ -63,7 +63,8 @@ test("requests only the exact VerseGuide paths, module actions and native local 
   assert.deepEqual([...manifest.permissions.telemetry].sort(), [...approved].sort());
   assert.equal(manifest.id, "wingman-nav");
   assert.equal(manifest.name, "Wingman Navigation");
-  assert.equal(Object.hasOwn(manifest, "contact"), false);
+  assert.equal(manifest.contact, "unexpectedinquisition@gmail.com");
+  assert.equal(manifest.version, "0.1.2");
   assert.match(fs.readFileSync(path.join(root, manifest.icon), "utf8"), /^<svg\b/);
   start();
 });
