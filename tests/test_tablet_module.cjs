@@ -25,7 +25,8 @@ const stationActions = [
   "chatter_status", "chatter_off", "chatter_on"
 ];
 const tuner = ["station_prev", "station_tune", "station_next"];
-const actions = [...new Set([...controlActions, ...alertActions, ...stationActions, ...tuner])];
+const steps = ["level_20", "level_40", "level_60", "level_80"];
+const actions = [...new Set([...controlActions, ...alertActions, ...stationActions, ...tuner, ...steps])];
 const session = "0123456789abcdef0123456789abcdef";
 const ready = { t: "controls.ready", v: 1, session, enabled: actions };
 const reply = { t: "controls.result", v: 1, session, seq: 1, text: "Paused" };
@@ -57,7 +58,7 @@ function start(send = () => true) {
 test("the module exposes only the companion link and fixed display bindings", () => {
   assert.equal(manifest.id, "wingman-controls");
   assert.equal(manifest.name, "Wingman Controls");
-  assert.equal(manifest.version, "0.1.2");
+  assert.equal(manifest.version, "0.1.3");
   assert.equal(manifest.contact, "unexpectedinquisition@gmail.com");
   assert.equal(manifest.license, "GPL-3.0-only");
   assert.deepEqual(manifest.permissions, { link: true, publish: true });
@@ -116,7 +117,7 @@ function inspectDeck(deck) {
 test("small cards preserve the native theme and can only dispatch their own touch actions", () => {
   const cards = {
     radio: ["play_default", "pause", "resume", "stop", "previous", "status", "skip"],
-    volume: ["quieter", "louder", "mute", "unmute"],
+    volume: [...steps, "quieter", "louder", "mute", "unmute"],
     presets: [...tuner, ...stationActions.slice(0, 4)],
     wilma: alertActions.slice(0, 4),
     timers: alertActions.slice(4),
@@ -131,8 +132,10 @@ test("small cards preserve the native theme and can only dispatch their own touc
     }
     assert.equal(card.note, "{plugins.wingman-controls.state." + key + "}");
     assert.ok(card.size[0] <= 7 && card.size[1] <= 5);
-    assert.equal(card.widgets[0].text, "{plugins.wingman-controls.reply." + key + "}");
-    assert.equal(card.widgets[0].tap, undefined);
+    if (key !== "volume") {
+      assert.equal(card.widgets[0].text, "{plugins.wingman-controls.reply." + key + "}");
+      assert.equal(card.widgets[0].tap, undefined);
+    }
     assert.equal(card.tap, undefined);
     const actual = [];
     const rects = [];
@@ -150,10 +153,18 @@ test("small cards preserve the native theme and can only dispatch their own touc
         assert.deepEqual(widget.tap, [{ plugin: manifest.id, command: name }]);
         assert.equal(widget.bind, "plugins.wingman-controls.available." + name);
         assert.equal(widget.unavailable, "disable");
-        if (widget.icon.startsWith("wm-")) {
+        if (steps.includes(name)) {
+          assert.equal(widget.label, name.slice(6) + "%");
+          assert.deepEqual(widget.on, ["true"]);
+        } else if (widget.icon.startsWith("wm-")) {
           assert.match(card.icons[widget.icon], /^<svg .*fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="[0-9A-Z .]+"\/><\/svg>$/);
         }
         actual.push(name);
+      } else if (widget.type === "bar") {
+        assert.equal(widget.tap, undefined);
+        assert.equal(widget.unavailable, "hide");
+        assert.equal(widget.bind, "plugins.wingman-controls.meter." +
+          ({timers: "timer", presets: "tune", volume: "volume"})[key]);
       }
     }
     assert.deepEqual(actual, expected);
@@ -529,4 +540,72 @@ test("unsupported, old-session and stale statuses never light the display", () =
     assert.notEqual(app.screen["warning.ship"], "danger");
   }
   assert.equal(app.sent.length, 0);
+});
+
+test("level keys report confirmed settings only and retain fine adjustment", () => {
+  const app = start(), card = "wingman-volume";
+  app.open(); app.receive(ready);
+  const playing = {state: "playing", muted: false, volume: 37, station: "The Base"};
+  app.receive(live("radio", playing));
+  assert.equal(app.screen["meter.volume"], 37);
+  assert.equal(app.screen["state.volume"], "37%");
+  assert.equal(app.screen["available.level_40"], false);
+  app.tap("level_40", { percent: 90 }, card);
+  app.tap("level_100", {}, card);
+  app.tap("level_40", {}, "wingman-radio");
+  assert.equal(app.sent.length, 0);
+  app.tap("level_40", {}, card);
+  assert.equal(app.sent.length, 1);
+  assert.equal(app.screen["available.level_40"], null);
+  app.receive({...reply, text: "Radio: volume 40%"});
+  assert.equal(app.screen["meter.volume"], 37);
+  app.receive(live("radio", {...playing, volume: 40, muted: true}, 2));
+  assert.equal(app.screen["meter.volume"], 40);
+  assert.equal(app.screen["state.volume"], "MUTED 40%");
+  assert.equal(app.screen["available.level_40"], true);
+  assert.equal(app.screen["available.level_60"], false);
+  app.advance(7000);
+  assert.equal(app.screen["meter.volume"], null);
+  assert.equal(app.screen["available.level_40"], false);
+  app.close();
+  assert.equal(app.screen["available.level_40"], null);
+});
+
+test("countdown strips follow the station selection and only the last minute of a live timer", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  app.receive(live("timers", "Timers: 1  Next 00:01:01"));
+  assert.equal(app.screen["meter.timer"], null);
+  app.tap("station_next", {}, "wingman-presets");
+  app.receive({...reply, text: "1/3  Signal"});
+  assert.equal(app.screen["state.presets"], "TUNE 20s");
+  app.advance(1000);
+  assert.equal(app.screen["meter.tune"], 19);
+  assert.equal(app.screen["meter.timer"], 60);
+  const after = app.screens.length;
+  app.advance(25);
+  assert.equal(app.screens.length, after);
+  app.advance(5975);
+  assert.equal(app.screen["meter.timer"], null);
+  assert.equal(app.screen["meter.tune"], 13);
+  app.advance(13000);
+  assert.equal(app.screen["meter.tune"], null);
+  assert.equal(app.screen["available.station_tune"], null);
+  assert.equal(app.sent.length, 1);
+});
+
+test("changing the volume preserves the browsed station only until its original deadline", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  app.tap("station_next", {}, "wingman-presets");
+  app.receive({...reply, text: "2/6  Signal"});
+  app.advance(6000);
+  app.tap("level_20", {}, "wingman-volume");
+  app.receive({...reply, seq: 2, text: "Radio: volume 20%"});
+  assert.equal(app.screen["meter.tune"], 14);
+  assert.equal(app.screen["reply.presets"], "2/6  Signal");
+  app.advance(14000);
+  app.tap("station_tune", {}, "wingman-presets");
+  assert.equal(app.sent.length, 2);
+  assert.equal(app.screen["meter.tune"], null);
 });

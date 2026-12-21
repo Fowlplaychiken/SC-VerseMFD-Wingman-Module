@@ -1,11 +1,11 @@
-"""Offline checks for the portable Starbuck MFD template."""
+"""Offline checks for the portable Flight Deck MFD template."""
 
 import json
 import unittest
 from pathlib import Path
 
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "layout" / "starbuck.json"
+TEMPLATE = Path(__file__).resolve().parents[1] / "layout" / "flight-deck.json"
 # IDs reviewed against the shipped VerseMFD panels. An added panel needs a
 # deliberate review of the buttons it brings to the tablet.
 STOCK = set("""

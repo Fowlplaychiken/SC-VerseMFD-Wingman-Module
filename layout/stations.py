@@ -1,23 +1,23 @@
-"""Build optional, manual Starbuck displays without reading device settings."""
+"""Build optional, manual Flight Deck displays without reading device settings."""
 
 import json
 from copy import deepcopy
 from pathlib import Path
 
 
-_SOURCE = Path(__file__).with_name("starbuck.json")
+_SOURCE = Path(__file__).with_name("flight-deck.json")
 _ROLES = {
-    "starbuck-pilot": (
-        "Starbuck Pilot",
-        "Manual flight deck. Same tabs as Operations, with an independent page selection.",
+    "flight-deck-pilot": (
+        "Pilot",
+        "Keep the selected page on screen, even when you change seats.",
     ),
-    "starbuck-ops": (
-        "Starbuck Operations",
-        "Second flight deck. Keep a route, contract or Wingman controls open beside Pilot.",
+    "flight-deck-ops": (
+        "Operations",
+        "Open a second independent view of the same instruments.",
     ),
-    "starbuck-phone": (
-        "Starbuck Phone",
-        "Landscape controls for Wilma, timers, radio and stations, plus ship status.",
+    "flight-deck-compact": (
+        "Compact",
+        "Large controls for warnings, timers, music and ship status on a smaller screen.",
     ),
 }
 
@@ -43,11 +43,11 @@ def templates() -> dict[str, dict]:
     base = source["mfd"]
     pages = {page["id"]: page for page in base["pages"]}
     if len(pages) != len(base["pages"]):
-        raise ValueError("Duplicate Starbuck page ID")
+        raise ValueError("Duplicate Flight Deck page ID")
 
     result = {}
     for key, (name, description) in _ROLES.items():
-        phone = key == "starbuck-phone"
+        phone = key == "flight-deck-compact"
         if phone:
             selected = [
                 _pair("Wilma", "bell", ["wingman-wilma", "wingman-timers"], [5, 4], 5),

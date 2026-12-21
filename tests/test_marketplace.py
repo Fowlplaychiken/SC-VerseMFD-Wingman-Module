@@ -78,8 +78,14 @@ def test_every_display_binding_and_button_uses_the_reviewed_peer():
     module = setup.MARKET_CONTROLS
     files = marketplace.module_files("wingman-controls", "reviewed-handle", 2026)
     definitions = {v["path"] for v in json.loads(files["module.json"])["values"]}
+    def taps(group):
+        for widget in group.get("widgets", []):
+            yield from widget.get("tap", [])
+            yield from taps(widget)
+
     commands = set()
     paths = set()
+    nested = False
     for name, data in files.items():
         if not name.endswith("/panel.json"):
             continue
@@ -89,22 +95,31 @@ def test_every_display_binding_and_button_uses_the_reviewed_peer():
         for plugin, variable in re.findall(r"plugins\.([\w-]+)\.([\w.]+)", data.decode()):
             assert plugin == module and variable in definitions
             paths.add(variable)
-        for widget in panel["widgets"]:
-            for tap in widget.get("tap", []):
-                assert tap["plugin"] == module
-                commands.add(tap["command"])
-    assert "wilma_status" in commands and "state.wilma" in paths
+        reviewed = list(taps(panel))
+        assert [tap["command"] for tap in reviewed] == [tap["command"] for tap in taps(original)]
+        nested |= len(reviewed) > sum(len(widget.get("tap", [])) for widget in panel["widgets"])
+        for tap in reviewed:
+            assert tap["plugin"] == module
+            commands.add(tap["command"])
+    assert nested, "Include buttons inside the compact panels' frames"
+    assert {"wilma_status", "station_tune", "level_40", "timer_5"} <= commands
+    assert "state.wilma" in paths
 
 
 @pytest.mark.parametrize("source", marketplace.DEFAULT_MODULES)
-def test_marketplace_copy_matches_the_released_runtime_pins(source):
+def test_marketplace_release_refuses_an_unknown_publisher(source, tmp_path):
     pins = setup._MARKET_FLIGHT_PINS if source == "wingman-flight" else setup._MARKET_CONTROL_PINS
     identity = marketplace.MARKET_IDS[source]
     assert re.fullmatch(r"[a-z0-9][a-z0-9-]{0,56}-[0123456789abcdefghjkmnpqrstvwxyz]{5}", identity)
     assert any(c.isdigit() for c in identity[-5:])
-    files = marketplace.module_files(source, "MordithJeraal", 2026)
+    files = marketplace.module_files(source, "reviewed-handle", 2026)
     assert json.loads(files["module.json"])["id"] == identity
-    assert {name: hashlib.sha256(data).hexdigest() for name, data in files.items()} == pins
+    assert set(files) == set(pins)
+    for name in ("main.js", "icon.svg"):
+        assert hashlib.sha256(files[name]).hexdigest() == pins[name]
+    with pytest.raises(ValueError, match="runtime fingerprints"):
+        marketplace.export(source, "reviewed-handle", 2026, tmp_path, verify=True)
+    assert not list(tmp_path.iterdir())
     assert transport._APPS[identity] == transport._APPS[source]
     assert source + "-extra" not in transport._APPS
 
@@ -120,10 +135,13 @@ def test_marketed_module_never_stages_a_second_copy(tmp_path, monkeypatch, sourc
     flight = source == "wingman-flight"
     install = setup.install_flight if flight else setup.install_controls
     selected = setup.flight_module if flight else setup.control_installation
-    artifact = marketplace.export(source, "MordithJeraal", 2026, tmp_path)
+    example = marketplace.module_files(source, "reviewed-handle", 2026)
+    key = "_MARKET_FLIGHT_PINS" if flight else "_MARKET_CONTROL_PINS"
+    monkeypatch.setattr(setup, key, {k: hashlib.sha256(v).hexdigest() for k, v in example.items()})
+    artifact = marketplace.export(source, "reviewed-handle", 2026, tmp_path, verify=True)
     with ZipFile(artifact) as z:
         z.extractall(tmp_path)
-    assert selected() == (published if flight else setup.InstalledModule(published, "0.1.2"))
+    assert selected() == (published if flight else setup.InstalledModule(published, "0.1.3"))
     assert "is installed" in install()
     assert not (modules / source).exists()
     (modules / source).mkdir()

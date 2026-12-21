@@ -1,13 +1,13 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.9
+version: 0.1.10
 display_name: Wingman Navigation
 author: Fowlplaychiken
 description:
-  en: Ask about your VerseGuide route and daylight, show or hide navigation cards, or set up the Windows apps. You fly the ship.
+  en: Find destinations by voice and use optional VerseMFD panels for radio, timers and ship warnings.
 hint:
-  en: Say “Set up navigation” to begin. On Windows, use the Microsoft Store editions of VerseGuide Desktop and VerseMFD. Allow VerseGuide and Wingman Navigation in VerseMFD. No second screen needed.
+  en: Say “Set up navigation” to begin. For touch controls, enable Tablet controls on one pilot and allow Wingman Controls in VerseMFD. Spoken VerseGuide readings require an approved bridge.
 tags:
   - Game
   - Star Citizen

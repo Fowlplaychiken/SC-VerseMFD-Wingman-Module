@@ -228,12 +228,29 @@ def test_native_import_includes_only_the_display_and_our_pinned_controls(tmp_pat
     monkeypatch.setattr(build, "payload", lambda wheel: {**files, "main.py": b"ignore"})
     with ZipFile(build.build_display(b"", tmp_path)) as z:
         assert z.testzip() is None
-        assert set(z.namelist()) == {"vmfd.json", "mfds/starbuck.json"} | {"modules/" + k for k in files}
+        assert set(z.namelist()) == {"vmfd.json", "mfds/flight-deck.json", *build.station_files()} | {"modules/" + k for k in files}
         manifest = json.loads(z.read("vmfd.json"))
-        layout = json.loads(z.read("mfds/starbuck.json"))
+        layout = json.loads(z.read("mfds/flight-deck.json"))
         assert manifest["kind"] == "mfd" and manifest["format"] == 1
-        assert manifest["id"] == "starbuck" and manifest["name"] == layout["mfd"]["name"]
+        assert manifest["id"] == "flight-deck" and manifest["name"] == layout["mfd"]["name"]
         assert {n["id"] for n in manifest["needs"]} == {"verseguide", "fleetyards", layout["mfd"]["look"]["theme"]}
         if os.name == "nt":
             z.extractall(tmp_path)
             assert setup._verified_controls(tmp_path / "modules" / "wingman-controls")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows module discovery")
+@pytest.mark.parametrize("published", [False, True])
+def test_older_verified_controls_keep_their_own_capabilities(tmp_path, monkeypatch, published):
+    modules = tmp_path / "modules"
+    name = setup.MARKET_CONTROLS if published else "wingman-controls"
+    module = modules / name
+    module.mkdir(parents=True)
+    (module / "main.js").write_bytes(b"prior release")
+    import hashlib
+    monkeypatch.setattr(setup, "_modules_directory", lambda: modules)
+    monkeypatch.setattr(setup, "_MARKET_012_PINS" if published else "_LOCAL_012_PINS",
+                        {"main.js": hashlib.sha256(b"prior release").hexdigest()})
+    assert setup.control_installation() == setup.InstalledModule(name, "0.1.2")
+    (module / "main.js").write_bytes(b"changed")
+    assert setup.control_installation() is None

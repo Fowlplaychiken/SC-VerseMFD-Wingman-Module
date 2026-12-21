@@ -1,35 +1,40 @@
-# Starbuck flight deck
+# Flight Deck
 
-Tap a tab or swipe between pages. **Flight** and **Land** keep speed, heading and altitude in the same place. **Nav**, **Route** and **Jobs** sit together, followed by **Wingman** for audio and reminders.
+[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases) · [Navigation guide](../docs/guide.md)
 
-## Put Starbuck on your tablet
+![Example of the six controls you can resize separately on the Wingman page.](../docs/flight-deck.svg)
 
-1. In VerseMFD 1.0.11 or later, use **Add-ons → Add from a file** for the Starbuck `.vmfd`. For a manual install, put [starbuck.json](starbuck.json) in the [VerseMFD data folder’s `mfds` directory](https://mfd.verseguide.com/#/customize/mfds/mfd-files). Use one method.
-2. Choose **MFD → New MFD → From a template… → Starbuck**. This creates a copy and leaves your existing displays alone.
-3. On a trusted home network, open **Status** or **Settings → Other devices**. Enable tablet access, open the address shown on your tablet and enter the pairing code. Choose **Starbuck**. Connected devices can see game data.
-4. Use landscape on a 16:10 Fire tablet. Start at 100% text scale. In portrait, VerseMFD rearranges the panels. Return to landscape for the intended button positions.
+## Choose one file
 
-## Two tablets and a phone
+- **Flight-Deck.vmfd** includes all four templates, Wingman Controls and Wingman Flight. Use it for a fresh install.
+- **Flight-Deck-Layouts.vmfd** includes just the four templates for Marketplace users. It needs Wingman Controls 0.1.2 or later. Keep only one copy of each module.
 
-Import [Starbuck Stations](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.9/Starbuck-Stations.vmfd) under **Add-ons → Add from a file**. Then use **MFD → New MFD → From a template** once for each display you want. Open VerseMFD on each device and choose a different display. Each keeps the page you select, even in combat.
+In VerseMFD 1.0.11 or later, choose **Add-ons → Add from a file**, then **MFD → New MFD → From a template**. Make one display for each screen. Existing displays keep their layout.
 
-**Starbuck Pilot** and **Starbuck Operations** are interchangeable. Their 15 tabs match, and each remembers its own selection while connected. Try **Flight** on one and **Nav** on the other, or **Combat** beside **Crew**. If both tablets change together, press and hold the display, choose **Pick another MFD** and select a different one.
+| Template | Best for |
+| --- | --- |
+| **Flight Deck** | One screen. It switches pages as you fly, land, jump or go on foot. |
+| **Pilot** and **Operations** | Two independent screens. All 15 tabs are identical. Keep one on Flight while you check Nav, Jobs or Crew on the other. |
+| **Compact** | A landscape phone. Switch between warnings and timers, radio and volume, station selection and lights, or shields and ship warnings. |
 
-**Starbuck Phone** has four landscape pages. Use **Wilma** for warnings and timers, **Radio** for playback and volume, **Stations** for tuning and Wilma’s warning lights, or **Status** for shields and warnings.
+## Pair over Wi-Fi
 
-On iPhone, open the PC’s tablet address in Safari. Choose **Share → Add to Home Screen**, then open the icon and enter the code there if prompted. The phone uses your home Wi-Fi. No App Store download or developer mode is needed.
-
-Keep the original **Starbuck** display if you also want one screen that switches pages automatically. The three extra displays work independently of GameGlass.
+1. In **Status** or **Settings → Other devices**, enable tablet access on a trusted network. Connected devices can see game data.
+2. Open the address shown in your device’s browser, enter the pairing code and select a display. On iPhone, use Safari and **Share → Add to Home Screen**. Pair in that shortcut if prompted.
+3. Start in landscape at 100% text size. If the screens switch together, press and hold the display, choose **Pick another MFD** and select a different one.
 
 ## Arrange your controls
 
-The Starbuck files already include Wingman Controls and Wingman Flight. When using separate Marketplace copies, add their panels to an existing display. If both versions appear in Add-ons, keep one copy of each, then ask **“Check tablet controls.”**
-
-The **Wingman** tab puts six panels on one page. In the MFD editor, add, move or resize individual panels like any built-in instrument. On **Crew**, Wilma and Timers already sit beside the ship instruments. Both layouts use VerseMFD’s own theme, text, lighting and touch feedback.
+The **Wingman** tab puts six panels on one page. For live updates use [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) 0.2.7+, [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) 0.1.175+ or [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) 0.1.6+ on the same assistant. Missing skills leave their buttons unavailable. In the MFD editor, add, move or resize individual panels like any built-in instrument. On **Crew**, Wilma and Timers already sit beside the ship instruments. Both layouts use VerseMFD’s own theme, text, lighting and touch feedback.
 
 The station, volume and next countdown update automatically. **Warning Lights** shows Wilma’s top confirmed alert and clears as soon as its evidence expires. A blank light means no current alert for that group. **No data** means that the panel has no fresh reading. **Last alert** is a separate record of what Wilma said. For a matching cue on your game screen, turn on Wingman’s HUD and information panel, then enable **Show warnings on Wingman HUD** in Wilma.
 
 **Upgrading an older layout?** Import the new file, review **Wingman Controls** in **Add-ons → Modules**, then make a new display from the updated template. Keep the old display until the new one works. Its Radio, Stations and Wilma tabs still work with the updated module.
+
+With **Wingman Controls 0.1.3**, tap **20%**, **40%**, **60%** or **80%** for a quick level. **Lower** and **Raise** adjust by ten points. For an exact value say **“Set music volume to 35%.”** The meter follows the reported volume. Muting keeps that setting. A bar under the station name counts down your 20 seconds to tune. Timers show a bar in the final minute.
+
+<details>
+<summary>All 15 tabs and their game controls</summary>
 
 ## Quick access
 
@@ -37,7 +42,7 @@ The station, volume and next countdown update automatically. **Warning Lights** 
 | --- | --- |
 | Flight | Read speed, heading and altitude across the top. Check fuel, boost, shields and warnings below. |
 | HUD | See shields around the FleetYards ship display. Gear, doors and engine power are live touch controls. |
-| Wingman · Radio | Change playback and volume. Use the station arrows to browse, then **Tune** within 20 seconds. The presets and personal playlist play immediately. Add **Radio Chatter** separately if you use it. |
+| Wingman · Radio | Change playback and volume. Use the station arrows to browse, then **Tune** within 20 seconds. The presets and personal playlist play immediately. Optional AI Radio Chatter can use provider credits. |
 | Wingman · Timers | Recall the last warning category, mute or unmute Wilma, check the next countdown or start a reminder for 5 or 15 minutes. |
 | Nav · Route | Follow turns, distance, ETA, altitude and speed on Nav. Check the destination, current fix and daylight or toggle the overlays on Route. |
 | Jobs | Tap a contract tab for its giver, current objective and completed count. Check jump progress, ETA, both fuels, your location, jurisdiction and wallet beside the objective. |
@@ -57,22 +62,24 @@ The station, volume and next countdown update automatically. **Warning Lights** 
 | Assists | Adjust flight assists, light amplification and HUD options. Speed and G instruments fill the feedback strip when its signal is missing. |
 | Info | Review session data, location, performance and diagnostics. |
 
-**Starbuck** switches to Jobs during a jump. Automatic switching waits one second for a new mode. A manual choice stays until that mode changes. Turn off **MFD → Page logic** to keep switching manual.
+**Flight Deck** switches to Jobs during a jump. Automatic switching waits one second for a new mode. A manual choice stays until that mode changes. Turn off **MFD → Page logic** to keep switching manual.
 
 **HUD, Systems, Crew and Assists open by hand.** Page changes never send game actions. With game actions enabled, a single tap can change engine power, engage quantum travel or switch off a flight assist.
+
+</details>
 
 ## If a page is empty
 
 The template references panels by ID. Check **Add-ons → Modules** for the relevant module and review its permissions.
 
-- **Wingman Controls** connects [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman), [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma), [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) and Radio Chatter. Enable only the skills you want. Follow the [Wingman setup](../README.md#optional-tablet). Each panel shows its own reply briefly. Station choices last 20 seconds. If you see **CHECK**, verify the result in Wingman before tapping again.
+- **Wingman Controls** connects [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman), [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma), [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) and Radio Chatter. Enable only the skills you want. Follow the [Wingman setup](../README.md#add-a-display). Each panel shows its own reply briefly. Station choices last 20 seconds. If you see **CHECK**, verify the result in Wingman before tapping again.
 - **VerseGuide** supplies Nav, Route and the location card on Jobs. Connect VerseGuide Desktop and start directions. Some panels also toggle their matching desktop overlay when tapped.
 - **FleetYards** supplies HUD. **Download ship pictures** in its settings is optional. A tablet browser may show a symbol in place of artwork.
 
 <details>
 <summary>What stayed off the tablet</summary>
 
-Starbuck uses 54 of the 76 stock panels. Of the remaining 22, 16 repeat instruments or readings already visible on these pages. The two recent-change displays have limited tablet support. Four panels bundle actions that are easy to hit by mistake.
+Flight Deck uses 54 of the 76 stock panels. Of the remaining 22, 16 repeat instruments or readings already visible on these pages. The two recent-change displays have limited tablet support. Four panels bundle actions that are easy to hit by mistake.
 
 - **You · Actions** includes a one-tap helmet toggle alongside inventory and flashlight.
 - **Systems · Power**, **Doors** and **Emergency** include main power, locks, ejection and self-destruct.
@@ -81,4 +88,4 @@ The [published value list](https://mfd.verseguide.com/#/customize/panels/values)
 
 </details>
 
-Starbuck is an independent layout. Its automatic priorities follow VerseGuide’s MIT-licensed landscape example and [published page logic](https://mfd.verseguide.com/#/customize/mfds/mfd-files). The template includes no supplier artwork, code, accounts or device settings.
+Flight Deck is an independent layout. Its automatic priorities follow VerseGuide’s MIT-licensed landscape example and [published page logic](https://mfd.verseguide.com/#/customize/mfds/mfd-files). The template includes no supplier artwork, code, accounts or device settings.

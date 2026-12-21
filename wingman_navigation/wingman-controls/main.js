@@ -16,7 +16,7 @@
       "chatter_status", "chatter_off", "chatter_on"
     ],
     "wingman-radio": ["play_default", "pause", "resume", "stop", "previous", "status", "skip"],
-    "wingman-volume": ["quieter", "louder", "mute", "unmute"],
+    "wingman-volume": ["level_20", "level_40", "level_60", "level_80", "quieter", "louder", "mute", "unmute"],
     "wingman-presets": ["station_prev", "station_tune", "station_next", "station_the_base",
                          "station_hcn", "station_star_citizen", "personal_playlist"],
     "wingman-wilma": ["wilma_status", "wilma_last", "wilma_mute", "wilma_unmute"],
@@ -146,16 +146,22 @@
       lamp: ["", "warning", "danger", "urgent"][cue.rank] };
   }
 
+  function countdown(value, now) {
+    var match = /^(Timers: [0-9]+  Next )([0-9]{2}):([0-5][0-9]):([0-5][0-9])$/.exec(value);
+    if (!match) return null;
+    return {prefix: match[1], seconds: Number(match[2]) * 3600 + Number(match[3]) * 60 +
+      Number(match[4]) - Math.floor((now - streams.timers.at) / 1000)};
+  }
+
   function observation(key, now, alert) {
     var source = key === "volume" || key === "presets" || key === "controls" ? "radio" : key;
     var value = fresh(source, now);
     if (value === null) return streams[source] ? ["NO DATA", "Awaiting status"] : null;
     if (source === "timers") {
-      var time = /^(Timers: [0-9]+  Next )([0-9]{2}):([0-5][0-9]):([0-5][0-9])$/.exec(value);
-      if (!time) return ["LIVE", value];
-      var left = Number(time[2]) * 3600 + Number(time[3]) * 60 + Number(time[4]) -
-        Math.floor((now - streams.timers.at) / 1000);
-      return ["LIVE", left > 0 ? timerText(time[1], left) : "Checking timer"];
+      var timer = countdown(value, now);
+      if (!timer) return ["LIVE", value];
+      return [timer.seconds > 0 && timer.seconds <= 60 ? "LAST MIN" : "LIVE",
+        timer.seconds > 0 ? timerText(timer.prefix, timer.seconds) : "Checking timer"];
     }
     if (source === "wilma") {
       if (alert) return [alert.label, alert.text];
@@ -196,6 +202,16 @@
     var alert = alertNow(now);
     var watch = fresh("wilma", now);
     var values = { connection: state, status: text };
+    var audio = fresh("radio", now);
+    var level = audio && audio.state !== "unknown" ? audio.volume : null;
+    var countdownNow = countdown(fresh("timers", now), now);
+    var selection = canTune() ? replies["wingman-presets"] : null;
+    var remaining = selection ? Math.ceil((selection.at + 20000 - now) / 1000) : null;
+    if (selection) nextUpdate = Math.min(nextUpdate, selection.at + 20000 - (remaining - 1) * 1000);
+    values["meter.volume"] = level;
+    values["meter.tune"] = remaining;
+    values["meter.timer"] = countdownNow && countdownNow.seconds > 0 && countdownNow.seconds <= 60
+      ? countdownNow.seconds : null;
     sources.forEach(function (source) {
       var entry = streams[source];
       if (!entry || entry.at > now || now - entry.at >= 7000) return;
@@ -239,6 +255,10 @@
           if (last.check) localState = "CHECK";
         }
       }
+      // Never move a control during a gesture. The title and meters follow fresh reports only.
+      if (key === "volume" && active && localState !== "CHECK" && localState !== "WAITING" && level !== null)
+        localState = (audio.muted === true ? "MUTED " : audio.state === "idle" ? "SET " : "") + level + "%";
+      if (key === "presets" && selection) localState = "TUNE " + remaining + "s";
       values["state." + key] = localState;
       values["reply." + key] = localText;
     });
@@ -246,9 +266,10 @@
       // A missing binding disables its native button, including during a request.
       // Available is not a latched button state. Native momentary buttons use
       // an explicit "on" match so Pause, Resume and Stop never light together.
-      values["available." + action] = state === "READY" && enabled.indexOf(action) >= 0 &&
-        (action !== "station_tune" || canTune())
-        ? true : null;
+      var ready = state === "READY" && enabled.indexOf(action) >= 0 &&
+        (action !== "station_tune" || canTune());
+      var step = /^level_(20|40|60|80)$/.exec(action);
+      values["available." + action] = ready ? (step ? level === Number(step[1]) : true) : null;
     });
     var fingerprint = JSON.stringify(values);
     if (fingerprint !== rendered) {
@@ -373,9 +394,9 @@
         (command.args !== undefined && !fields(command.args, [])) ||
         !Number.isSafeInteger(sequence + 1)) return;
     // Invalidate related feedback, including another layout's old reading.
-    // A volume tap must not wipe a timer check on an independent display.
+    // Level changes preserve the station preview and its original deadline.
     var group = /^(timer|wilma|chatter)/.exec(command.name);
-    var family = group ? group[1] : "radio";
+    var family = group ? group[1] : decks["wingman-volume"].indexOf(command.name) >= 0 ? "volume" : "radio";
     Object.keys(replies).forEach(function (key) {
       if (replies[key].family === family) delete replies[key];
     });

@@ -16,7 +16,10 @@ _STATIONS_FIXED = {
     "station_hcn": "HCN Radio",
     "station_star_citizen": "Star Citizen Radio",
 }
+_LEVELS = {f"level_{step}": step for step in (20, 40, 60, 80)}
+VOLUME = ("quieter", "louder", "mute", "unmute", *_LEVELS)
 _TOOLS = {
+    **{action: (_RADIO, "sc_radio_volume") for action in _LEVELS},
     "play_default": (_RADIO, "sc_radio_play"),
     **{action: (_RADIO, "sc_radio_control") for action in (
         "pause", "resume", "stop", "previous", "skip", "mute", "unmute", "status"
@@ -71,10 +74,12 @@ def _owned(wingman, owner, name):
 
 
 def supported(wingman, preset: str = "", *, allow_chatter: bool = False,
-              allow_tuner: bool = False) -> list[str]:
+              allow_tuner: bool = False, allow_levels: bool = False) -> list[str]:
     """Return currently exposed actions. This never activates or invokes a skill."""
     actions = []
     for action, (owner, name) in _TOOLS.items():
+        if action in _LEVELS and allow_levels is not True:
+            continue
         if action in TUNER and (not allow_tuner or not _owned(wingman, _RADIO, "sc_radio_list")
                                 or not _owned(wingman, _RADIO, "sc_radio_play")):
             continue
@@ -318,10 +323,14 @@ async def dispatch(wingman, action: str, preset: str = "", *, allow_chatter: boo
                 return "Radio: paused"
             return "Radio: status unavailable"
 
-        if action in {"quieter", "louder"}:
-            response = await _invoke(wingman, owner, name, {"change": -10 if action == "quieter" else 10})
+        if action in _LEVELS or action in {"quieter", "louder"}:
+            target = _LEVELS.get(action)
+            request = {"percent": target} if target is not None else {"change": -10 if action == "quieter" else 10}
+            response = await _invoke(wingman, owner, name, request)
             match = re.fullmatch(r"SC Radio volume set to (100|[1-9]?[0-9])%\.", response)
-            return f"Radio: volume {int(match.group(1))}%" if match else "Radio: volume unconfirmed"
+            if not match or (target is not None and int(match.group(1)) != target):
+                return "Radio: volume unconfirmed"
+            return f"Radio: volume {int(match.group(1))}%"
 
         if action in {"timer_5", "timer_15"}:
             minutes = 5 if action == "timer_5" else 15

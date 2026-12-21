@@ -20,11 +20,11 @@ _STARTUP_CHECK = 5
 _PROFILE_CHECK = 30
 
 
-async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=False,
+async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=False, allow_levels=False,
                    clock=time.time, dispatch=tablet_actions.dispatch):
     """A new link invalidates all outstanding requests, including timed-out ones."""
     session = secrets.token_hex(16)
-    capabilities = {"allow_chatter": allow_chatter, "allow_tuner": allow_tuner}
+    capabilities = {"allow_chatter": allow_chatter, "allow_tuner": allow_tuner, "allow_levels": allow_levels}
     enabled = tablet_actions.supported(wingman, preset, **capabilities)
     await ws.send(json.dumps({
         "t": "controls.ready", "v": 1, "session": session, "enabled": enabled,
@@ -92,7 +92,8 @@ async def _requests(ws, wingman, preset, session, enabled, capabilities, refresh
                     if action in tablet_actions.TUNER:
                         reply = await cursor.handle(wingman, action)
                     else:
-                        if not action.startswith(("timer", "wilma", "chatter")):
+                        if (not action.startswith(("timer", "wilma", "chatter"))
+                                and action not in tablet_actions.VOLUME):
                             cursor.clear()
                         reply = (await tablet_live.status_reply(wingman, action)
                                  if tablet_live.family(action) in refresh else None)
@@ -148,7 +149,8 @@ class Tablet:
                         delay = 1
                         self.state = "Wingman Controls connected."
                         await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter,
-                                       allow_tuner=installed.version == "0.1.2")
+                                       allow_tuner=installed.version in {"0.1.2", "0.1.3"},
+                                       allow_levels=installed.version == "0.1.3")
                         self.state = "Waiting for VerseMFD."
             except transport.Declined:
                 self.state = "Check Wingman Controls in VerseMFD, then reload your Wingman."

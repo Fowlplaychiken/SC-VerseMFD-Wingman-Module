@@ -135,6 +135,15 @@
       "on": [
         "pressed"
       ]
+    },
+    {
+      "type": "bar",
+      "rect": [0, 0.166, 1, 0.022],
+      "bind": "plugins.wingman-controls.meter.tune",
+      "min": 0,
+      "max": 20,
+      "segments": 20,
+      "unavailable": "hide"
     }
   ],
   "icons": {
