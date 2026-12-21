@@ -1,13 +1,17 @@
 import json
+import hashlib
+import os
+import re
 from zipfile import ZipFile
 
 import pytest
 
 import marketplace
+from wingman_navigation import setup, transport
 
 
 @pytest.mark.parametrize("module_id", marketplace.MODULE_FILES)
-def test_copy_preserves_source_except_license_and_author(module_id):
+def test_copy_preserves_source_except_license_author_and_identity(module_id):
     files = marketplace.module_files(module_id, "reviewed-handle", 2026)
     assert set(files) == set(marketplace.MODULE_FILES[module_id]) | {"LICENSE"}
     assert b"Copyright (c) 2026 reviewed-handle" in files["LICENSE"]
@@ -19,6 +23,13 @@ def test_copy_preserves_source_except_license_and_author(module_id):
         if name == "module.json" or name.endswith("/panel.json"):
             expected = json.loads(original)
             expected.update(author="reviewed-handle", license="MIT")
+            identity = marketplace.MARKET_IDS.get(module_id, module_id)
+            if name == "module.json":
+                expected["id"] = identity
+            else:
+                expected = json.loads(json.dumps(expected)
+                                      .replace(f"plugins.{module_id}.", f"plugins.{identity}.")
+                                      .replace(f'"plugin": "{module_id}"', f'"plugin": "{identity}"'))
             assert json.loads(data) == expected
         elif name == "main.js":
             assert data == original.replace(marketplace.OLD_SPDX, marketplace.NEW_SPDX, 1)
@@ -34,10 +45,11 @@ def test_archive_is_single_module_and_reproducible(module_id, tmp_path):
     with ZipFile(first) as archive:
         manifest = json.loads(archive.read("vmfd.json"))
         assert manifest["kind"] == "module"
-        assert manifest["id"] == module_id
+        identity = marketplace.MARKET_IDS.get(module_id, module_id)
+        assert manifest["id"] == identity
         assert manifest["author"] == "reviewed-handle"
         assert manifest["license"] == "MIT"
-        expected = {f"modules/{module_id}/{name}": data for name, data in
+        expected = {f"modules/{identity}/{name}": data for name, data in
                     marketplace.module_files(module_id, "reviewed-handle", 2026).items()}
         assert set(archive.namelist()) == set(expected) | {"vmfd.json"}
         assert all(archive.read(name) == data for name, data in expected.items())
@@ -60,3 +72,63 @@ def test_invalid_identity_rejected(author, year):
 def test_unknown_module_rejected():
     with pytest.raises(ValueError):
         marketplace.module_files("../wingman-controls", "reviewed-handle", 2026)
+
+
+def test_every_display_binding_and_button_uses_the_reviewed_peer():
+    module = setup.MARKET_CONTROLS
+    files = marketplace.module_files("wingman-controls", "reviewed-handle", 2026)
+    definitions = {v["path"] for v in json.loads(files["module.json"])["values"]}
+    commands = set()
+    paths = set()
+    for name, data in files.items():
+        if not name.endswith("/panel.json"):
+            continue
+        panel = json.loads(data)
+        original = json.loads((marketplace.SKILL / "wingman-controls" / name).read_bytes())
+        assert panel["id"] == original["id"]
+        for plugin, variable in re.findall(r"plugins\.([\w-]+)\.([\w.]+)", data.decode()):
+            assert plugin == module and variable in definitions
+            paths.add(variable)
+        for widget in panel["widgets"]:
+            for tap in widget.get("tap", []):
+                assert tap["plugin"] == module
+                commands.add(tap["command"])
+    assert "wilma_status" in commands and "state.wilma" in paths
+
+
+@pytest.mark.parametrize("source", marketplace.DEFAULT_MODULES)
+def test_marketplace_copy_matches_the_released_runtime_pins(source):
+    pins = setup._MARKET_FLIGHT_PINS if source == "wingman-flight" else setup._MARKET_CONTROL_PINS
+    identity = marketplace.MARKET_IDS[source]
+    assert re.fullmatch(r"[a-z0-9][a-z0-9-]{0,56}-[0123456789abcdefghjkmnpqrstvwxyz]{5}", identity)
+    assert any(c.isdigit() for c in identity[-5:])
+    files = marketplace.module_files(source, "MordithJeraal", 2026)
+    assert json.loads(files["module.json"])["id"] == identity
+    assert {name: hashlib.sha256(data).hexdigest() for name, data in files.items()} == pins
+    assert transport._APPS[identity] == transport._APPS[source]
+    assert source + "-extra" not in transport._APPS
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Store filesystem checks")
+@pytest.mark.parametrize("source", marketplace.DEFAULT_MODULES)
+def test_marketed_module_never_stages_a_second_copy(tmp_path, monkeypatch, source):
+    modules = tmp_path / "modules"
+    monkeypatch.setattr(setup, "_modules_directory", lambda: modules)
+    monkeypatch.setattr(setup, "app_version", lambda _: "1.0.12.0")
+    published = marketplace.MARKET_IDS[source]
+    folder = modules / published
+    flight = source == "wingman-flight"
+    install = setup.install_flight if flight else setup.install_controls
+    selected = setup.flight_module if flight else setup.control_installation
+    artifact = marketplace.export(source, "MordithJeraal", 2026, tmp_path)
+    with ZipFile(artifact) as z:
+        z.extractall(tmp_path)
+    assert selected() == (published if flight else setup.InstalledModule(published, "0.1.2"))
+    assert "is installed" in install()
+    assert not (modules / source).exists()
+    (modules / source).mkdir()
+    assert not selected() and "two copies" in install()
+    (modules / source).rmdir()
+    (folder / "main.js").write_bytes(b"changed")
+    assert not selected() and "left it alone" in install()
+    assert not (modules / source).exists()

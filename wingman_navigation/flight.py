@@ -148,9 +148,10 @@ class PilotFeed:
         delay = 1
         while not self._stop.is_set() and _core(self.wingman) is None:
             try:
-                if not await asyncio.to_thread(setup.flight_installed):
+                module_id = await asyncio.to_thread(setup.flight_module)
+                if not module_id:
                     return
-                async with transport.open_link(transport.FLIGHT) as ws:
+                async with transport.open_link(module_id) as ws:
                     seq = 0
                     while not self._stop.is_set():
                         async with asyncio.timeout(2.5):

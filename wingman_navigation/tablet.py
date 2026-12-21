@@ -138,17 +138,17 @@ class Tablet:
             await asyncio.sleep(1)
         while not self._stop.is_set():
             try:
-                version = await asyncio.to_thread(setup.control_version)
-                if not version:
+                installed = await asyncio.to_thread(setup.control_installation)
+                if not installed:
                     self.state = "Install Wingman Controls and allow it in VerseMFD."
                 else:
-                    async with transport.open_link(transport.CONTROLS) as ws:
+                    async with transport.open_link(installed.module_id) as ws:
                         if self._stop.is_set():
                             return
                         delay = 1
                         self.state = "Wingman Controls connected."
                         await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter,
-                                       allow_tuner=version == "0.1.2")
+                                       allow_tuner=installed.version == "0.1.2")
                         self.state = "Waiting for VerseMFD."
             except transport.Declined:
                 self.state = "Check Wingman Controls in VerseMFD, then reload your Wingman."

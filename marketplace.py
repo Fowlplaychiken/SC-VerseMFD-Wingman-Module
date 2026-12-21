@@ -6,8 +6,10 @@ from pathlib import Path
 import re
 
 from build import ROOT, SKILL, _archive
+from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT
 
 DEFAULT_MODULES = ("wingman-controls", "wingman-flight")
+MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIGHT}
 CONTROL_PANELS = (
     "controls", "alerts", "stations", "radio", "volume", "presets",
     "timers", "wilma", "chatter", "watch",
@@ -30,11 +32,26 @@ def _identity(author: str, year: int) -> None:
         raise ValueError("Provide a four-digit copyright year")
 
 
+def _panel_refs(value, local: str, published: str):
+    """Rebind both displayed values and taps, preserving panel IDs and command names."""
+    if isinstance(value, dict):
+        return {
+            k: published if k == "plugin" and v == local else _panel_refs(v, local, published)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_panel_refs(v, local, published) for v in value]
+    if isinstance(value, str):
+        return value.replace(f"plugins.{local}.", f"plugins.{published}.")
+    return value
+
+
 def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
     """Return reviewed module-relative files. Navigation requires separate approval."""
     _identity(author, year)
     if module_id not in MODULE_FILES:
         raise ValueError("Unknown module")
+    published = MARKET_IDS.get(module_id, module_id)
     root = SKILL / module_id
     files = {}
     for name in MODULE_FILES[module_id]:
@@ -49,6 +66,10 @@ def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
                     or name == "module.json" and metadata.get("id") != module_id):
                 raise ValueError(f"Review source ownership: {name}")
             metadata.update(author=author, license="MIT")
+            if name == "module.json":
+                metadata["id"] = published
+            else:
+                metadata = _panel_refs(metadata, module_id, published)
             data = (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         elif name == "main.js":
             if not data.startswith(OLD_SPDX) or data.count(OLD_SPDX) != 1:
@@ -63,15 +84,16 @@ def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
 def export(module_id: str, author: str, year: int, destination: Path) -> Path:
     files = module_files(module_id, author, year)
     metadata = json.loads(files["module.json"])
+    published = metadata["id"]
     manifest = {
-        "format": 1, "id": module_id, "kind": "module",
+        "format": 1, "id": published, "kind": "module",
         "name": metadata["name"], "version": metadata["version"],
         "author": author, "license": "MIT", "app": "1.0.11",
         "description": metadata["description"],
     }
-    archive_files = {f"modules/{module_id}/{name}": data for name, data in files.items()}
+    archive_files = {f"modules/{published}/{name}": data for name, data in files.items()}
     archive_files["vmfd.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    return _archive(destination / f"{module_id}-{metadata['version']}-MIT.vmfd", archive_files)
+    return _archive(destination / f"{published}-{metadata['version']}-MIT.vmfd", archive_files)
 
 
 def main() -> None:
@@ -79,10 +101,14 @@ def main() -> None:
     parser.add_argument("--author", required=True, help="Verified Marketplace handle")
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", choices=DEFAULT_MODULES,
+                        help="Prepare one module for its own Marketplace entry")
     parser.add_argument("--include-nav", action="store_true",
                         help="Include navigation only after separate owner approval")
     args = parser.parse_args()
-    modules = DEFAULT_MODULES + (("wingman-nav",) if args.include_nav else ())
+    if args.only and args.include_nav:
+        parser.error("--only and --include-nav cannot be combined")
+    modules = (args.only,) if args.only else DEFAULT_MODULES + (("wingman-nav",) if args.include_nav else ())
     for module_id in modules:
         print(export(module_id, args.author, args.year, args.out))
 

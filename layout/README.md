@@ -11,7 +11,7 @@ Tap a tab or swipe between pages. **Flight** and **Land** keep speed, heading an
 
 ## Two tablets and a phone
 
-Import [Starbuck Stations](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.8/Starbuck-Stations.vmfd) under **Add-ons → Add from a file**. Then use **MFD → New MFD → From a template** once for each display you want. Open VerseMFD on each device and choose a different display. Each keeps the page you select, even in combat.
+Import [Starbuck Stations](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.9/Starbuck-Stations.vmfd) under **Add-ons → Add from a file**. Then use **MFD → New MFD → From a template** once for each display you want. Open VerseMFD on each device and choose a different display. Each keeps the page you select, even in combat.
 
 **Starbuck Pilot** and **Starbuck Operations** are interchangeable. Their 15 tabs match, and each remembers its own selection while connected. Try **Flight** on one and **Nav** on the other, or **Combat** beside **Crew**. If both tablets change together, press and hold the display, choose **Pick another MFD** and select a different one.
 
@@ -22,6 +22,8 @@ On iPhone, open the PC’s tablet address in Safari. Choose **Share → Add to H
 Keep the original **Starbuck** display if you also want one screen that switches pages automatically. The three extra displays work independently of GameGlass.
 
 ## Arrange your controls
+
+The Starbuck files already include Wingman Controls and Wingman Flight. When using separate Marketplace copies, add their panels to an existing display. If both versions appear in Add-ons, keep one copy of each, then ask **“Check tablet controls.”**
 
 The **Wingman** tab puts six panels on one page. In the MFD editor, add, move or resize individual panels like any built-in instrument. On **Crew**, Wilma and Timers already sit beside the ship instruments. Both layouts use VerseMFD’s own theme, text, lighting and touch feedback.
 

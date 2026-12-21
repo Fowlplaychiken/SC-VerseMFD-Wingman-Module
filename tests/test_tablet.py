@@ -49,7 +49,8 @@ class Socket:
             yield json.dumps(tap(self.sent[0]["session"]))
 
 
-def test_fresh_single_tap_reaches_the_correct_skill_via_a_real_websocket():
+@pytest.mark.parametrize("identity", (transport.CONTROLS, setup.MARKET_CONTROLS))
+def test_fresh_single_tap_reaches_the_correct_skill_via_a_real_websocket(identity):
     pilot = _pilot()
 
     async def exercise():
@@ -57,7 +58,7 @@ def test_fresh_single_tap_reaches_the_correct_skill_via_a_real_websocket():
 
         async def peer(ws):
             messages.append(json.loads(await ws.recv()))
-            await ws.send(json.dumps({"t": "welcome", "app": "VerseMFD", "module": "wingman-controls", "port": port}))
+            await ws.send(json.dumps({"t": "welcome", "app": "VerseMFD", "module": identity, "port": port}))
             ready = json.loads(await ws.recv())
             messages.append(ready)
             await ws.send(json.dumps(_tap(ready["session"])))
@@ -67,9 +68,9 @@ def test_fresh_single_tap_reaches_the_correct_skill_via_a_real_websocket():
             port = app.sockets[0].getsockname()[1]
             with patch.object(transport, "read_link", return_value=transport.Link(port, "dummy")) as link, \
                     patch.object(transport, "verify_peer") as verify:
-                async with transport.open_link(transport.CONTROLS) as ws:
+                async with transport.open_link(identity) as ws:
                     await tablet._receive(ws, pilot, "", clock=lambda: 200)
-            link.assert_called_once_with("wingman-controls")
+            link.assert_called_once_with(identity)
             verify.assert_called_once()
         hello, ready, result = messages
         assert hello == {"t": "hello", "app": "Wingman Controls", "token": "dummy"}

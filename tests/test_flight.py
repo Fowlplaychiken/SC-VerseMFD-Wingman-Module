@@ -155,9 +155,10 @@ def test_fallback_expiry_and_stop():
     assert feed.current() == UNKNOWN
 
 
-def test_declined_fallback_does_not_retry(monkeypatch):
+@pytest.mark.parametrize("identity", (transport.FLIGHT, setup.MARKET_FLIGHT))
+def test_declined_fallback_does_not_retry(monkeypatch, identity):
     calls = []
-    monkeypatch.setattr(setup, "flight_installed", lambda: True)
+    monkeypatch.setattr(setup, "flight_module", lambda: identity)
 
     @asynccontextmanager
     async def declined(module):
@@ -168,12 +169,12 @@ def test_declined_fallback_does_not_retry(monkeypatch):
     monkeypatch.setattr(transport, "open_link", declined)
     feed = f.PilotFeed(Wingman(), lambda _: None)
     asyncio.run(feed._serve())
-    assert calls == [transport.FLIGHT]
+    assert calls == [identity]
     assert feed.current() == UNKNOWN
 
 
 def test_disconnect_withdraws_fallback_status(monkeypatch):
-    monkeypatch.setattr(setup, "flight_installed", lambda: True)
+    monkeypatch.setattr(setup, "flight_module", lambda: transport.FLIGHT)
     notices, closed = [], []
     feed = f.PilotFeed(Wingman(), notices.append)
 
@@ -206,7 +207,7 @@ def test_disconnect_withdraws_fallback_status(monkeypatch):
 
 
 def test_native_takeover_closes_fallback(monkeypatch):
-    monkeypatch.setattr(setup, "flight_installed", lambda: True)
+    monkeypatch.setattr(setup, "flight_module", lambda: transport.FLIGHT)
     wingman = Wingman()
     received, closed = [], []
 
@@ -235,7 +236,7 @@ def test_native_takeover_closes_fallback(monkeypatch):
 
 
 def test_close_cancels_owned_loop_and_releases_link(monkeypatch):
-    monkeypatch.setattr(setup, "flight_installed", lambda: True)
+    monkeypatch.setattr(setup, "flight_module", lambda: transport.FLIGHT)
     closed = []
 
     async def run():
