@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 448" width="1200" height="448" role="img" aria-labelledby="title desc">
+<title id="title">Crew Deck · Example instrument layout</title>
+<desc id="desc">The lower part of the Crew page. Turret and scanning controls sit above head tracking. Alerts and timers share a column beside the Discord audio panel, which has Lower selected. Example readings.</desc>
+<defs>
+ <linearGradient id="glass" x2=".15" y2="1"><stop stop-color="#112338"/><stop offset="1" stop-color="#0d1828"/></linearGradient>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#102941"/><stop offset=".65" stop-color="#09121e"/><stop offset="1" stop-color="#0e2135"/></linearGradient>
+ <g id="radar" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">
+  <circle r="23"/><circle r="12"/><path d="M0-31v17 M0 14v17 M-31 0h17 M14 0h17"/>
+ </g>
+ <g id="headset" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-16 3v-7a16 16 0 0 1 32 0V9q0 10-11 10H0"/><rect x="-18" y="-3" width="8" height="14" rx="3"/><rect x="10" y="-3" width="8" height="14" rx="3"/><path d="M-3 19h5"/>
+ </g>
+ <style>
+  text{font-family:'Segoe UI',Arial,sans-serif;fill:#e5effa}
+  .p{fill:url(#glass);stroke:#25425c;stroke-width:1.3}
+  .button{fill:#101e31;stroke:#2b425c;stroke-width:1.4}
+  .active{fill:#10324d;stroke:#61c6ee;stroke-width:1.7}
+  .label,.b,.hot,.note{font-size:16px;font-weight:600;letter-spacing:1.2px}
+  .b{fill:#adbed6;letter-spacing:.6px}
+  .hot{fill:#e7f8ff}
+  .note{fill:#9aaec7;font-weight:400;letter-spacing:.1px}
+  .big{font-size:24px;font-weight:500}
+ </style>
+</defs>
+<rect width="1200" height="448" fill="url(#sky)" rx="14"/>
+<rect class="p" x="15" y="15" width="225" height="176" rx="8"/><path d="M36 37v19" stroke="#66cffa" stroke-width="3"/><text x="49" y="52" class="label">TURRETS</text><rect class="p" x="252" y="15" width="225" height="176" rx="8"/><path d="M273 37v19" stroke="#66cffa" stroke-width="3"/><text x="286" y="52" class="label">SCANNING</text>
+<g color="#8faac7"><use href="#radar" x="80" y="105"/><use href="#radar" x="176" y="105"/>
+<g transform="translate(364 105)" fill="none" stroke="#93b3cf" stroke-width="2.5"><path d="M-27 0A27 27 0 1 1 0 27M-18 0A18 18 0 1 1 0 18M-9 0A9 9 0 1 1 0 9M0 0l21-23"/><circle r="3" fill="#5ed0fc"/></g></g>
+<text class="note" x="80" y="168" text-anchor="middle">TURRET 1</text><text class="note" x="176" y="168" text-anchor="middle">TURRET 2</text><text class="note" x="364" y="168" text-anchor="middle">PING</text>
+<rect class="p" x="15" y="203" width="462" height="230" rx="8"/><path d="M36 225v19" stroke="#66cffa" stroke-width="3"/><text x="49" y="240" class="label">HEAD TRACKING</text>
+<g stroke="#9cb8d1" stroke-width="2.5" fill="none" stroke-linecap="round"><g transform="translate(99 310)"><path d="M-27-13v-13h13m28 0h13v13m0 26v13H14m-28 0h-13V13"/><ellipse rx="12" ry="17"/></g>
+<use href="#radar" color="#9cb8d1" x="246" y="310"/>
+<path d="M362 293h63v27l-6 6h-14l-10-11h-4l-10 11h-13l-6-6z"/><circle cx="377" cy="307" r="5"/><circle cx="410" cy="307" r="5"/></g>
+<text class="b" x="99" y="383" text-anchor="middle">TRACKING</text><text class="b" x="246" y="383" text-anchor="middle">RECENTER</text><text class="b" x="394" y="383" text-anchor="middle">VR</text>
+<rect class="p" x="489" y="15" width="342" height="203" rx="8"/><path d="M510 37v19" stroke="#66cffa" stroke-width="3"/><text x="523" y="52" class="label">WAILING WILMA</text><text class="big" x="660" y="93" text-anchor="middle">Waiting for game</text>
+<rect class="button" x="504" y="119" width="151" height="38" rx="5"/><text class="b" x="579.5" y="144" text-anchor="middle">STATUS</text><rect class="button" x="665" y="119" width="151" height="38" rx="5"/><text class="b" x="740.5" y="144" text-anchor="middle">LAST ALERT</text><rect class="button" x="504" y="165" width="151" height="38" rx="5"/><text class="b" x="579.5" y="190" text-anchor="middle">MUTE</text><rect class="button" x="665" y="165" width="151" height="38" rx="5"/><text class="b" x="740.5" y="190" text-anchor="middle">UNMUTE</text>
+<rect class="p" x="489" y="230" width="342" height="203" rx="8"/><path d="M510 252v19" stroke="#66cffa" stroke-width="3"/><text x="523" y="267" class="label">TIMERS</text><text class="big" x="660" y="309" text-anchor="middle">Timers: 0</text>
+<rect class="button" x="504" y="332" width="312" height="39" rx="5"/><text class="b" x="660" y="357.5" text-anchor="middle">ACTIVE TIMERS</text><rect class="button" x="504" y="379" width="151" height="39" rx="5"/><text class="b" x="579.5" y="404.5" text-anchor="middle">5 MIN</text><rect class="button" x="665" y="379" width="151" height="39" rx="5"/><text class="b" x="740.5" y="404.5" text-anchor="middle">15 MIN</text>
+<rect class="p" x="843" y="15" width="342" height="418" rx="8"/><path d="M864 37v19" stroke="#66cffa" stroke-width="3"/><text x="877" y="52" class="label">VOICE COMMS</text>
+<use href="#headset" color="#78cef3" x="1014" y="119"/>
+<text class="big" x="1014" y="185" text-anchor="middle">Discord audio</text><text class="note" x="1014" y="225" text-anchor="middle">Includes notifications</text>
+<text class="big" x="1014" y="327" text-anchor="middle">Radio focus</text><rect class="button" x="857" y="350" width="99" height="67" rx="5"/><text class="b" x="906.5" y="389.5" text-anchor="middle">OFF</text><rect class="active" x="964" y="350" width="99" height="67" rx="5"/><text class="hot" x="1013.5" y="389.5" text-anchor="middle">LOWER</text><rect class="button" x="1071" y="350" width="99" height="67" rx="5"/><text class="b" x="1120.5" y="389.5" text-anchor="middle">SILENCE</text>
+</svg>

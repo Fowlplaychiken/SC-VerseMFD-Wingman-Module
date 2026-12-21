@@ -1,4 +1,4 @@
-"""Build the Wingman skill and two VerseMFD imports, optionally offline."""
+"""Build the Wingman skill and optional VerseMFD imports, including offline layouts."""
 
 import argparse
 from hashlib import sha256
@@ -9,6 +9,7 @@ import re
 import urllib.request
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from layout.crew import crew_templates
 from layout.stations import station_files
 from wingman_navigation.setup import MARKET_CONTROLS
 
@@ -42,7 +43,8 @@ def payload(wheel: bytes) -> dict[str, bytes]:
             compile(data, path, "exec")
         files[path] = data
     for path in ("LICENSE", "README.md", "docs/guide.md", "docs/course-check.svg",
-                 "docs/navigation-link.svg", "docs/flight-deck.svg", "layout/README.md"):
+                 "docs/navigation-link.svg", "docs/flight-deck.svg", "docs/crew-deck.svg",
+                 "layout/README.md", "layout/crew-deck.md"):
         files[path] = (ROOT / path).read_bytes()
     files["dependencies/sc_panel_link_v1.py"] = (SKILL / "sc_panel_link_v1.py").read_bytes()
     files["wingman-controls/LICENSE"] = files["LICENSE"]
@@ -128,11 +130,44 @@ def build_display(wheel: bytes, dest: Path, *, templates_only: bool = False) -> 
     return _archive(dest / filename, files)
 
 
+def build_crew(dest: Path, *, marketplace: bool = False) -> Path:
+    """Package only display layouts for installed modules from the same channel."""
+    displays = crew_templates()
+    base = displays["crew-deck"]
+    manifest = {
+        "format": 1, "kind": "mfd", "app": "1.0.12",
+        "id": "crew-deck-market" if marketplace else "crew-deck",
+        "version": "0.1.0", "author": base["author"], "license": base["license"],
+        "name": "Crew Deck", "description": "Four optional Flight Deck layouts with Voice Comms.",
+        "needs": [
+            {"kind": "module", "id": "verseguide", "version": "0.3.7"},
+            {"kind": "module", "id": "fleetyards", "version": "0.2.4"},
+            {"kind": "theme", "id": base["mfd"]["look"]["theme"]},
+            {"kind": "module", "id": MARKET_CONTROLS if marketplace else "wingman-controls",
+             "version": "0.1.4"},
+            {"kind": "module", "id": "voice-comms-4x81p" if marketplace else "voice-comms",
+             "version": "0.1.0"},
+        ],
+    }
+    contents = {"vmfd.json": manifest, **{f"mfds/{key}.json": data for key, data in displays.items()}}
+    name = "Crew-Deck-Marketplace.vmfd" if marketplace else "Crew-Deck.vmfd"
+    return _archive(dest / name, {
+        path: (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        for path, obj in contents.items()
+    })
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument("--crew", action="store_true", help="Build only the two Voice Comms layout files")
     args = parser.parse_args()
+    if args.crew:
+        for market in (False, True):
+            archive = build_crew(args.out, marketplace=market)
+            print(sha256(archive.read_bytes()).hexdigest(), archive.name)
+        raise SystemExit(0)
     if args.wheel:
         wheel = args.wheel.read_bytes()
     else:

@@ -52,6 +52,43 @@ class StationTests(unittest.TestCase):
                     self.assertEqual(original.read(name), expected)
                     self.assertEqual(extra.read(name), expected)
 
+    def test_crew_variants_use_the_same_instruments_and_no_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            direct = build.build_crew(dest)
+            marketplace = build.build_crew(dest, marketplace=True)
+            self.assertEqual(direct.read_bytes(), build.build_crew(dest / "again").read_bytes())
+            with ZipFile(direct) as local, ZipFile(marketplace) as shared:
+                roles = {"crew-deck", "crew-deck-pilot", "crew-deck-ops", "crew-deck-compact"}
+                self.assertEqual(set(local.namelist()), {"vmfd.json", *(f"mfds/{k}.json" for k in roles)})
+                self.assertEqual(set(shared.namelist()), set(local.namelist()))
+                for bundle, controls, voice in ((local, "wingman-controls", "voice-comms"),
+                                                 (shared, build.MARKET_CONTROLS, "voice-comms-4x81p")):
+                    needs = {dep["id"]: dep.get("version") for dep in json.loads(bundle.read("vmfd.json"))["needs"]}
+                    self.assertEqual((needs[controls], needs[voice]), ("0.1.4", "0.1.0"))
+                originals = templates()
+                originals["flight-deck"] = json.loads((ROOT / "layout/flight-deck.json").read_bytes())
+                for key in roles:
+                    path = f"mfds/{key}.json"
+                    self.assertEqual(local.read(path), shared.read(path))
+                    data = json.loads(local.read(path))
+                    mfd = data["mfd"]
+                    self.assertFalse(data["panels"] or data["themes"])
+                    base = originals[key.replace("crew-deck", "flight-deck")]["mfd"]
+                    self.assertEqual(mfd["logic"], base["logic"])
+                    self.assertNotEqual(mfd["name"], base["name"])
+                    self.assertEqual([p for p in mfd["pages"] if p["name"] != "Crew"],
+                                     [p for p in base["pages"] if p["name"] != "Crew"])
+                    crew, = [p for p in mfd["pages"] if p["name"] == "Crew"]
+                    if key.endswith("-compact"):
+                        self.assertEqual(crew["panels"], ["voice-comms-panel", "cockpit-vitals"])
+                        self.assertEqual(crew["trees"]["wide"]["root"]["shares"], [5, 5])
+                    else:
+                        old = next(p for p in base["pages"] if p["id"] == "crew")
+                        for side in ("panels", "other"):
+                            self.assertCountEqual(crew[side], [*old[side], "voice-comms-panel"])
+                        self.assertEqual(crew["when"], old["when"])
+
     def test_portable_files_have_distinct_manual_displays(self):
         files = station_files()
         self.assertEqual(files, station_files())

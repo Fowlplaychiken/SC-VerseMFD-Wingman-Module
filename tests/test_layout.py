@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from layout.crew import crew_templates
+
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "layout" / "flight-deck.json"
 # IDs reviewed against the shipped VerseMFD panels. An added panel needs a
@@ -133,7 +135,8 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(len(set(cross)), 1)
             return (sum(widths), heights[0]) if axis == "row" else (widths[0], sum(heights))
 
-        for page in self.pages.values():
+        crew = next(p for p in crew_templates()["crew-deck"]["mfd"]["pages"] if p["id"] == "crew")
+        for page in [*self.pages.values(), crew]:
             self.assertEqual(set(page["panels"] + page.get("other", [])), set(page["sizes"]))
             variants = [("panels", "trees")]
             if page.get("when"):
