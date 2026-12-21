@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+from types import SimpleNamespace as NS
 
 import pytest
 
@@ -43,7 +44,7 @@ class Core:
 
 class Wingman:
     def __init__(self, core=None):
-        self.sc_telemetry = core
+        self.sc_telemetry = core if core is not None else NS(released=False)
 
 
 def test_real_javascript_module_frames_decode():
@@ -134,6 +135,27 @@ def test_entry_requires_recent_nonpilot_even_across_unknown():
     assert feed.current() == UNKNOWN
     feed._update(PILOT)
     assert notices[-1].kind != "pilot_entered"
+
+
+def test_unavailable_native_reader_cannot_use_a_flight_link_or_cached_pilot(monkeypatch):
+    host = Wingman()
+    notices = []
+    feed = f.PilotFeed(host, notices.append)
+    feed._update(PILOT)
+    assert feed.current() == PILOT
+    core = host.sc_telemetry = Core()
+    core.available = False
+    monkeypatch.setattr(setup, "flight_module", lambda: pytest.fail("opened fallback"))
+    monkeypatch.setattr(setup, "flight_installed", lambda: pytest.fail("started fallback"))
+    asyncio.run(feed.start())
+    asyncio.run(feed._serve())
+    assert feed.current() == UNKNOWN
+    feed._update(OTHER)
+    assert not notices and feed.current() == UNKNOWN
+    core.available = True
+    assert feed.current() == PILOT
+    core.released = False
+    assert feed.current() == UNKNOWN
 
 
 def test_startup_jump_invalidates_guidance():

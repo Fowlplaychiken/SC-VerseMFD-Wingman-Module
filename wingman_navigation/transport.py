@@ -18,6 +18,7 @@ import stat
 import struct
 import threading
 
+from .events import telemetry_access
 from .setup import MARKET_CONTROLS, MARKET_FLIGHT, MARKET_NAV, navigation_module
 
 try:
@@ -256,7 +257,13 @@ async def open_link(module: str | None = None):
 _NAV_LINK = threading.Lock()
 
 
-async def request(action: Display | None = None, *, current=lambda: True, background=False):
+def _require_navigation(wingman):
+    if not telemetry_access(wingman).allowed:
+        raise NotReady("Navigation readings are unavailable. Check Star Citizen telemetry in Wingman.")
+
+
+async def request(action: Display | None = None, *, wingman, current=lambda: True, background=False):
+    _require_navigation(wingman)
     # VerseMFD accepts one connection per module, even across different Wingman
     # loops. A second connection must not displace an outstanding button receipt.
     deadline = asyncio.get_running_loop().time() + (0 if background else 1.5)
@@ -265,25 +272,33 @@ async def request(action: Display | None = None, *, current=lambda: True, backgr
             raise NotReady("Navigation is busy. Please ask again shortly.")
         await asyncio.sleep(.025)
     try:
-        return await _request(action, current=current)
+        _require_navigation(wingman)
+        return await _request(action, wingman=wingman, current=current)
     finally:
         _NAV_LINK.release()
 
 
-async def _request(action: Display | None, *, current):
+async def _request(action: Display | None, *, wingman, current):
     """Read once or dispatch once then verify. The credential never reaches an LLM."""
     dispatched = False
     try:
         async with asyncio.timeout(3.5), open_link() as ws:
+            async def exchange(operation, **options):
+                # Access can change while connecting, reading or waiting for a receipt.
+                _require_navigation(wingman)
+                answer = await _exchange(ws, operation, **options)
+                _require_navigation(wingman)
+                return answer
+
             if action is None:
-                return await _exchange(ws, "nav.read")
+                return await exchange("nav.read")
             _check(isinstance(action, Display))
             if not current():
                 return "expired"
             selected = ()
             toggle = action.toggle
             if toggle or action.panel in ("all", "last"):
-                before = await _exchange(ws, "nav.read", require_controls=True)
+                before = await exchange("nav.read", require_controls=True)
                 selected = action.selected(before)
                 if not selected:
                     return "unavailable"
@@ -297,11 +312,11 @@ async def _request(action: Display | None, *, current):
                     return "expired"
             dispatched = True
             if action.panel == "clear":
-                result = await _exchange(ws, "nav.clear")
+                result = await exchange("nav.clear")
             elif action.panel == "last":
-                result = await _exchange(ws, "nav.recall")
+                result = await exchange("nav.recall")
             else:
-                result = await _exchange(ws, "nav.display", panel=action.panel, visible=action.visible)
+                result = await exchange("nav.display", panel=action.panel, visible=action.visible)
             if result != "sent":
                 return result
             # A command receipt proves only delivery, never a visible change.
@@ -309,7 +324,7 @@ async def _request(action: Display | None, *, current):
                 if not current():
                     break
                 await asyncio.sleep(delay)
-                after = await _exchange(ws, "nav.read")
+                after = await exchange("nav.read")
                 if selected and action.selected(after) != selected:
                     return "uncertain"
                 if action.matches(after):

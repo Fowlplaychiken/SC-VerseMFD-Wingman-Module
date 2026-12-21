@@ -8,7 +8,7 @@ import threading
 import time
 
 from . import setup, transport
-from .events import Notice
+from .events import Notice, telemetry_access
 
 
 @dataclass(frozen=True)
@@ -39,17 +39,6 @@ def decode(frame, *, expected, now_ms):
     return Status(data["seat"], data["travel"], data["airborne"])
 
 
-def _core(wingman):
-    """Use an available native reader first. Never replace a stale native report."""
-    try:
-        core = getattr(wingman, "sc_telemetry", None)
-        if core is not None and core.released is True and core.available is True:
-            return core
-    except Exception:
-        pass
-    return None
-
-
 def _number(x):
     return type(x) in (int, float) and abs(x) < 1_000_000 and math.isfinite(x)
 
@@ -59,6 +48,8 @@ def from_core(core):
         if core.live is not True:
             return _UNKNOWN
         state = core.state()
+        if core.available is not True or core.live is not True:
+            return _UNKNOWN
         vehicle, player, derived = state["vehicle"], state["player"], state["derived"]
         if (player["locomotion"] != "seated" or player["crew_role"] != "pilot"
                 or vehicle["type"] != "spaceship" or derived["player_down"] is not False):
@@ -93,19 +84,24 @@ class PilotFeed:
         self._task = self._thread = None
 
     def current(self):
-        core = _core(self.wingman)
-        if core is not None:
-            return from_core(core)
+        access = telemetry_access(self.wingman)
+        if self._stop.is_set() or not access.legacy:
+            with self._lock:
+                self._sample = (_UNKNOWN, float("-inf"))
+            if self._stop.is_set() or access.native is None:
+                return _UNKNOWN
+            return from_core(access.native)
         with self._lock:
             state, received = self._sample
         return state if not self._stop.is_set() and 0 <= self._clock() - received < 2.5 else _UNKNOWN
 
     def _update(self, state):
         now = self._clock()
+        active = not self._stop.is_set() and telemetry_access(self.wingman).legacy
         with self._lock:
             previous, received = self._sample
-            self._sample = state, now
-        if self._stop.is_set() or _core(self.wingman) is not None:
+            self._sample = (state, now) if active else (_UNKNOWN, float("-inf"))
+        if not active:
             return
         if not 0 <= now - received < 2.5:
             if previous.seat == "pilot":
@@ -133,7 +129,7 @@ class PilotFeed:
             self._notify(Notice(kind, "versemfd"))
 
     async def start(self):
-        if (self._stop.is_set() or _core(self.wingman) is not None
+        if (self._stop.is_set() or not telemetry_access(self.wingman).legacy
                 or not await asyncio.to_thread(setup.flight_installed)):
             return
         with self._lock:
@@ -150,17 +146,17 @@ class PilotFeed:
     async def _serve(self):
         self._task = asyncio.current_task()
         delay = 1
-        while not self._stop.is_set() and _core(self.wingman) is None:
+        while not self._stop.is_set() and telemetry_access(self.wingman).legacy:
             try:
                 module_id = await asyncio.to_thread(setup.flight_module)
-                if not module_id:
+                if not module_id or self._stop.is_set() or not telemetry_access(self.wingman).legacy:
                     return
                 async with transport.open_link(module_id) as ws:
                     seq = 0
-                    while not self._stop.is_set():
+                    while not self._stop.is_set() and telemetry_access(self.wingman).legacy:
                         async with asyncio.timeout(2.5):
                             message = await ws.recv()
-                        if _core(self.wingman) is not None:
+                        if not telemetry_access(self.wingman).legacy:
                             return
                         seq += 1
                         status = decode(message, expected=seq, now_ms=time.time_ns() // 1_000_000)

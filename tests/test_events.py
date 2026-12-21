@@ -103,6 +103,16 @@ def test_unknown_and_lost_state_invalidate_without_inventing_entry():
     assert notices == [Notice("telemetry_unknown", "telemetry_state"), Notice("telemetry_lost", "telemetry_state")]
 
 
+def test_disabled_reader_ignores_late_live_callbacks():
+    host, notices, _ = setup()
+    reader = host.sc_telemetry
+    reader.available = False
+    reader.callbacks["jump_started"](SimpleNamespace(type="jump_started", time=999.0))
+    reader.state_callback(state("on_foot"))
+    reader.state_callback(state("seated", "pilot", "spaceship"))
+    assert not notices
+
+
 def test_derived_events_require_live_fresh_stream_and_dedupe():
     host, notices, _ = setup()
     t = host.sc_telemetry

@@ -236,7 +236,7 @@ class Director:
                 continue
             try:
                 async with asyncio.timeout(2):
-                    data = self.checks.current(await transport.request(background=True))
+                    data = self.checks.current(await transport.request(wingman=self.wingman, background=True))
             except transport.NotReady:
                 return
             current = read(data, position._now_ms())

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import socket
 import tempfile
+from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch
 
@@ -60,6 +61,9 @@ class TransportTests(unittest.TestCase):
 
 
 class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.host = NS(sc_telemetry=NS(released=False))
+
     async def exchange(self, action=None, *, outcome="normal", current=lambda: True, states=None,
                        module=t.ID, welcome=None):
         self.calls = []
@@ -97,12 +101,51 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
             with patch.object(t, "navigation_module", return_value=module), \
                     patch.object(t, "read_link", return_value=t.Link(port, "test-only")) as read, \
                     patch.object(t, "verify_peer") as verify:
-                result = await t.request(action, current=current)
+                result = await t.request(action, wingman=self.host, current=current)
                 read.assert_called_once_with(module)
                 verify.assert_called_once()
                 self.assertEqual(verify.call_args.args[0], port)
                 await asyncio.wait_for(finished.wait(), 2)
                 return result
+
+    async def test_native_access_off_or_unknown_never_opens_a_navigation_link(self):
+        class Broken:
+            @property
+            def sc_telemetry(self):
+                raise RuntimeError("reader unavailable")
+
+        with patch.object(t, "open_link") as link:
+            for host in (NS(), Broken(), NS(sc_telemetry=None), NS(sc_telemetry=NS(released=0)),
+                         NS(sc_telemetry=NS(released=True, available=1)),
+                         NS(sc_telemetry=NS(released=True, available=False, live=True))):
+                for command in (None, t.Display("clear"), t.Display("last"), t.Display("route", True)):
+                    with self.assertRaisesRegex(t.NotReady, "telemetry"):
+                        await t.request(command, wingman=host, background=command is None)
+            link.assert_not_called()
+
+    async def test_revocation_discards_reply_and_never_retries_a_dispatched_change(self):
+        reader = self.host.sc_telemetry = NS(released=True, available=True)
+        original = t._exchange
+
+        async def revoke(*args, **kwargs):
+            answer = await original(*args, **kwargs)
+            reader.available = False
+            return answer
+
+        with patch.object(t, "_exchange", revoke):
+            with self.assertRaisesRegex(t.NotReady, "telemetry"):
+                await self.exchange()
+            reader.available = True
+            with self.assertRaisesRegex(t.NotReady, "telemetry"):
+                await self.exchange(t.Display("route", toggle=True), states=[{
+                    "link.connected": True, "overlay.route.available": True, "overlay.route.visible": False,
+                }])
+            self.assertEqual([x["t"] for x in self.calls], ["nav.read"])
+            reader.available = True
+            self.assertEqual(await self.exchange(t.Display("route", True)), "uncertain")
+            self.assertEqual([x["t"] for x in self.calls], ["nav.display"])
+        reader.available = True
+        self.assertTrue((await self.exchange())["link.connected"])
 
     async def test_marketplace_bridge_verifies_the_same_module_before_any_command(self):
         state = await self.exchange(module=t.MARKET_NAV)
@@ -117,7 +160,7 @@ class LoopbackProtocol(unittest.IsolatedAsyncioTestCase):
         for identity in ("", t.MARKET_FLIGHT, t.ID + "-unknown"):
             with patch.object(t, "navigation_module", return_value=identity), patch.object(t, "read_link") as read:
                 with self.assertRaisesRegex(t.NotReady, "one verified"):
-                    await t.request(t.Display("route", False))
+                    await t.request(t.Display("route", False), wingman=self.host)
                 read.assert_not_called()
 
     async def test_read_and_confirm_against_new_snapshot(self):
