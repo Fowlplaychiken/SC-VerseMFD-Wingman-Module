@@ -7,76 +7,21 @@
   "size": [5, 4],
   "needs": "",
   "title": "RADIO CHATTER",
-  "title_size": "M",
   "icon": "radio",
   "note": "{plugins.wingman-controls.state.chatter}",
-  "look": [
-    {
-      "if": {
-        "bind": "plugins.wingman-controls.state.chatter",
-        "value": "READY"
-      },
-      "text": "accent"
-    },
-    {
-      "if": {
-        "bind": "plugins.wingman-controls.state.chatter",
-        "value": "OFF"
-      },
-      "text": "dim"
-    },
-    {
-      "if": {
-        "bind": "plugins.wingman-controls.state.chatter",
-        "value": "BUSY"
-      },
-      "text": "label"
-    },
-    {
-      "text": "warning"
-    }
-  ],
   "widgets": [
     {
       "type": "text",
       "rect": [0, 0, 1, 0.22],
       "text": "{plugins.wingman-controls.reply.chatter}",
-      "size": "M",
       "wrap": true,
-      "align": "center",
-      "frame": false,
-      "look": [
-        {
-          "if": {
-            "bind": "plugins.wingman-controls.state.chatter",
-            "value": "CHECK"
-          },
-          "text": "warning"
-        },
-        {
-          "if": {
-            "bind": "plugins.wingman-controls.state.chatter",
-            "value": "WAITING"
-          },
-          "text": "accent"
-        },
-        {
-          "if": {
-            "bind": "plugins.wingman-controls.state.chatter",
-            "value": "OFF"
-          },
-          "text": "label"
-        },
-        {
-          "text": "label"
-        }
-      ]
+      "align": "center"
     },
     {
       "type": "button",
       "rect": [0, 0.26, 1, 0.35],
       "label": "CHECK STATUS",
-      "icon": "wm-tower",
+      "icon": "radio",
       "bind": "plugins.wingman-controls.available.chatter_status",
       "unavailable": "disable",
       "tap": [
@@ -87,8 +32,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -105,8 +49,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -123,13 +66,11 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     }
   ],
   "icons": {
-    "wm-tower": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M10 12 H14 L18 22 H15 L14 19 H10 L9 22 H6 Z M12 5 A3 3 0 1 1 12 11 A3 3 0 1 1 12 5 Z M6 1 L7.5 3 Q3 8 7.5 13 L6 15 Q0 8 6 1 Z M18 1 Q24 8 18 15 L16.5 13 Q21 8 16.5 3 Z\"/></svg>",
-    "wm-mute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 10 L16 8 L18.5 10.5 L21 8 L23 10 L20.5 12.5 L23 15 L21 17 L18.5 14.5 L16 17 L14 15 L16.5 12.5 Z\"/></svg>",
-    "wm-unmute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 9 V15 Q18 12 14 9 Z M16 6 Q23 12 16 18 L18 20 Q27 12 18 4 Z\"/></svg>"
+    "wm-mute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15\"/></svg>",
+    "wm-unmute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19\"/></svg>"
   }
 }

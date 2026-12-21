@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="658" viewBox="0 0 1280 658" role="img" aria-labelledby="title desc">
   <title id="title">Starbuck · Wingman</title>
-  <desc id="desc">One-page illustration of the six native panels. SC Radio, Volume and Stations run across the top. Wailing Wilma, Timers and Radio Chatter sit below. Each has its own status line.</desc>
+  <desc id="desc">One-page illustration of the six native panels. SC Radio, Volume and Stations run across the top. Wailing Wilma, Timers and Warning Lights sit below. Each has its own status line.</desc>
   <defs>
     <linearGradient id="space" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="#143149"/><stop offset=".5" stop-color="#071624"/><stop offset="1" stop-color="#0b2035"/>
@@ -18,7 +18,7 @@
       .key{fill:#102237;stroke:#304762;stroke-width:1.4}
       .icon{fill:none;stroke:#91cfe8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
       .panel{fill:url(#glass);stroke:#35506a;stroke-width:1.5}
-      .tab{font-size:18px;fill:#a7bfd2;font-weight:600}
+      .tab{font-size:13px;fill:#a7bfd2;font-weight:600}
     </style>
   </defs>
   <rect width="1280" height="658" rx="24" fill="url(#space)"/>
@@ -28,197 +28,229 @@
     <path stroke="#3b586d" d="M226 15H1018"/>
     <text x="1222" y="21" class="note" text-anchor="end">WINGMAN CONTROLS</text>
   </g>
-  <g transform="translate(22 65)">
-    <rect class="panel" width="532" height="268" rx="11"/>
-    <path stroke="#55b6e6" stroke-width="5" d="M18 16v19"/>
-    <path transform="translate(31 13) scale(1.000)" class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20"/>
-    <text class="title" x="67" y="32">SC RADIO</text>
-    <text class="note" text-anchor="end" x="515" y="31">READY</text>
-    <text x="266" y="65" class="value" text-anchor="middle">Radio: playing</text>
-    <g transform="translate(15 81)">
-      <rect class="key" width="118.8" height="81.5" rx="6"/>
-      <path transform="translate(45.4 14.75) scale(1.167)" fill="#9ecfe4" d="M6 3 L21 12 L6 21 Z"/>
-      <text class="label" x="59.4" y="63.75" text-anchor="middle">PLAY</text>
+  <g transform="translate(18 64)">
+    <rect class="panel" width="456" height="276" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
+    <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(33 15) scale(1.000)"/>
+    <text class="title" x="68" y="34">SC RADIO</text>
+    <text class="note" text-anchor="end" x="439" y="33">PLAYING</text>
+    <g transform="translate(19 48)">
+      <text class="value" text-anchor="middle" x="209" y="30">The Base</text>
     </g>
-    <g transform="translate(142.8 81)">
-      <rect class="key" width="118.8" height="81.5" rx="6"/>
-      <path transform="translate(45.4 14.75) scale(1.167)" fill="#9ecfe4" d="M6 4 H10 V20 H6 Z M14 4 H18 V20 H14 Z"/>
-      <text class="label" x="59.4" y="63.75" text-anchor="middle">PAUSE</text>
+    <g transform="translate(19 102)">
+      <rect class="key" width="97" height="73" rx="6"/>
+      <path class="icon" d="M6 4L20 12L6 20Z" transform="translate(37 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="48.5" y="58.5">PLAY</text>
     </g>
-    <g transform="translate(270.5 81)">
-      <rect class="key" width="118.8" height="81.5" rx="6"/>
-      <path transform="translate(45.4 14.75) scale(1.167)" fill="#9ecfe4" d="M3 4 L16 12 L3 20 Z M18 4 H21 V20 H18 Z"/>
-      <text class="label" x="59.4" y="63.75" text-anchor="middle">RESUME</text>
+    <g transform="translate(126 102)">
+      <rect class="key" width="97" height="73" rx="6"/>
+      <path class="icon" d="M6 4H10V20H6Z M14 4H18V20H14Z" transform="translate(37 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="48.5" y="58.5">PAUSE</text>
     </g>
-    <g transform="translate(398.3 81)">
-      <rect class="key" width="118.8" height="81.5" rx="6"/>
-      <path transform="translate(45.4 14.75) scale(1.167)" fill="#9ecfe4" d="M5 5 H19 V19 H5 Z"/>
-      <text class="label" x="59.4" y="63.75" text-anchor="middle">STOP</text>
+    <g transform="translate(233 102)">
+      <rect class="key" width="97" height="73" rx="6"/>
+      <path class="icon" d="M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12Z M10 8L16 12L10 16Z" transform="translate(37 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="48.5" y="58.5">RESUME</text>
     </g>
-    <g transform="translate(15 171.5)">
-      <rect class="key" width="161.3" height="81.5" rx="6"/>
-      <path transform="translate(66.7 14.75) scale(1.167)" fill="#9ecfe4" d="M3 4 H6 V20 H3 Z M20 4 L7 12 L20 20 Z"/>
-      <text class="label" x="80.7" y="63.75" text-anchor="middle">PREV</text>
+    <g transform="translate(340 102)">
+      <rect class="key" width="97" height="73" rx="6"/>
+      <path class="icon" d="M5 4H19Q20 4 20 5V19Q20 20 19 20H5Q4 20 4 19V5Q4 4 5 4Z" transform="translate(37 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="48.5" y="58.5">STOP</text>
     </g>
-    <g transform="translate(185.3 171.5)">
-      <rect class="key" width="161.3" height="81.5" rx="6"/>
-      <path transform="translate(66.7 14.75) scale(1.167)" fill="#9ecfe4" d="M2 10 H5 V14 H2 Z M7 5 H10 V19 H7 Z M12 2 H15 V22 H12 Z M17 7 H20 V17 H17 Z M22 10 H23 V14 H22 Z"/>
-      <text class="label" x="80.7" y="63.75" text-anchor="middle">STATUS</text>
+    <g transform="translate(19 184)">
+      <rect class="key" width="132" height="73" rx="6"/>
+      <path class="icon" d="M5 4V20 M19 5L8 12L19 19Z" transform="translate(54.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="66" y="58.5">PREV</text>
     </g>
-    <g transform="translate(355.7 171.5)">
-      <rect class="key" width="161.3" height="81.5" rx="6"/>
-      <path transform="translate(66.7 14.75) scale(1.167)" fill="#9ecfe4" d="M21 4 H18 V20 H21 Z M4 4 L17 12 L4 20 Z"/>
-      <text class="label" x="80.7" y="63.75" text-anchor="middle">NEXT</text>
+    <g transform="translate(162 184)">
+      <rect class="key" width="132" height="73" rx="6"/>
+      <path class="icon" d="M2 12H7L10 4L14 20L17 12H22" transform="translate(54.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="66" y="58.5">STATUS</text>
     </g>
-  </g>
-  <g transform="translate(566 65)">
-    <rect class="panel" width="300" height="268" rx="11"/>
-    <path stroke="#55b6e6" stroke-width="5" d="M18 16v19"/>
-    <path transform="translate(31 13) scale(1.000)" class="icon" d="M1 12H4L7 4L11 20L15 8L18 14H23"/>
-    <text class="title" x="67" y="32">VOLUME</text>
-    <text class="note" text-anchor="end" x="283" y="31">READY</text>
-    <text x="150" y="65" class="value" text-anchor="middle">Audio level</text>
-    <g transform="translate(15 81)">
-      <rect class="key" width="130.5" height="81.5" rx="6"/>
-      <path transform="translate(51.3 14.75) scale(1.167)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 11 H22 V13 H14 Z"/>
-      <text class="label" x="65.3" y="63.75" text-anchor="middle">LOWER</text>
-    </g>
-    <g transform="translate(154.5 81)">
-      <rect class="key" width="130.5" height="81.5" rx="6"/>
-      <path transform="translate(51.3 14.75) scale(1.167)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 11 H17 V8 H19 V11 H22 V13 H19 V16 H17 V13 H14 Z"/>
-      <text class="label" x="65.3" y="63.75" text-anchor="middle">RAISE</text>
-    </g>
-    <g transform="translate(15 171.5)">
-      <rect class="key" width="130.5" height="81.5" rx="6"/>
-      <path transform="translate(51.3 14.75) scale(1.167)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 10 L16 8 L18.5 10.5 L21 8 L23 10 L20.5 12.5 L23 15 L21 17 L18.5 14.5 L16 17 L14 15 L16.5 12.5 Z"/>
-      <text class="label" x="65.3" y="63.75" text-anchor="middle">MUTE</text>
-    </g>
-    <g transform="translate(154.5 171.5)">
-      <rect class="key" width="130.5" height="81.5" rx="6"/>
-      <path transform="translate(51.3 14.75) scale(1.167)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 9 V15 Q18 12 14 9 Z M16 6 Q23 12 16 18 L18 20 Q27 12 18 4 Z"/>
-      <text class="label" x="65.3" y="63.75" text-anchor="middle">UNMUTE</text>
+    <g transform="translate(304 184)">
+      <rect class="key" width="132" height="73" rx="6"/>
+      <path class="icon" d="M19 4V20 M5 5L16 12L5 19Z" transform="translate(54.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="66" y="58.5">NEXT</text>
     </g>
   </g>
-  <g transform="translate(878 65)">
-    <rect class="panel" width="380" height="268" rx="11"/>
-    <path stroke="#55b6e6" stroke-width="5" d="M18 16v19"/>
-    <path transform="translate(31 13) scale(1.000)" class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 9A3 3 0 1 1 11.99 9M6 12Q6 7 12 6"/>
-    <text class="title" x="67" y="32">STATIONS</text>
-    <text class="note" text-anchor="end" x="363" y="31">READY</text>
-    <text x="190" y="65" class="value" text-anchor="middle">Favorite channels</text>
-    <g transform="translate(15 81)">
-      <rect class="key" width="170.5" height="81.5" rx="6"/>
-      <path transform="translate(71.3 14.75) scale(1.167)" fill="#9ecfe4" d="M10 12 H14 L18 22 H15 L14 19 H10 L9 22 H6 Z M12 5 A3 3 0 1 1 12 11 A3 3 0 1 1 12 5 Z M6 1 L7.5 3 Q3 8 7.5 13 L6 15 Q0 8 6 1 Z M18 1 Q24 8 18 15 L16.5 13 Q21 8 16.5 3 Z"/>
-      <text class="label" x="85.3" y="63.75" text-anchor="middle">THE BASE</text>
+  <g transform="translate(487 64)">
+    <rect class="panel" width="305" height="276" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
+    <path class="icon" d="M1 12H4L7 4L11 20L15 8L18 14H23" transform="translate(33 15) scale(1.000)"/>
+    <text class="title" x="68" y="34">VOLUME</text>
+    <text class="note" text-anchor="end" x="288" y="33">LIVE</text>
+    <g transform="translate(19 48)">
+      <text class="value" text-anchor="middle" x="133.5" y="30">48%</text>
     </g>
-    <g transform="translate(194.5 81)">
-      <rect class="key" width="170.5" height="81.5" rx="6"/>
-      <path transform="translate(71.3 14.75) scale(1.167)" fill="#9ecfe4" d="M2 10 H5 V14 H2 Z M7 5 H10 V19 H7 Z M12 2 H15 V22 H12 Z M17 7 H20 V17 H17 Z M22 10 H23 V14 H22 Z"/>
-      <text class="label" x="85.3" y="63.75" text-anchor="middle">HCN</text>
+    <g transform="translate(19 102)">
+      <rect class="key" width="130" height="73" rx="6"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 12H22" transform="translate(53.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="65" y="58.5">LOWER</text>
     </g>
-    <g transform="translate(15 171.5)">
-      <rect class="key" width="170.5" height="81.5" rx="6"/>
-      <path transform="translate(71.3 14.75) scale(1.167)" class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20"/>
-      <text class="label" x="85.3" y="63.75" text-anchor="middle">SC RADIO</text>
+    <g transform="translate(156 102)">
+      <rect class="key" width="130" height="73" rx="6"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 12H22 M19 9V15" transform="translate(53.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="65" y="58.5">RAISE</text>
     </g>
-    <g transform="translate(194.5 171.5)">
-      <rect class="key" width="170.5" height="81.5" rx="6"/>
-      <path transform="translate(71.3 14.75) scale(1.167)" fill="#9ecfe4" d="M2 4 H21 V6 H2 Z M2 10 H13 V12 H2 Z M2 16 H10 V18 H2 Z M15 9 L23 15 L15 21 Z"/>
-      <text class="label" x="85.3" y="63.75" text-anchor="middle">PLAYLIST</text>
+    <g transform="translate(19 184)">
+      <rect class="key" width="130" height="73" rx="6"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15" transform="translate(53.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="65" y="58.5">MUTE</text>
     </g>
-  </g>
-  <g transform="translate(22 345)">
-    <rect class="panel" width="455" height="231" rx="11"/>
-    <path stroke="#55b6e6" stroke-width="5" d="M18 16v19"/>
-    <path transform="translate(31 13) scale(1.000)" class="icon" d="M4 18Q6 16 6 10A6 6 0 0 1 18 10Q18 16 20 18ZM10 21Q12 23 14 21"/>
-    <text class="title" x="67" y="32">WAILING WILMA</text>
-    <text class="note" text-anchor="end" x="438" y="31">READY</text>
-    <text x="227.5" y="65" class="value" text-anchor="middle">Wilma: watching</text>
-    <g transform="translate(15 81)">
-      <rect class="key" width="208.0" height="63" rx="6"/>
-      <path transform="translate(92.5 10.5) scale(0.958)" fill="#9ecfe4" d="M3 4 H9 V6 H5 V9 H3 Z M15 4 H21 V9 H19 V6 H15 Z M3 15 H5 V18 H9 V20 H3 Z M15 18 H19 V15 H21 V20 H15 Z M1 11 H8 L10 8 L13 14 L15 11 H23 V13 H16 L13 18 L10 12 L9 13 H1 Z"/>
-      <text class="label" x="104" y="54.5" text-anchor="middle">STATUS</text>
-    </g>
-    <g transform="translate(232 81)">
-      <rect class="key" width="208.0" height="63" rx="6"/>
-      <path transform="translate(92.5 10.5) scale(0.958)" class="icon" d="M3 4V10H9 M3 10A9 9 0 1 1 4 17 M12 7V13L16 15"/>
-      <text class="label" x="104" y="54.5" text-anchor="middle">LAST ALERT</text>
-    </g>
-    <g transform="translate(15 153)">
-      <rect class="key" width="208.0" height="63" rx="6"/>
-      <path transform="translate(92.5 10.5) scale(0.958)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 10 L16 8 L18.5 10.5 L21 8 L23 10 L20.5 12.5 L23 15 L21 17 L18.5 14.5 L16 17 L14 15 L16.5 12.5 Z"/>
-      <text class="label" x="104" y="54.5" text-anchor="middle">MUTE</text>
-    </g>
-    <g transform="translate(232 153)">
-      <rect class="key" width="208.0" height="63" rx="6"/>
-      <path transform="translate(92.5 10.5) scale(0.958)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 9 V15 Q18 12 14 9 Z M16 6 Q23 12 16 18 L18 20 Q27 12 18 4 Z"/>
-      <text class="label" x="104" y="54.5" text-anchor="middle">UNMUTE</text>
+    <g transform="translate(156 184)">
+      <rect class="key" width="130" height="73" rx="6"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" transform="translate(53.5 12.5) scale(0.958)"/>
+      <text class="label" text-anchor="middle" x="65" y="58.5">UNMUTE</text>
     </g>
   </g>
-  <g transform="translate(489 345)">
-    <rect class="panel" width="378" height="231" rx="11"/>
-    <path stroke="#55b6e6" stroke-width="5" d="M18 16v19"/>
-    <path transform="translate(31 13) scale(1.000)" class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5"/>
-    <text class="title" x="67" y="32">TIMERS</text>
-    <text class="note" text-anchor="end" x="361" y="31">READY</text>
-    <text x="189" y="65" class="value" text-anchor="middle">Timers: 2</text>
-    <g transform="translate(15 81)">
-      <rect class="key" width="348.0" height="63" rx="6"/>
-      <path transform="translate(90 19) scale(1.042)" class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5"/>
-      <text class="label" x="190" y="37.5" text-anchor="middle">ACTIVE TIMERS</text>
+  <g transform="translate(805 64)">
+    <rect class="panel" width="457" height="276" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
+    <path class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 9A3 3 0 1 1 11.99 9M6 12Q6 7 12 6" transform="translate(33 15) scale(1.000)"/>
+    <text class="title" x="68" y="34">STATIONS</text>
+    <text class="note" text-anchor="end" x="440" y="33">TUNED</text>
+    <g transform="translate(19 48)">
+      <text class="value" text-anchor="middle" x="209.5" y="24">The Base</text>
     </g>
-    <g transform="translate(15 153)">
-      <rect class="key" width="169.5" height="63" rx="6"/>
-      <path transform="translate(73.3 10.5) scale(0.958)" class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5"/>
-      <text class="label" x="84.8" y="54.5" text-anchor="middle">5 MIN</text>
+    <g transform="translate(19 88)">
+      <rect class="key" width="134" height="52" rx="6"/>
+      <path class="icon" d="M15 5L8 12L15 19" transform="translate(33.4 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="82" y="31">PREV</text>
     </g>
-    <g transform="translate(193.5 153)">
-      <rect class="key" width="169.5" height="63" rx="6"/>
-      <path transform="translate(73.3 10.5) scale(0.958)" class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5"/>
-      <text class="label" x="84.8" y="54.5" text-anchor="middle">15 MIN</text>
+    <g transform="translate(161 88)">
+      <rect class="key" width="134" height="52" rx="6"/>
+      <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(33.4 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="82" y="31">TUNE</text>
+    </g>
+    <g transform="translate(304 88)">
+      <rect class="key" width="134" height="52" rx="6"/>
+      <path class="icon" d="M9 5L16 12L9 19" transform="translate(33.4 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="82" y="31">NEXT</text>
+    </g>
+    <g transform="translate(19 146)">
+      <rect class="key" width="204" height="52" rx="6"/>
+      <path class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20" transform="translate(48.8 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="31">THE BASE</text>
+    </g>
+    <g transform="translate(234 146)">
+      <rect class="key" width="204" height="52" rx="6"/>
+      <path class="icon" d="M1 12H4L7 4L11 20L15 8L18 14H23" transform="translate(73.3 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="31">HCN</text>
+    </g>
+    <g transform="translate(19 205)">
+      <rect class="key" width="204" height="52" rx="6"/>
+      <path class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 9A3 3 0 1 1 11.99 9M6 12Q6 7 12 6" transform="translate(48.8 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="31">SC RADIO</text>
+    </g>
+    <g transform="translate(234 205)">
+      <rect class="key" width="204" height="52" rx="6"/>
+      <path class="icon" d="M3 5H20 M3 12H10 M3 19H9 M14 10L22 15L14 20Z" transform="translate(48.8 15.5) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="31">PLAYLIST</text>
     </g>
   </g>
-  <g transform="translate(879 345)">
-    <rect class="panel" width="379" height="231" rx="11"/>
-    <path stroke="#55b6e6" stroke-width="5" d="M18 16v19"/>
-    <path transform="translate(31 13) scale(1.000)" class="icon" d="M12 10A2 2 0 1 0 12.1 10 M7 7Q2 12 7 17 M17 7Q22 12 17 17 M4 4Q-3 12 4 20 M20 4Q27 12 20 20"/>
-    <text class="title" x="67" y="32">RADIO CHATTER</text>
-    <text class="note" text-anchor="end" x="362" y="31">READY</text>
-    <text x="189.5" y="65" class="value" text-anchor="middle">Crew transmissions</text>
-    <g transform="translate(15 81)">
-      <rect class="key" width="349.0" height="63" rx="6"/>
-      <path transform="translate(95.5 19) scale(1.042)" fill="#9ecfe4" d="M10 12 H14 L18 22 H15 L14 19 H10 L9 22 H6 Z M12 5 A3 3 0 1 1 12 11 A3 3 0 1 1 12 5 Z M6 1 L7.5 3 Q3 8 7.5 13 L6 15 Q0 8 6 1 Z M18 1 Q24 8 18 15 L16.5 13 Q21 8 16.5 3 Z"/>
-      <text class="label" x="190.5" y="37.5" text-anchor="middle">CHECK STATUS</text>
+  <g transform="translate(18 353)">
+    <rect class="panel" width="456" height="223" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
+    <path class="icon" d="M4 18Q6 16 6 10A6 6 0 0 1 18 10Q18 16 20 18ZM10 21Q12 23 14 21" transform="translate(33 15) scale(1.000)"/>
+    <text class="title" x="68" y="34">WAILING WILMA</text>
+    <text class="note" text-anchor="end" x="439" y="33">WARNING</text>
+    <g transform="translate(19 48)">
+      <text class="value" text-anchor="middle" x="209" y="24">Torque imbalance</text>
     </g>
-    <g transform="translate(15 153)">
-      <rect class="key" width="170.0" height="63" rx="6"/>
-      <path transform="translate(73.5 10.5) scale(0.958)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 10 L16 8 L18.5 10.5 L21 8 L23 10 L20.5 12.5 L23 15 L21 17 L18.5 14.5 L16 17 L14 15 L16.5 12.5 Z"/>
-      <text class="label" x="85" y="54.5" text-anchor="middle">OFF</text>
+    <g transform="translate(19 89)">
+      <rect class="key" width="204" height="55" rx="6"/>
+      <path class="icon" d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM12 7V12M12 16V16.1" transform="translate(58.599999999999994 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="32.5">STATUS</text>
     </g>
-    <g transform="translate(194 153)">
-      <rect class="key" width="170.0" height="63" rx="6"/>
-      <path transform="translate(73.5 10.5) scale(0.958)" fill="#9ecfe4" d="M2 9 H6 L12 4 V20 L6 15 H2 Z M14 9 V15 Q18 12 14 9 Z M16 6 Q23 12 16 18 L18 20 Q27 12 18 4 Z"/>
-      <text class="label" x="85" y="54.5" text-anchor="middle">AI ON</text>
+    <g transform="translate(233 89)">
+      <rect class="key" width="204" height="55" rx="6"/>
+      <path class="icon" d="M3 4V10H9 M3 10A9 9 0 1 1 4 17 M12 7V13L16 15" transform="translate(39 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="32.5">LAST ALERT</text>
+    </g>
+    <g transform="translate(19 149)">
+      <rect class="key" width="204" height="55" rx="6"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15" transform="translate(68.4 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="32.5">MUTE</text>
+    </g>
+    <g transform="translate(233 149)">
+      <rect class="key" width="204" height="55" rx="6"/>
+      <path class="icon" d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19" transform="translate(58.599999999999994 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="117" y="32.5">UNMUTE</text>
     </g>
   </g>
-  <g transform="translate(22 590)">
-    <rect x="0" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="65" y="31">Flight</text>
-    <rect x="138" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="203" y="31">HUD</text>
-    <rect x="276" y="0" width="130" height="48" rx="8" fill="#62c6f4"/>
-    <text text-anchor="middle" class="tab" x="341" y="31" style="fill:#092032;font-weight:700">Wingman</text>
-    <rect x="414" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="479" y="31">Nav</text>
-    <rect x="552" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="617" y="31">Route</text>
-    <rect x="690" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="755" y="31">Jobs</text>
-    <rect x="828" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="893" y="31">Combat</text>
-    <rect x="966" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="1031" y="31">Land</text>
-    <rect x="1104" y="0" width="130" height="48" rx="8" class="key"/>
-    <text text-anchor="middle" class="tab" x="1169" y="31">Quantum</text>
+  <g transform="translate(487 353)">
+    <rect class="panel" width="381" height="223" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
+    <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(33 15) scale(1.000)"/>
+    <text class="title" x="68" y="34">TIMERS</text>
+    <text class="note" text-anchor="end" x="364" y="33">LIVE</text>
+    <g transform="translate(19 48)">
+      <text class="value" text-anchor="middle" x="171.5" y="24">Timers: 2  Next 00:04:12</text>
+    </g>
+    <g transform="translate(19 89)">
+      <rect class="key" width="343" height="55" rx="6"/>
+      <path class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 6V12L16 14" transform="translate(93.8 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="186.5" y="32.5">ACTIVE TIMERS</text>
+    </g>
+    <g transform="translate(19 149)">
+      <rect class="key" width="167" height="55" rx="6"/>
+      <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(45 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="98.5" y="32.5">5 MIN</text>
+    </g>
+    <g transform="translate(195 149)">
+      <rect class="key" width="167" height="55" rx="6"/>
+      <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(40.099999999999994 17) scale(0.875)"/>
+      <text class="label" text-anchor="middle" x="98.5" y="32.5">15 MIN</text>
+    </g>
+  </g>
+  <g transform="translate(881 353)">
+    <rect class="panel" width="381" height="223" rx="10"/>
+    <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
+    <path class="icon" d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM12 7V12M12 16V16.1" transform="translate(33 15) scale(1.000)"/>
+    <text class="title" x="68" y="34">WARNING LIGHTS</text>
+    <text class="note" text-anchor="end" x="364" y="33">WARNING</text>
+    <g transform="translate(19 48)">
+      <text class="value" text-anchor="middle" x="171.5" y="24">Torque imbalance</text>
+    </g>
+    <g transform="translate(19 89)">
+      <g transform="translate(0 0)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">SHIELD</text></g>
+      <g transform="translate(176.5 0)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">SHIP</text></g>
+      <g transform="translate(0 38.333333333333336)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">FUEL</text></g>
+      <g transform="translate(176.5 38.333333333333336)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#b93a36" stroke="#ff9282"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle" style="fill:white">FLIGHT</text></g>
+      <g transform="translate(0 76.66666666666667)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">THREAT</text></g>
+      <g transform="translate(176.5 76.66666666666667)"><rect width="165.5" height="33.333333333333336" rx="4" fill="#1a3045" stroke="#254056"/><text class="label" x="82.75" y="22.166666666666668" text-anchor="middle">PILOT</text></g>
+    </g>
+  </g>
+  <g transform="translate(18 594)">
+    <rect x="0" width="76" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="38" y="27">Flight</text>
+    <rect x="82" width="69" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="116.5" y="27">Land</text>
+    <rect x="157" width="65" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="189.5" y="27">Nav</text>
+    <rect x="228" width="72" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="264" y="27">Route</text>
+    <rect x="306" width="64" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="338" y="27">Jobs</text>
+    <rect x="376" width="104" height="44" rx="6" fill="#62c6f4"/>
+    <text text-anchor="middle" class="tab" x="428" y="27" style="fill:#092032;font-weight:700">Wingman</text>
+    <rect x="486" width="60" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="516" y="27">HUD</text>
+    <rect x="552" width="84" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="594" y="27">Combat</text>
+    <rect x="642" width="92" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="688" y="27">Systems</text>
+    <rect x="740" width="70" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="775" y="27">Crew</text>
+    <rect x="816" width="84" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="858" y="27">Mining</text>
+    <rect x="906" width="86" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="949" y="27">Salvage</text>
+    <rect x="998" width="86" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="1041" y="27">On foot</text>
+    <rect x="1090" width="81" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="1130.5" y="27">Assists</text>
+    <rect x="1177" width="67" height="44" rx="6" class="key"/>
+    <text text-anchor="middle" class="tab" x="1210.5" y="27">Info</text>
   </g>
 </svg>

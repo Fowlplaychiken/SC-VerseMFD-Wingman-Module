@@ -4,73 +4,18 @@
   "name": "Wingman · SC Radio",
   "author": "Fowlplaychiken",
   "license": "GPL-3.0-only",
-  "size": [7, 5],
+  "size": [6, 5],
   "needs": "",
   "title": "SC RADIO",
-  "title_size": "M",
   "icon": "radio",
   "note": "{plugins.wingman-controls.state.radio}",
-  "look": [
-    {
-      "if": {
-        "bind": "plugins.wingman-controls.state.radio",
-        "value": "READY"
-      },
-      "text": "accent"
-    },
-    {
-      "if": {
-        "bind": "plugins.wingman-controls.state.radio",
-        "value": "OFF"
-      },
-      "text": "dim"
-    },
-    {
-      "if": {
-        "bind": "plugins.wingman-controls.state.radio",
-        "value": "BUSY"
-      },
-      "text": "label"
-    },
-    {
-      "text": "warning"
-    }
-  ],
   "widgets": [
     {
       "type": "text",
       "rect": [0, 0, 1, 0.22],
       "text": "{plugins.wingman-controls.reply.radio}",
-      "size": "M",
       "wrap": true,
-      "align": "center",
-      "frame": false,
-      "look": [
-        {
-          "if": {
-            "bind": "plugins.wingman-controls.state.radio",
-            "value": "CHECK"
-          },
-          "text": "warning"
-        },
-        {
-          "if": {
-            "bind": "plugins.wingman-controls.state.radio",
-            "value": "WAITING"
-          },
-          "text": "accent"
-        },
-        {
-          "if": {
-            "bind": "plugins.wingman-controls.state.radio",
-            "value": "OFF"
-          },
-          "text": "label"
-        },
-        {
-          "text": "label"
-        }
-      ]
+      "align": "center"
     },
     {
       "type": "button",
@@ -87,8 +32,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -105,8 +49,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -123,8 +66,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -141,8 +83,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -159,14 +100,13 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
       "rect": [0.341, 0.65, 0.316, 0.35],
       "label": "STATUS",
-      "icon": "wm-frequency",
+      "icon": "activity",
       "bind": "plugins.wingman-controls.available.status",
       "unavailable": "disable",
       "tap": [
@@ -177,8 +117,7 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     },
     {
       "type": "button",
@@ -195,17 +134,15 @@
       ],
       "on": [
         "pressed"
-      ],
-      "icon_always": true
+      ]
     }
   ],
   "icons": {
-    "wm-play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 3 L21 12 L6 21 Z\"/></svg>",
-    "wm-pause": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 4 H10 V20 H6 Z M14 4 H18 V20 H14 Z\"/></svg>",
-    "wm-resume": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 4 L16 12 L3 20 Z M18 4 H21 V20 H18 Z\"/></svg>",
-    "wm-stop": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M5 5 H19 V19 H5 Z\"/></svg>",
-    "wm-previous": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 4 H6 V20 H3 Z M20 4 L7 12 L20 20 Z\"/></svg>",
-    "wm-frequency": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 10 H5 V14 H2 Z M7 5 H10 V19 H7 Z M12 2 H15 V22 H12 Z M17 7 H20 V17 H17 Z M22 10 H23 V14 H22 Z\"/></svg>",
-    "wm-skip": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 4 H18 V20 H21 Z M4 4 L17 12 L4 20 Z\"/></svg>"
+    "wm-play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4L20 12L6 20Z\"/></svg>",
+    "wm-pause": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4H10V20H6Z M14 4H18V20H14Z\"/></svg>",
+    "wm-resume": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12Z M10 8L16 12L10 16Z\"/></svg>",
+    "wm-stop": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4H19Q20 4 20 5V19Q20 20 19 20H5Q4 20 4 19V5Q4 4 5 4Z\"/></svg>",
+    "wm-previous": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4V20 M19 5L8 12L19 19Z\"/></svg>",
+    "wm-skip": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 4V20 M5 5L16 12L5 19Z\"/></svg>"
   }
 }

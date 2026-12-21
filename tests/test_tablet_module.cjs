@@ -24,7 +24,8 @@ const stationActions = [
   "station_the_base", "station_hcn", "station_star_citizen", "personal_playlist",
   "chatter_status", "chatter_off", "chatter_on"
 ];
-const actions = [...new Set([...controlActions, ...alertActions, ...stationActions])];
+const tuner = ["station_prev", "station_tune", "station_next"];
+const actions = [...new Set([...controlActions, ...alertActions, ...stationActions, ...tuner])];
 const session = "0123456789abcdef0123456789abcdef";
 const ready = { t: "controls.ready", v: 1, session, enabled: actions };
 const reply = { t: "controls.result", v: 1, session, seq: 1, text: "Paused" };
@@ -56,7 +57,7 @@ function start(send = () => true) {
 test("the module exposes only the companion link and fixed display bindings", () => {
   assert.equal(manifest.id, "wingman-controls");
   assert.equal(manifest.name, "Wingman Controls");
-  assert.equal(manifest.version, "0.1.1");
+  assert.equal(manifest.version, "0.1.2");
   assert.equal(manifest.contact, "unexpectedinquisition@gmail.com");
   assert.equal(manifest.license, "GPL-3.0-only");
   assert.deepEqual(manifest.permissions, { link: true, publish: true });
@@ -116,7 +117,7 @@ test("small cards preserve the native theme and can only dispatch their own touc
   const cards = {
     radio: ["play_default", "pause", "resume", "stop", "previous", "status", "skip"],
     volume: ["quieter", "louder", "mute", "unmute"],
-    presets: stationActions.slice(0, 4),
+    presets: [...tuner, ...stationActions.slice(0, 4)],
     wilma: alertActions.slice(0, 4),
     timers: alertActions.slice(4),
     chatter: stationActions.slice(4)
@@ -125,6 +126,9 @@ test("small cards preserve the native theme and can only dispatch their own touc
   for (const [key, expected] of Object.entries(cards)) {
     const card = JSON.parse(read("panels/" + key + "/panel.json"));
     assert.equal(card.id, "wingman-" + key);
+    for (const override of ["look", "title_size", "icon_always", "frame", "colors"]) {
+      assert.equal(card[override], undefined, key + " should inherit " + override);
+    }
     assert.equal(card.note, "{plugins.wingman-controls.state." + key + "}");
     assert.ok(card.size[0] <= 7 && card.size[1] <= 5);
     assert.equal(card.widgets[0].text, "{plugins.wingman-controls.reply." + key + "}");
@@ -133,6 +137,9 @@ test("small cards preserve the native theme and can only dispatch their own touc
     const actual = [];
     const rects = [];
     for (const widget of card.widgets) {
+      for (const override of ["look", "size", "icon_always", "frame", "opacity", "font"]) {
+        assert.equal(widget[override], undefined, key + " should inherit " + override);
+      }
       const [x, y, w, h] = widget.rect;
       assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1 && y + h <= 1);
       for (const [l, t, r, b] of rects)
@@ -144,7 +151,7 @@ test("small cards preserve the native theme and can only dispatch their own touc
         assert.equal(widget.bind, "plugins.wingman-controls.available." + name);
         assert.equal(widget.unavailable, "disable");
         if (widget.icon.startsWith("wm-")) {
-          assert.match(card.icons[widget.icon], /^<svg .*fill="currentColor"><path d="[0-9A-Z .]+".+<\/svg>$/);
+          assert.match(card.icons[widget.icon], /^<svg .*fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="[0-9A-Z .]+"\/><\/svg>$/);
         }
         actual.push(name);
       }
@@ -154,7 +161,7 @@ test("small cards preserve the native theme and can only dispatch their own touc
       const app = start();
       app.open(); app.receive(ready);
       app.tap(name, {}, card.id);
-      assert.equal(app.sent.length, Number(expected.includes(name)));
+      assert.equal(app.sent.length, Number(expected.includes(name) && name !== "station_tune"));
       if (app.sent.length) {
         assert.equal(app.screen["state." + key], "WAITING");
         app.receive(reply);
@@ -162,6 +169,51 @@ test("small cards preserve the native theme and can only dispatch their own touc
       }
     }
   }
+});
+
+test("browsing enables a single Tune only on the current choice on that link", () => {
+  const app = start(), card = "wingman-presets";
+  app.open(); app.receive(ready);
+  const tune = () => app.tap("station_tune", {}, card);
+  const browse = () => app.tap("station_next", {}, card);
+  tune();
+  assert.equal(app.sent.length, 0);
+  assert.equal(app.screen["available.station_tune"], null);
+  browse();
+  app.receive({ ...reply, text: "1/3  Signal, Radio" });
+  assert.equal(app.screen["available.station_tune"], true);
+  app.tap("station_tune", { name: "Another" }, card);
+  assert.equal(app.sent.length, 1);
+  tune();
+  assert.equal(app.sent[1].action, "station_tune");
+  app.advance(9000);
+  assert.equal(app.screen["state.presets"], "WAITING");
+  app.receive({ ...reply, seq: 2, text: "Playing: Signal, Radio" });
+  tune();
+  assert.equal(app.sent.length, 2);
+  browse(); app.receive({ ...reply, seq: 3, text: "2/3  Spectrum" });
+  app.advance(20000);
+  tune();
+  assert.equal(app.sent.length, 3);
+  browse(); app.receive({ ...reply, seq: 4, text: "3/3  HCN Radio" });
+  app.close(); app.open(2); app.receive(ready, 2);
+  tune();
+  assert.equal(app.sent.length, 4);
+  browse(); app.receive({ ...reply, seq: 1, text: "Update SC Radio to 0.2.6" }, 2);
+  tune();
+  assert.equal(app.sent.length, 5);
+});
+
+test("only a fresh numeric timer receipt counts down, without polling or announcing completion", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  app.tap("timers_status", {}, "wingman-timers");
+  app.receive({ ...reply, text: "Timers: 1  Next 00:00:04" });
+  app.advance(1300);
+  assert.equal(app.screen["reply.timers"], "Timers: 1  Next 00:00:03");
+  app.advance(2700);
+  assert.equal(app.screen["reply.timers"], "Flight reminders");
+  assert.equal(app.sent.length, 1);
 });
 
 test("the original Radio tab stays radio-only, even with a previously installed layout", () => {
@@ -385,4 +437,96 @@ test("a failed or uncertain send never repeats and requires a new connection", (
     assert.equal(app.screen.connection, "OFFLINE");
     assert.equal(app.sent.length, 1);
   }
+});
+
+const live = (source, value, seq = 1, at = 10000) =>
+  ({ t: "controls.live", v: 1, session, seq, at, source, value });
+
+test("standby means armed without a game, never a current reading", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  app.receive(live("wilma", {state: "standby", muted: false, warning: null}));
+  assert.equal(app.screen["state.watch"], "STANDBY");
+  assert.equal(app.screen["reply.watch"], "Waiting for game");
+  assert.equal(app.screen["warning.ship"], null);
+});
+
+test("current warnings drive native lights while muted and clear before a stale heartbeat", () => {
+  const card = JSON.parse(read("panels/watch/panel.json"));
+  const lamps = card.widgets[1];
+  assert.equal(lamps.type, "lamps");
+  assert.equal(lamps.items.length, 6);
+  assert.ok(lamps.items.every(i => manifest.values.some(v => i.bind === "plugins.wingman-controls." + v.path)));
+  assert.ok(card.widgets.every(w => w.tap === undefined));
+  const app = start();
+  app.open(); app.receive(ready);
+  const warning = { key: "smoke", rank: 2, ttl_ms: 500 };
+  const muted = { state: "watching", muted: true, warning };
+  app.receive(live("wilma", muted));
+  assert.equal(app.screen["reply.watch"], "Smoke");
+  assert.equal(app.screen["state.watch"], "WARNING");
+  assert.equal(app.screen["warning.ship"], "danger");
+  assert.equal(app.screen["warning.pilot"], "off");
+  const n = app.screens.length;
+  app.advance(200);
+  app.receive(live("wilma", muted, 2, 10000));
+  assert.equal(app.screens.length, n);
+  app.advance(300);
+  assert.equal(app.screen["warning.ship"], "off");
+  assert.equal(app.screen["state.wilma"], "MUTED");
+  app.receive(live("wilma", muted, 1, 10500));
+  assert.equal(app.screen["warning.ship"], "off");
+  app.receive(live("wilma", { ...muted, warning: { ...warning, key: "missile", rank: 3 } }, 3, 10500));
+  assert.equal(app.screen["warning.threat"], "urgent");
+  app.receive(live("wilma", {...muted, warning: null}, 4, 10500));
+  assert.equal(app.screen["warning.threat"], "off");
+  app.advance(7001);
+  assert.equal(app.screen["warning.threat"], null);
+  assert.equal(app.screen["state.watch"], "NO DATA");
+  assert.deepEqual(app.sent, []);
+});
+
+test("voice-side radio and timer changes redraw without disturbing a selection or replaying taps", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  const playing = { state: "playing", muted: false, volume: 39, station: "The Base" };
+  app.receive(live("radio", playing));
+  app.receive(live("timers", "Timers: 2  Next 00:01:02"));
+  assert.equal(app.screen["reply.radio"], "The Base");
+  assert.equal(app.screen["reply.volume"], "39%");
+  assert.equal(app.sent.length, 0);
+  app.advance(2000);
+  assert.equal(app.screen["reply.timers"], "Timers: 2  Next 00:01:00");
+  app.tap("station_next", {}, "wingman-presets");
+  app.receive({ ...reply, text: "2/6  HCN Radio" });
+  app.receive(live("radio", {...playing, state: "paused", volume: 47}, 2, 12000));
+  assert.equal(app.screen["state.radio"], "PAUSED");
+  assert.equal(app.screen["reply.volume"], "47%");
+  assert.equal(app.screen["reply.presets"], "2/6  HCN Radio");
+  app.receive(live("radio", {...playing, station: "http://private.example"}, 3, 12000));
+  assert.doesNotMatch(JSON.stringify(app.screen), /private/);
+  app.advance(20100);
+  assert.equal(app.screen["available.station_tune"], null);
+  assert.notEqual(app.screen["reply.presets"], "2/6  HCN Radio");
+  app.close();
+  assert.equal(app.screen["state.watch"], "OFFLINE");
+  assert.equal(app.sent.length, 1);
+});
+
+test("unsupported, old-session and stale statuses never light the display", () => {
+  const app = start();
+  app.open(); app.receive(ready);
+  const warning = { key: "fire", rank: 2, ttl_ms: 400 };
+  const value = { state: "watching", muted: false, warning };
+  for (const packet of [
+    { ...live("wilma", value), session: "a".repeat(32) },
+    live("wilma", value, 1, 9400), live("wilma", value, 2, 11200),
+    live("wilma", {...value, state: "stopped"}, 3),
+    live("wilma", {...value, warning: {...warning, key: "__proto__"}}, 4),
+    live("wilma", {...value, warning: {...warning, ttl_ms: 3500}}, 5),
+  ]) {
+    app.receive(packet);
+    assert.notEqual(app.screen["warning.ship"], "danger");
+  }
+  assert.equal(app.sent.length, 0);
 });

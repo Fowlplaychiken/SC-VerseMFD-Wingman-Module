@@ -9,18 +9,15 @@ _SOURCE = Path(__file__).with_name("starbuck.json")
 _ROLES = {
     "starbuck-pilot": (
         "Starbuck Pilot",
-        "Flight instruments, ship HUD, combat, landing, quantum travel and assists.",
-        ("flight", "hud", "combat", "landing", "quantum", "assists"),
+        "Manual flight deck. Same tabs as Operations, with an independent page selection.",
     ),
     "starbuck-ops": (
         "Starbuck Operations",
-        "Navigation, Wingman controls, contracts, systems, industry, crew, suit and session information.",
-        ("nav", "route", "jobs", "wingman", "systems", "mining", "salvage", "crew", "onfoot", "session"),
+        "Second flight deck. Keep a route, contract or Wingman controls open beside Pilot.",
     ),
     "starbuck-phone": (
         "Starbuck Phone",
         "Landscape controls for Wilma, timers, radio and stations, plus ship status.",
-        (),
     ),
 }
 
@@ -40,20 +37,6 @@ def _pair(name: str, icon: str, panels: list[str], widths: list[int], height: in
     }
 
 
-def _watch() -> dict:
-    instruments = ["ship-status-shields", "ship-status-warnings"]
-    controls = ["wingman-wilma", "wingman-timers"]
-    return {
-        "id": "watch", "name": "Watch", "icon": "bell",
-        "panels": instruments + controls,
-        "sizes": {**{p: [8, 6] for p in instruments}, **{p: [8, 4] for p in controls}},
-        "trees": {"wide": {"shape": 1.6, "root": {
-            "col": [{"row": row, "pin": True, "shares": [8, 8]} for row in (instruments, controls)],
-            "pin": True, "shares": [6, 4],
-        }}},
-    }
-
-
 def templates() -> dict[str, dict]:
     """Return portable MFD envelopes keyed by template ID, one per device role."""
     source = json.loads(_SOURCE.read_text(encoding="utf-8"))
@@ -63,21 +46,18 @@ def templates() -> dict[str, dict]:
         raise ValueError("Duplicate Starbuck page ID")
 
     result = {}
-    for key, (name, description, ids) in _ROLES.items():
-        selected = [deepcopy(pages[page_id]) for page_id in ids]
+    for key, (name, description) in _ROLES.items():
         phone = key == "starbuck-phone"
         if phone:
             selected = [
                 _pair("Wilma", "bell", ["wingman-wilma", "wingman-timers"], [5, 4], 5),
                 _pair("Radio", "radio", ["wingman-radio", "wingman-volume"], [7, 4], 6),
-                _pair("Stations", "disc", ["wingman-presets", "wingman-chatter"], [5, 4], 5),
+                _pair("Stations", "disc", ["wingman-presets", "wingman-watch"], [5, 4], 5),
                 _pair("Status", "shield", ["ship-status-shields", "ship-status-warnings"], [8, 8], 9),
             ]
-        elif key == "starbuck-pilot":
-            selected.insert(2, _watch())
-        elif key == "starbuck-ops":
-            # Session diagnostics are available by hand even away from the menu.
-            next(page for page in selected if page["id"] == "session")["name"] = "Info"
+        else:
+            # Two distinct displays, same muscle memory. A tap changes one screen only.
+            selected = deepcopy(base["pages"])
 
         # New MFD assigns a free ID and leaves screen selection to the pilot.
         # No page rule may redirect a device away from its operator's selection.

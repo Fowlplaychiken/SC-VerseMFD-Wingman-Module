@@ -1,0 +1,71 @@
+{
+  "format": 3,
+  "id": "wingman-watch",
+  "name": "Wingman · Warning lights",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "size": [
+    5,
+    4
+  ],
+  "needs": "",
+  "title": "WARNING LIGHTS",
+  "icon": "shield-alert",
+  "note": "{plugins.wingman-controls.state.watch}",
+  "widgets": [
+    {
+      "type": "text",
+      "rect": [
+        0,
+        0,
+        1,
+        0.22
+      ],
+      "text": "{plugins.wingman-controls.reply.watch}",
+      "wrap": true,
+      "align": "center"
+    },
+    {
+      "type": "lamps",
+      "rect": [
+        0,
+        0.26,
+        1,
+        0.74
+      ],
+      "items": [
+        {
+          "label": "SHIELD",
+          "bind": "plugins.wingman-controls.warning.shield"
+        },
+        {
+          "label": "SHIP",
+          "bind": "plugins.wingman-controls.warning.ship"
+        },
+        {
+          "label": "FUEL",
+          "bind": "plugins.wingman-controls.warning.fuel"
+        },
+        {
+          "label": "FLIGHT",
+          "bind": "plugins.wingman-controls.warning.flight"
+        },
+        {
+          "label": "THREAT",
+          "bind": "plugins.wingman-controls.warning.threat"
+        },
+        {
+          "label": "PILOT",
+          "bind": "plugins.wingman-controls.warning.pilot"
+        }
+      ],
+      "columns": 2,
+      "map": {
+        "off": "off",
+        "warning": "warning",
+        "danger": "danger",
+        "urgent": "danger blink"
+      }
+    }
+  ]
+}

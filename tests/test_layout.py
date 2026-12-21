@@ -11,6 +11,7 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "layout" / "starbuck.json"
 STOCK = set("""
     assists-feedback assists-ifcs assists-limiter assists-options cockpit-actions
     cockpit-assists cockpit-body cockpit-instruments-gforce cockpit-power cockpit-speed
+    cockpit-fuel cockpit-vitals
     cockpit-wallet combat-alerts combat-countermeasures combat-fire combat-turrets
     combat-weapons flight-altitude flight-boost flight-density flight-fuel
     flight-heading flight-landing flight-lights flight-ship flight-speed
@@ -69,11 +70,12 @@ class LayoutTests(unittest.TestCase):
         self.assertFalse(self.mfd["design_portrait"])
         self.assertTrue(self.mfd["tabs"] and self.mfd["swipe"])
         self.assertEqual(len(self.pages), len(self.mfd["pages"]))
-        self.assertEqual(len(self.pages), 16)
+        self.assertEqual(len(self.pages), 15)
+        self.assertEqual(self.mfd["look"], {"theme": "default", "mode": "", "off": []})
         self.assertEqual(self.pages["hud"]["panels"], ["fleetyards-hud"])
         all_ids = {panel for page in self.pages.values() for panel in page["sizes"]}
         page = self.pages["wingman"]
-        wingman = {"wingman-" + name for name in ("radio", "volume", "presets", "wilma", "timers", "chatter")}
+        wingman = {"wingman-" + name for name in ("radio", "volume", "presets", "wilma", "timers", "watch")}
         self.assertEqual(set(page["panels"]), wingman)
         for card in wingman:
             src = TEMPLATE.parents[1] / "wingman_navigation" / "wingman-controls" / "panels"
@@ -81,22 +83,28 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(descriptor["id"], card)
             self.assertEqual(page["sizes"][card], descriptor["size"])
         navigation = self.pages["nav"]["panels"] + self.pages["route"]["panels"]
-        self.assertCountEqual(navigation, GUIDE)
+        self.assertCountEqual(navigation, GUIDE | {"flight-altitude", "ship-status-flight"})
         self.assertEqual(all_ids, STOCK | GUIDE | wingman | {"fleetyards-hud"})
 
     def test_fast_access_and_context_specific_controls(self):
         self.assertEqual([p["name"] for p in self.mfd["pages"][:6]],
-                         ["Flight", "HUD", "Wingman", "Nav", "Route", "Jobs"])
+                         ["Flight", "Land", "Nav", "Route", "Jobs", "Wingman"])
         self.assertEqual(self.pages["jobs"]["panels"][0], "session-contract")
-        self.assertGreater(self.pages["jobs"]["sizes"]["session-contract"][1],
-                           self.pages["quantum"]["sizes"]["session-contract"][1])
+        self.assertTrue({"session-quantum", "cockpit-fuel", "session-zone", "verseguide-location"}
+                        <= set(self.pages["jobs"]["panels"]))
+        self.assertTrue({"flight-altitude", "ship-status-flight", "verseguide-steer"}
+                        <= set(self.pages["nav"]["panels"]))
+        self.assertTrue({"verseguide-overlays", "verseguide-extras", "verseguide-route"}
+                        <= set(self.pages["route"]["panels"]))
         crew = self.pages["crew"]
         self.assertEqual(crew["when"], {
             "bind": "actor.state.locomotion", "op": "not", "value": "ON_FOOT"
         })
         self.assertIn("combat-turrets", crew["panels"])
-        self.assertEqual(crew["other"], ["you-emotes", "you-tracking"])
-        self.assertEqual(crew["panels"][-1], "you-tracking")
+        self.assertEqual(crew["other"], ["you-emotes", "you-tracking", "cockpit-vitals",
+                                         "wingman-wilma", "wingman-timers"])
+        self.assertTrue({"you-tracking", "ship-status-warnings", "wingman-wilma", "wingman-timers"}
+                        <= set(crew["panels"]))
         assists = self.pages["assists"]
         self.assertEqual(assists["when"], {
             "bind": "force_feedback.angular.x.damping", "op": "not", "value": ""
@@ -157,8 +165,8 @@ class LayoutTests(unittest.TestCase):
             ("combat", {**seated, "vehicle.state.master_mode.mode": "STEALTH"}),
             ("landing", landing),
             ("landing", {**combat, "vehicle.state.flight.state.gear": "DEPLOYED"}),
-            ("quantum", jump),
-            ("quantum", {**landing, "vehicle.state.quantum_travel.state": "TRAVELING"}),
+            ("jobs", jump),
+            ("jobs", {**landing, "vehicle.state.quantum_travel.state": "TRAVELING"}),
             ("mining", {**jump, "actor.state.operator_mode": "MINING"}),
             ("salvage", {**jump, "actor.state.operator_mode": "SALVAGE"}),
             ("combat", {**jump, "actor.state.operator_mode": "TURRET"}),
