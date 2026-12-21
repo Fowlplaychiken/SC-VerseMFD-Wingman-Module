@@ -200,6 +200,25 @@ def test_controls_install_is_exact_and_preserves_unknown_modules(monkeypatch, tm
     assert not setup.controls_installed()
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows Store filesystem checks")
+def test_original_controls_keep_their_grant_until_review(monkeypatch, tmp_path):
+    modules = tmp_path / "modules"
+    old = modules / "wingman-controls"
+    old.mkdir(parents=True)
+    item = old / "main.js"
+    item.write_bytes(b"previous reviewed version")
+    import hashlib
+    monkeypatch.setattr(setup, "_modules_directory", lambda: modules)
+    monkeypatch.setattr(setup, "app_version", lambda name: "1.0.12.0")
+    monkeypatch.setattr(setup, "_ORIGINAL_CONTROL_PINS", {"main.js": hashlib.sha256(item.read_bytes()).hexdigest()})
+    assert setup.controls_installed()
+    assert "review Wingman Controls" in setup.install_controls()
+    assert item.read_bytes() == b"previous reviewed version"
+    item.write_bytes(b"unrelated version")
+    assert not setup.controls_installed()
+    assert "left it alone" in setup.install_controls()
+
+
 def test_native_import_includes_only_the_display_and_our_pinned_controls(tmp_path, monkeypatch):
     root = Path(build.SKILL)
     files = {"wingman-controls/" + name: (root / "wingman-controls" / name).read_bytes()

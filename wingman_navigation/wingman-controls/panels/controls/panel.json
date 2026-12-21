@@ -1,73 +1,191 @@
 {
   "format": 3,
   "id": "wingman-controls-deck",
-  "name": "Wingman Controls",
+  "name": "SC Radio & Volume",
   "author": "Fowlplaychiken",
   "license": "GPL-3.0-only",
   "size": [16, 9],
   "needs": "",
-  "title": "WINGMAN CONTROLS",
+  "title": "SC RADIO",
   "title_size": "L",
-  "icon": "sliders-horizontal",
-  "note": "{plugins.wingman-controls.connection}",
+  "icon": "radio",
+  "note": "{plugins.wingman-controls.state.controls}",
   "look": [
-    { "if": { "bind": "plugins.wingman-controls.connection", "value": "READY" }, "text": "ok" },
-    { "text": "warning" }
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.controls",
+        "value": "READY"
+      },
+      "text": "accent"
+    },
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.controls",
+        "value": "OFF"
+      },
+      "text": "dim"
+    },
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.controls",
+        "value": "BUSY"
+      },
+      "text": "label"
+    },
+    {
+      "text": "warning"
+    }
   ],
   "widgets": [
     {
       "type": "text",
       "rect": [0, 0, 1, 0.18],
-      "text": "{plugins.wingman-controls.status}",
+      "text": "{plugins.wingman-controls.reply.controls}",
       "size": "L",
       "wrap": true,
       "align": "center",
-      "frame": true,
-      "look": [{ "line": "accent", "text": "text" }]
+      "frame": false,
+      "look": [
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.controls",
+            "value": "CHECK"
+          },
+          "text": "warning"
+        },
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.controls",
+            "value": "WAITING"
+          },
+          "text": "accent"
+        },
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.controls",
+            "value": "OFF"
+          },
+          "text": "label"
+        },
+        {
+          "text": "label"
+        }
+      ]
     },
     {
       "type": "frame",
       "rect": [0, 0.2, 0.594, 0.54],
       "style": "line",
-      "title": "SC RADIO",
+      "title": "PLAYBACK",
       "icon": "radio",
       "widgets": [
         {
-          "type": "button", "rect": [0, 0, 0.32, 0.475],
-          "label": "PLAY DEFAULT", "icon": "circle-dot",
-          "bind": "plugins.wingman-controls.available.play_default", "unavailable": "disable",
-          "look": [{ "line": "accent", "text": "text" }],
-          "tap": [{ "plugin": "wingman-controls", "command": "play_default" }]
+          "type": "button",
+          "rect": [0, 0, 0.32, 0.475],
+          "label": "PLAY DEFAULT",
+          "icon": "wm-play",
+          "bind": "plugins.wingman-controls.available.play_default",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "play_default"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0.34, 0, 0.32, 0.475],
-          "label": "PAUSE", "icon": "circle",
-          "bind": "plugins.wingman-controls.available.pause", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "pause" }]
+          "type": "button",
+          "rect": [0.34, 0, 0.32, 0.475],
+          "label": "PAUSE",
+          "icon": "wm-pause",
+          "bind": "plugins.wingman-controls.available.pause",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "pause"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0.68, 0, 0.32, 0.475],
-          "label": "RESUME", "icon": "circle-dot",
-          "bind": "plugins.wingman-controls.available.resume", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "resume" }]
+          "type": "button",
+          "rect": [0.68, 0, 0.32, 0.475],
+          "label": "RESUME",
+          "icon": "wm-resume",
+          "bind": "plugins.wingman-controls.available.resume",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "resume"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0, 0.525, 0.32, 0.475],
-          "label": "PREVIOUS", "icon": "chevron-left",
-          "bind": "plugins.wingman-controls.available.previous", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "previous" }]
+          "type": "button",
+          "rect": [0, 0.525, 0.32, 0.475],
+          "label": "PREVIOUS",
+          "icon": "wm-previous",
+          "bind": "plugins.wingman-controls.available.previous",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "previous"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0.34, 0.525, 0.32, 0.475],
-          "label": "SKIP", "icon": "chevron-right",
-          "bind": "plugins.wingman-controls.available.skip", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "skip" }]
+          "type": "button",
+          "rect": [0.34, 0.525, 0.32, 0.475],
+          "label": "SKIP",
+          "icon": "wm-skip",
+          "bind": "plugins.wingman-controls.available.skip",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "skip"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0.68, 0.525, 0.32, 0.475],
-          "label": "STOP", "icon": "square",
-          "bind": "plugins.wingman-controls.available.stop", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "stop" }]
+          "type": "button",
+          "rect": [0.68, 0.525, 0.32, 0.475],
+          "label": "STOP",
+          "icon": "wm-stop",
+          "bind": "plugins.wingman-controls.available.stop",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "stop"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         }
       ]
     },
@@ -75,55 +193,113 @@
       "type": "frame",
       "rect": [0.608, 0.2, 0.392, 0.54],
       "style": "line",
-      "title": "RADIO VOLUME",
+      "title": "VOLUME",
       "icon": "waves",
       "widgets": [
         {
-          "type": "button", "rect": [0, 0, 0.485, 0.475],
-          "label": "QUIETER", "icon": "chevron-down",
-          "bind": "plugins.wingman-controls.available.quieter", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "quieter" }]
+          "type": "button",
+          "rect": [0, 0, 0.485, 0.475],
+          "label": "QUIETER",
+          "icon": "wm-quieter",
+          "bind": "plugins.wingman-controls.available.quieter",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "quieter"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0.515, 0, 0.485, 0.475],
-          "label": "LOUDER", "icon": "chevron-up",
-          "bind": "plugins.wingman-controls.available.louder", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "louder" }]
+          "type": "button",
+          "rect": [0.515, 0, 0.485, 0.475],
+          "label": "LOUDER",
+          "icon": "wm-louder",
+          "bind": "plugins.wingman-controls.available.louder",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "louder"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0, 0.525, 0.485, 0.475],
-          "label": "MUTE", "icon": "x",
-          "bind": "plugins.wingman-controls.available.mute", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "mute" }]
+          "type": "button",
+          "rect": [0, 0.525, 0.485, 0.475],
+          "label": "MUTE",
+          "icon": "wm-mute",
+          "bind": "plugins.wingman-controls.available.mute",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "mute"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         },
         {
-          "type": "button", "rect": [0.515, 0.525, 0.485, 0.475],
-          "label": "UNMUTE", "icon": "waves",
-          "bind": "plugins.wingman-controls.available.unmute", "unavailable": "disable",
-          "tap": [{ "plugin": "wingman-controls", "command": "unmute" }]
+          "type": "button",
+          "rect": [0.515, 0.525, 0.485, 0.475],
+          "label": "UNMUTE",
+          "icon": "wm-unmute",
+          "bind": "plugins.wingman-controls.available.unmute",
+          "unavailable": "disable",
+          "tap": [
+            {
+              "plugin": "wingman-controls",
+              "command": "unmute"
+            }
+          ],
+          "on": [
+            "pressed"
+          ],
+          "icon_always": true
         }
       ]
     },
     {
-      "type": "button", "rect": [0, 0.765, 0.324, 0.235],
-      "label": "RADIO STATUS", "icon": "activity",
-      "bind": "plugins.wingman-controls.available.status", "unavailable": "disable",
-      "look": [{ "line": "warning", "text": "warning" }],
-      "tap": [{ "plugin": "wingman-controls", "command": "status" }]
-    },
-    {
-      "type": "button", "rect": [0.338, 0.765, 0.324, 0.235],
-      "label": "WILMA STATUS", "icon": "scan",
-      "bind": "plugins.wingman-controls.available.wilma_status", "unavailable": "disable",
-      "look": [{ "line": "warning", "text": "warning" }],
-      "tap": [{ "plugin": "wingman-controls", "command": "wilma_status" }]
-    },
-    {
-      "type": "button", "rect": [0.676, 0.765, 0.324, 0.235],
-      "label": "TIMER COUNT", "icon": "timer",
-      "bind": "plugins.wingman-controls.available.timers_status", "unavailable": "disable",
-      "look": [{ "line": "warning", "text": "warning" }],
-      "tap": [{ "plugin": "wingman-controls", "command": "timers_status" }]
+      "type": "button",
+      "rect": [0, 0.765, 1, 0.235],
+      "label": "RADIO STATUS",
+      "icon": "wm-frequency",
+      "bind": "plugins.wingman-controls.available.status",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "status"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
     }
-  ]
+  ],
+  "icons": {
+    "wm-play": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 3 L21 12 L6 21 Z\"/></svg>",
+    "wm-pause": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M6 4 H10 V20 H6 Z M14 4 H18 V20 H14 Z\"/></svg>",
+    "wm-resume": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 4 L16 12 L3 20 Z M18 4 H21 V20 H18 Z\"/></svg>",
+    "wm-previous": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 4 H6 V20 H3 Z M20 4 L7 12 L20 20 Z\"/></svg>",
+    "wm-skip": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M21 4 H18 V20 H21 Z M4 4 L17 12 L4 20 Z\"/></svg>",
+    "wm-stop": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M5 5 H19 V19 H5 Z\"/></svg>",
+    "wm-quieter": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 11 H22 V13 H14 Z\"/></svg>",
+    "wm-louder": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 11 H17 V8 H19 V11 H22 V13 H19 V16 H17 V13 H14 Z\"/></svg>",
+    "wm-mute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 10 L16 8 L18.5 10.5 L21 8 L23 10 L20.5 12.5 L23 15 L21 17 L18.5 14.5 L16 17 L14 15 L16.5 12.5 Z\"/></svg>",
+    "wm-unmute": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 9 H6 L12 4 V20 L6 15 H2 Z M14 9 V15 Q18 12 14 9 Z M16 6 Q23 12 16 18 L18 20 Q27 12 18 4 Z\"/></svg>",
+    "wm-frequency": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 10 H5 V14 H2 Z M7 5 H10 V19 H7 Z M12 2 H15 V22 H12 Z M17 7 H20 V17 H17 Z M22 10 H23 V14 H22 Z\"/></svg>"
+  }
 }

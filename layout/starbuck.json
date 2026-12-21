@@ -76,47 +76,29 @@
         }
       },
       {
-        "id": "wingman-controls-page",
-        "name": "Radio",
-        "icon": "radio",
-        "panels": ["wingman-controls-deck"],
+        "id": "wingman",
+        "name": "Wingman",
+        "icon": "sliders-horizontal",
+        "panels": ["wingman-radio", "wingman-volume", "wingman-presets", "wingman-wilma", "wingman-timers", "wingman-chatter"],
         "sizes": {
-          "wingman-controls-deck": [16, 9]
+          "wingman-radio": [7, 5],
+          "wingman-volume": [4, 5],
+          "wingman-presets": [5, 5],
+          "wingman-wilma": [6, 4],
+          "wingman-timers": [5, 4],
+          "wingman-chatter": [5, 4]
         },
         "trees": {
           "wide": {
             "shape": 1.6,
-            "root": "wingman-controls-deck"
-          }
-        }
-      },
-      {
-        "id": "wingman-stations-page",
-        "name": "Stations",
-        "icon": "disc",
-        "panels": ["wingman-stations-deck"],
-        "sizes": {
-          "wingman-stations-deck": [16, 9]
-        },
-        "trees": {
-          "wide": {
-            "shape": 1.6,
-            "root": "wingman-stations-deck"
-          }
-        }
-      },
-      {
-        "id": "wingman-alerts-page",
-        "name": "Wilma",
-        "icon": "bell",
-        "panels": ["wingman-alerts-deck"],
-        "sizes": {
-          "wingman-alerts-deck": [16, 9]
-        },
-        "trees": {
-          "wide": {
-            "shape": 1.6,
-            "root": "wingman-alerts-deck"
+            "root": {
+              "col": [
+                { "row": ["wingman-radio", "wingman-volume", "wingman-presets"], "pin": true, "shares": [7, 4, 5] },
+                { "row": ["wingman-wilma", "wingman-timers", "wingman-chatter"], "pin": true, "shares": [6, 5, 5] }
+              ],
+              "pin": true,
+              "shares": [5, 4]
+            }
           }
         }
       },

@@ -14,30 +14,43 @@ _ROLES = {
     ),
     "starbuck-ops": (
         "Starbuck Operations",
-        "Guidance, route, contracts, systems, mining, salvage, crew, suit and session information.",
-        ("nav", "route", "jobs", "systems", "mining", "salvage", "crew", "onfoot", "session"),
+        "Navigation, Wingman controls, contracts, systems, industry, crew, suit and session information.",
+        ("nav", "route", "jobs", "wingman", "systems", "mining", "salvage", "crew", "onfoot", "session"),
     ),
     "starbuck-phone": (
         "Starbuck Phone",
         "Landscape controls for Wilma, timers, radio and stations, plus ship status.",
-        ("wingman-alerts-page", "wingman-controls-page", "wingman-stations-page"),
+        (),
     ),
 }
 
 
-def _phone_status() -> dict:
-    # Both stock panels are read-only. Shields includes the hull health bar.
-    panels = ["ship-status-shields", "ship-status-warnings"]
+def _pair(name: str, icon: str, panels: list[str], widths: list[int], height: int) -> dict:
+    """Allocate enough room for a row of two independently resizable panels."""
     return {
-        "id": "phone-status",
-        "name": "Status",
-        "icon": "shield",
+        "id": "phone-" + name.lower(),
+        "name": name,
+        "icon": icon,
         "panels": panels,
-        "sizes": {panel: [8, 9] for panel in panels},
+        "sizes": {panel: [width, height] for panel, width in zip(panels, widths)},
         "trees": {"wide": {
             "shape": 16 / 9,
-            "root": {"row": panels.copy(), "pin": True, "shares": [8, 8]},
+            "root": {"row": panels.copy(), "pin": True, "shares": widths},
         }},
+    }
+
+
+def _watch() -> dict:
+    instruments = ["ship-status-shields", "ship-status-warnings"]
+    controls = ["wingman-wilma", "wingman-timers"]
+    return {
+        "id": "watch", "name": "Watch", "icon": "bell",
+        "panels": instruments + controls,
+        "sizes": {**{p: [8, 6] for p in instruments}, **{p: [8, 4] for p in controls}},
+        "trees": {"wide": {"shape": 1.6, "root": {
+            "col": [{"row": row, "pin": True, "shares": [8, 8]} for row in (instruments, controls)],
+            "pin": True, "shares": [6, 4],
+        }}},
     }
 
 
@@ -54,9 +67,14 @@ def templates() -> dict[str, dict]:
         selected = [deepcopy(pages[page_id]) for page_id in ids]
         phone = key == "starbuck-phone"
         if phone:
-            for page in selected:
-                page["trees"]["wide"]["shape"] = 16 / 9
-            selected.append(_phone_status())
+            selected = [
+                _pair("Wilma", "bell", ["wingman-wilma", "wingman-timers"], [5, 4], 5),
+                _pair("Radio", "radio", ["wingman-radio", "wingman-volume"], [7, 4], 6),
+                _pair("Stations", "disc", ["wingman-presets", "wingman-chatter"], [5, 4], 5),
+                _pair("Status", "shield", ["ship-status-shields", "ship-status-warnings"], [8, 8], 9),
+            ]
+        elif key == "starbuck-pilot":
+            selected.insert(2, _watch())
         elif key == "starbuck-ops":
             # Session diagnostics are available by hand even away from the menu.
             next(page for page in selected if page["id"] == "session")["name"] = "Info"

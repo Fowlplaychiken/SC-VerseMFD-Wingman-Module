@@ -53,13 +53,27 @@ _FLIGHT_PINS = {
     "main.js": "69848322f810284f2d1dd7e0f8e2829f501d1e9f6188762572c32044a442a44c",
     "icon.svg": "0d36566323073091eecaa5a8fd6ec5de81545161efec8e6d012fd54a73c2f518",
 }
-_CONTROL_PINS = {
+_ORIGINAL_CONTROL_PINS = {
     "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
     "main.js": "1960c2e0cabfc509339d201aee1e066bd36a7756555251234fbae1a30574182a",
     "module.json": "2cc55297cb47dad58f27a0e0c64cb105df66e6cda09cb7e0b2acf42ff00bc95e",
     "panels/alerts/panel.json": "bf4bc0b2062d98d6665c742c6c2c4967bda179a0cda8a054d1a33c7a8854da5a",
     "panels/controls/panel.json": "6bba0445f5d0f6917f4b1690ea379ca663d4c335999dc575e00aab8cee1e06ae",
     "panels/stations/panel.json": "b726a4eb5b7488d3c848de22ef83bd02491588bd791f9a0d8ab05038231add36",
+}
+_CONTROL_PINS = {
+    "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
+    "main.js": "ad442e9352a393d857ab2513875e271b9409fdd92b22189f9e0a16a5e29db869",
+    "module.json": "5a52412e95bba1ca8772536798304e2520610b5b7a2e0b5ab476f86d7f55a385",
+    "panels/alerts/panel.json": "0cbb06413ec6fb73224f1376d56e8bc741e2d995b98dd4be16a7aa30468618d5",
+    "panels/chatter/panel.json": "33739692e309c014c99d4bc01ec1fcc66a3813cc3ff0a1307ad8bb01d32cfa90",
+    "panels/controls/panel.json": "f0c7ccba8006afd3aee69d587b06cd782e69b48a8ad8fd44bf22e7182d94fc1a",
+    "panels/presets/panel.json": "0d45c8b3a4fad2cb735f3355c222e28c556df9d36ecbc50c27eed48698bfeb3f",
+    "panels/radio/panel.json": "eadd306213638a9f69dadeecd580e5eb27232027c7c21da9d4d0faafd245d599",
+    "panels/stations/panel.json": "93949424f670ffdb4c871b9384155de8c3e5358ad16a7a031f3e0463fd6f4d7c",
+    "panels/timers/panel.json": "3999af3b17a7d5c16ece78f080b6a5e1467fe6a12f114d2637dc71c973d35cb2",
+    "panels/volume/panel.json": "656094829a821f6e1488ba8896427776a8389af70a6783265f7412ce67dbe323",
+    "panels/wilma/panel.json": "393c0f2bfab6b0166a92e2e24ee0292a41d27aa45be7669867ab46e4d6b2a75a",
 }
 _PREVIOUS_SHA256 = {
     "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
@@ -531,11 +545,15 @@ def flight_installed() -> bool:
 def controls_installed() -> bool:
     if os.name != "nt":
         return False
-    try:
-        _verified_controls(_modules_directory() / "wingman-controls")
-        return True
-    except (OSError, ValueError):
-        return False
+    # The original deck speaks the same protocol. Keep its existing grant
+    # usable while the pilot reviews the new panels in VerseMFD.
+    for pins in (_CONTROL_PINS, _ORIGINAL_CONTROL_PINS):
+        try:
+            _verified_controls(_modules_directory() / "wingman-controls", pins)
+            return True
+        except (OSError, ValueError):
+            continue
+    return False
 
 
 def install_controls() -> str:
@@ -570,6 +588,9 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
             try:
                 _verified_controls(destination, pins)
             except (OSError, ValueError):
+                if bundle == _CONTROL_BUNDLE and controls_installed():
+                    return ("Your original controls still work. Add the new Starbuck file in VerseMFD "
+                            "and review Wingman Controls for the six separate panels.")
                 return f"An existing {label} add-on differs. I left it alone."
             return f"{label} is installed. " + review
         content = _verified_controls(bundle, pins)
@@ -592,8 +613,10 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
                 for name in content:
                     _plain_directory((stage / name).parent)
                     (stage / name).unlink(missing_ok=True)
-                for folder in ("panels/alerts", "panels/controls", "panels/stations", "panels", "."):
+                parents = {p for name in content for p in Path(name).parents}
+                for folder in sorted(parents, key=lambda p: len(p.parts), reverse=True):
                     if (stage / folder).is_dir():
+                        _plain_directory(stage / folder)
                         (stage / folder).rmdir()
             except OSError:
                 pass

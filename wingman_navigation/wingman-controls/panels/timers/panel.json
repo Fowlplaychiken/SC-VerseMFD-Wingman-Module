@@ -1,0 +1,130 @@
+{
+  "format": 3,
+  "id": "wingman-timers",
+  "name": "Wingman · Timers",
+  "author": "Fowlplaychiken",
+  "license": "GPL-3.0-only",
+  "size": [5, 4],
+  "needs": "",
+  "title": "TIMERS",
+  "title_size": "M",
+  "icon": "timer",
+  "note": "{plugins.wingman-controls.state.timers}",
+  "look": [
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.timers",
+        "value": "READY"
+      },
+      "text": "accent"
+    },
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.timers",
+        "value": "OFF"
+      },
+      "text": "dim"
+    },
+    {
+      "if": {
+        "bind": "plugins.wingman-controls.state.timers",
+        "value": "BUSY"
+      },
+      "text": "label"
+    },
+    {
+      "text": "warning"
+    }
+  ],
+  "widgets": [
+    {
+      "type": "text",
+      "rect": [0, 0, 1, 0.22],
+      "text": "{plugins.wingman-controls.reply.timers}",
+      "size": "M",
+      "wrap": true,
+      "align": "center",
+      "frame": false,
+      "look": [
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.timers",
+            "value": "CHECK"
+          },
+          "text": "warning"
+        },
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.timers",
+            "value": "WAITING"
+          },
+          "text": "accent"
+        },
+        {
+          "if": {
+            "bind": "plugins.wingman-controls.state.timers",
+            "value": "OFF"
+          },
+          "text": "label"
+        },
+        {
+          "text": "label"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0, 0.26, 1, 0.35],
+      "label": "ACTIVE TIMERS",
+      "icon": "timer",
+      "bind": "plugins.wingman-controls.available.timers_status",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "timers_status"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    },
+    {
+      "type": "button",
+      "rect": [0, 0.65, 0.487, 0.35],
+      "label": "5 MIN",
+      "icon": "timer",
+      "bind": "plugins.wingman-controls.available.timer_5",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "timer_5"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    },
+    {
+      "type": "button",
+      "rect": [0.512, 0.65, 0.487, 0.35],
+      "label": "15 MIN",
+      "icon": "timer",
+      "bind": "plugins.wingman-controls.available.timer_15",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "timer_15"
+        }
+      ],
+      "on": [
+        "pressed"
+      ],
+      "icon_always": true
+    }
+  ]
+}

@@ -2,12 +2,14 @@
 
 Ask for a route, hear the next turn or put flight instruments on a tablet. One Windows PC is enough.
 
-**[Wingman skill · ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.5/wingman_navigation-0.1.5.zip)** &nbsp; · &nbsp; **[Starbuck tablet layout · VMFD](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.5/Starbuck.vmfd)** &nbsp; · &nbsp; Preview 0.1.5 · Wingman AI 3.2.16 · Star Citizen 5.0
+**[Download the Wingman skill](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.6/wingman_navigation-0.1.6.zip)** · [One display](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.6/Starbuck.vmfd) · [Two tablets and a phone](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.6/Starbuck-Stations.vmfd)
 
-![Illustrated course check. From 315°, turn right 90° to heading 045° with 3.4 km remaining.](https://raw.githubusercontent.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/v0.1.5/docs/course-check.svg)
+Preview 0.1.6 · Wingman AI 3.2.16 · Star Citizen 5.0
+
+![Illustrated course check. From 315°, turn right 90° to heading 045° with 3.4 km remaining.](https://raw.githubusercontent.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/v0.1.6/docs/course-check.svg)
 
 > [!IMPORTANT]
-> **VerseMFD 1.0.12+** requires an [approved bridge](https://mfd.verseguide.com/#/modules/verseguide) for spoken VerseGuide readings, the flight director and voice control of cards. Approval is unconfirmed. Desktop overlays, tablet buttons and Starmap requests work independently.
+> **VerseMFD 1.0.12+** requires an [approved bridge](https://mfd.verseguide.com/#/modules/verseguide) for spoken VerseGuide readings, the flight director and voice control of cards. This preview does not include that approval. Desktop overlays, tablet buttons and Starmap requests work independently.
 
 ## Start with voice
 
@@ -28,17 +30,19 @@ Ask for a route, hear the next turn or put flight instruments on a tablet. One W
 
 ## Optional tablet
 
-![Illustrated Wilma tab. Recall or silence warnings, count timers or start a 5 or 15 minute reminder.](https://raw.githubusercontent.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/v0.1.5/docs/starbuck.svg)
+![Illustration of the Wingman tab with six compact panels for radio playback, volume, stations, warnings, timers and chatter.](https://raw.githubusercontent.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/v0.1.6/docs/starbuck.svg)
 
-1. In VerseMFD, select **Add-ons → Add from a file** and choose **Starbuck.vmfd**. Choose **MFD → New MFD → From a template → Starbuck**.
-2. Enable tablet access under **Status** or **Settings → Other devices**. On your home Wi-Fi, open the displayed address in the tablet browser, enter the pairing code and choose **Starbuck**. No USB cable or screen mirroring is needed.
-3. To control Wingman, enable **Tablet controls** on one pilot. In VerseMFD, review **Wingman Controls** and choose **Allow and start**. Ask **“Check tablet controls.”**
+1. Import **Starbuck.vmfd** for one display or **Starbuck-Stations.vmfd** for separate Pilot, Operations and Phone views. In VerseMFD use **Add-ons → Add from a file**, then **MFD → New MFD → From a template**. Existing displays keep their layout.
+2. Under **Status** or **Settings → Other devices**, enable tablet access. On trusted Wi-Fi, open the address shown, enter the pairing code and choose a display.
+3. Enable **Tablet controls** on one Wingman pilot. In VerseMFD review **Wingman Controls** and choose **Allow and start**. Ask **“Check tablet controls.”**
 
-Swipe or tap the [18 pages](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/v0.1.5/layout/README.md). **Radio**, **Stations** and **Wilma** use the skills you enable, including **SC Radio**, **Radio Chatter**, **Wailing Wilma** and **Enhanced Timers**. AI chatter can use provider credits. Tablet activation is off by default. Other pages include game controls. Use a trusted network and turn sharing off when finished.
+Open **Wingman** on Starbuck or Operations for six resizable panels. Move just **Timers** or **Wailing Wilma** beside your flight instruments. [See all layouts and upgrade steps](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/v0.1.6/layout/README.md).
+
+Add [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman), [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) or [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) as needed. Buttons stay disabled for missing skills. Optional AI chatter can use provider credits. Other pages include game controls. Turn sharing off when finished.
 
 ## Connect the bridge
 
-![VerseGuide Desktop draws the cards. Two VerseMFD add-ons connect it to Wingman on this PC.](https://raw.githubusercontent.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/v0.1.5/docs/navigation-link.svg)
+![VerseGuide Desktop draws the cards. Two VerseMFD add-ons connect it to Wingman on this PC.](https://raw.githubusercontent.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/v0.1.6/docs/navigation-link.svg)
 
 - **VerseMFD 1.0.12+** · Look for the approved **Wingman Navigation** version in the [Marketplace](https://mfd.verseguide.com/#/marketplace). Pairing alone does not grant access.
 - **Already on 1.0.11** · Say **“Install the navigation bridge”** and restart VerseMFD.
@@ -83,4 +87,4 @@ Disable the Wingman add-ons in VerseMFD to stop sharing. To remove the skill, cl
 
 </details>
 
-[Support and privacy](mailto:unexpectedinquisition@gmail.com) · [License](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/v0.1.5/LICENSE) · Independent fan project unaffiliated with CIG, VerseGuide or ShipBit.
+[Support and privacy](mailto:unexpectedinquisition@gmail.com) · [License](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/v0.1.6/LICENSE) · Independent fan project unaffiliated with CIG, VerseGuide or ShipBit.

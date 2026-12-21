@@ -1,6 +1,6 @@
 # Starbuck flight deck
 
-Use one tablet for flight instruments, navigation, music and reminders. The first eight tabs run from **Flight → HUD → Radio → Stations → Wilma → Nav → Route → Jobs**. Tap a tab to jump straight there, swipe left for the next page or right to go back.
+Use one tablet for flight instruments, navigation, music and reminders. The first six of 16 tabs are **Flight → HUD → Wingman → Nav → Route → Jobs**. Tap a tab to jump straight there, swipe left for the next page or right to go back.
 
 ## Put Starbuck on your tablet
 
@@ -11,17 +11,23 @@ Use one tablet for flight instruments, navigation, music and reminders. The firs
 
 ## Two tablets and a phone
 
-Import [Starbuck Stations](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.5/Starbuck-Stations.vmfd) under **Add-ons → Add from a file**. Then use **MFD → New MFD → From a template** once for each display you want. Open VerseMFD on each device and choose a different display. Each keeps the page you select, even in combat.
+Import [Starbuck Stations](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.6/Starbuck-Stations.vmfd) under **Add-ons → Add from a file**. Then use **MFD → New MFD → From a template** once for each display you want. Open VerseMFD on each device and choose a different display. Each keeps the page you select, even in combat.
 
 | Display | Pages |
 | --- | --- |
-| **Starbuck Pilot** | Flight, HUD, Combat, Land, Quantum and Assists |
-| **Starbuck Operations** | Nav, Route, Jobs, Systems, Mining, Salvage, Crew, On foot and Info |
+| **Starbuck Pilot** | Flight, HUD, Watch, Combat, Land, Quantum and Assists |
+| **Starbuck Operations** | Nav, Route, Jobs, Wingman, Systems, Mining, Salvage, Crew, On foot and Info |
 | **Starbuck Phone** | Wilma, Radio, Stations and Status. Turn the phone sideways. |
 
 On iPhone, open the PC’s tablet address in Safari. Choose **Share → Add to Home Screen**, then open the icon and enter the code there if prompted. The phone uses your home Wi-Fi. No App Store download or developer mode is needed.
 
 Keep the original **Starbuck** display if you also want one screen that switches pages automatically. The three extra displays work independently of GameGlass.
+
+## Arrange your controls
+
+The **Wingman** tab puts six panels on one page. In the MFD editor, add, move or resize individual panels like any built-in instrument. For example, place **Timers** next to **Wailing Wilma** below shields and warning lights. Pilot’s **Watch** page starts that way.
+
+**Upgrading an older layout?** Import the new file, review **Wingman Controls** in **Add-ons → Modules**, then make a new display from the updated template. Keep the old display until the new one works. Its Radio, Stations and Wilma tabs still work with the updated module.
 
 ## Quick access
 
@@ -29,8 +35,8 @@ Keep the original **Starbuck** display if you also want one screen that switches
 | --- | --- |
 | Flight | Read speed, heading and altitude across the top. Check fuel, boost, shields and warnings below. |
 | HUD | See shields around the FleetYards ship display. Gear, doors and engine power are live touch controls. |
-| Radio · Stations | Control playback and volume, pick a station or playlist and check Radio Chatter. Enabling AI chatter can use your configured provider. |
-| Wilma | Check the last warning category, mute or unmute Wilma and start a reminder for 5 or 15 minutes. |
+| Wingman · Radio | Control playback and volume, choose a station or playlist and check Radio Chatter. Turning on AI chatter can use your configured provider. |
+| Wingman · Watch | Recall the last warning category, mute or unmute Wilma, count timers or start a reminder for 5 or 15 minutes. |
 | Nav · Route | Follow heading and steps or toggle overlays on Nav. Check the destination, location accuracy and daylight on Route. |
 | Jobs | Tap a contract tab for its giver, current objective and completed count. Check your location, quantum destination, jurisdiction and wallet alongside it. |
 
@@ -57,7 +63,7 @@ Keep the original **Starbuck** display if you also want one screen that switches
 
 The template references panels by ID. Check **Add-ons → Modules** for the relevant module and review its permissions.
 
-- **Wingman Controls** supplies Radio, Stations and Wilma. Follow the [Wingman setup](../README.md). Lit buttons are available. The reply strip shows the last result.
+- **Wingman Controls** connects [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman), [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma), [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) and Radio Chatter. Enable only the skills you want. Follow the [Wingman setup](../README.md#optional-tablet). Each panel shows its own reply for up to 20 seconds. If you see **CHECK**, verify the result in Wingman before tapping again.
 - **VerseGuide** supplies Nav, Route and the location card on Jobs. Connect VerseGuide Desktop and start directions. Some panels also toggle their matching desktop overlay when tapped.
 - **FleetYards** supplies HUD. **Download ship pictures** in its settings is optional. A tablet browser may show a symbol in place of artwork.
 

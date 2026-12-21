@@ -31,6 +31,9 @@ def payload(wheel: bytes) -> dict[str, bytes]:
                  "wingman-controls/main.js", "wingman-controls/icon.svg", "wingman-controls/module.json",
                  "wingman-controls/panels/controls/panel.json", "wingman-controls/panels/alerts/panel.json",
                  "wingman-controls/panels/stations/panel.json",
+                 "wingman-controls/panels/radio/panel.json", "wingman-controls/panels/volume/panel.json",
+                 "wingman-controls/panels/presets/panel.json", "wingman-controls/panels/timers/panel.json",
+                 "wingman-controls/panels/wilma/panel.json", "wingman-controls/panels/chatter/panel.json",
                  "wingman-nav/main.js", "wingman-nav/module.json", "wingman-nav/icon.svg"):
         data = (SKILL / path).read_bytes()
         if path.endswith(".py"):
@@ -99,7 +102,7 @@ def build_display(wheel: bytes, dest: Path, *, stations: bool = False) -> Path:
         raise ValueError("Invalid display")
     manifest = {
         "format": 1, "id": "starbuck", "kind": "mfd", "app": "1.0.11",
-        "name": display["name"], "version": "0.1.0", "author": display["author"],
+        "name": display["name"], "version": "0.1.1", "author": display["author"],
         "description": display["description"], "license": display["license"],
         "needs": [
             {"kind": "module", "id": "verseguide", "version": "0.3.7"},
