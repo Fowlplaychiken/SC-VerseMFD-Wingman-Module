@@ -26,6 +26,10 @@ def test_copy_preserves_source_except_license_author_and_identity(module_id):
             identity = marketplace.MARKET_IDS.get(module_id, module_id)
             if name == "module.json":
                 expected["id"] = identity
+                if module_id == "wingman-nav":
+                    expected["description"] = marketplace.NAV_DESCRIPTION
+                    assert "https://www.wingman-ai.com/" in expected["description"]
+                    assert "No game keys" in expected["description"]
             else:
                 expected = json.loads(json.dumps(expected)
                                       .replace(f"plugins.{module_id}.", f"plugins.{identity}.")
@@ -106,9 +110,11 @@ def test_every_display_binding_and_button_uses_the_reviewed_peer():
     assert "state.wilma" in paths
 
 
-@pytest.mark.parametrize("source", marketplace.DEFAULT_MODULES)
+@pytest.mark.parametrize("source", marketplace.MODULE_FILES)
 def test_marketplace_release_refuses_an_unknown_publisher(source, tmp_path):
-    pins = setup._MARKET_FLIGHT_PINS if source == "wingman-flight" else setup._MARKET_CONTROL_PINS
+    pins = {"wingman-controls": setup._MARKET_CONTROL_PINS,
+            "wingman-flight": setup._MARKET_FLIGHT_PINS,
+            "wingman-nav": setup._MARKET_NAV_PINS}[source]
     identity = marketplace.MARKET_IDS[source]
     assert re.fullmatch(r"[a-z0-9][a-z0-9-]{0,56}-[0123456789abcdefghjkmnpqrstvwxyz]{5}", identity)
     assert any(c.isdigit() for c in identity[-5:])
@@ -150,3 +156,38 @@ def test_marketed_module_never_stages_a_second_copy(tmp_path, monkeypatch, sourc
     (folder / "main.js").write_bytes(b"changed")
     assert not selected() and "left it alone" in install()
     assert not (modules / source).exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Store filesystem checks")
+def test_navigation_uses_only_the_verified_installation(tmp_path, monkeypatch):
+    modules = tmp_path / "modules"
+    identity = setup.MARKET_NAV
+    monkeypatch.setattr(setup, "_modules_directory", lambda: modules)
+    monkeypatch.setattr(setup, "app_version", lambda _: "1.0.13.0")
+    files = marketplace.module_files("wingman-nav", "reviewed-handle", 2026)
+    monkeypatch.setattr(setup, "_MARKET_NAV_PINS", {
+        name: hashlib.sha256(data).hexdigest() for name, data in files.items()
+    })
+    package = marketplace.export("wingman-nav", "reviewed-handle", 2026, tmp_path, verify=True)
+    assert not setup.navigation_module()
+    with ZipFile(package) as archive:
+        archive.extractall(tmp_path)
+    assert setup.navigation_module() == identity
+    receipt = modules / identity / "vg-exempt.json"
+    receipt.write_bytes(b"opaque, validated by VerseMFD alone")
+    assert setup.navigation_module() == identity
+    assert setup.setup_status() == setup.READY_TO_PAIR
+    assert "Marketplace" in setup.install_bridge(update=True)
+    assert not (modules / "wingman-nav").exists()
+    monkeypatch.setattr(setup, "app_version", lambda _: "1.0.11.0")
+    assert "Keep only one" in setup.install_bridge()
+    assert not (modules / "wingman-nav").exists()
+    local = modules / "wingman-nav"
+    local.mkdir()
+    assert "Two Wingman" in setup.setup_status()
+    assert not setup.navigation_module()
+    local.rmdir()
+    (modules / identity / "main.js").write_bytes(b"changed")
+    assert not setup.navigation_module()
+    assert "Review the existing" in setup.setup_status()
+    assert receipt.read_bytes() == b"opaque, validated by VerseMFD alone"

@@ -2,7 +2,7 @@
 
 Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination in Star Citizen, or use [VerseMFD](https://mfd.verseguide.com/) on a phone or tablet to follow a route, tune music and check warnings.
 
-**[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.12)** · [Navigation guide](docs/guide.md) · [Display layouts](layout/README.md)
+**[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.13)** · [Navigation guide](docs/guide.md) · [Display layouts](layout/README.md)
 
 ![One compact radio with station picker and volume above warnings, reminders, vitals, fuel and shields](docs/flight-deck.svg)
 
@@ -12,11 +12,11 @@ Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination
 2. Reopen Wingman, enable **Wingman Navigation** on your assistant and say **“Set up navigation.”**
 3. Try **“Find New Babbage in VerseGuide.”** Pick a result and send directions to [VerseGuide Desktop](https://apps.microsoft.com/detail/9PNN60CC01N4). For the in-game map, [see the separate Starmap option](docs/guide.md#choose-a-destination).
 
-**Spoken directions** on VerseMFD 1.0.12 and later require an approved [navigation bridge](docs/guide.md#connect-the-bridge). You can use the desktop overlays and tablet controls while access is pending.
+**Spoken directions** on VerseMFD 1.0.12 and later require an approved [navigation bridge](docs/guide.md#connect-the-bridge). Desktop overlays and tablet controls work independently.
 
 ## Add a display
 
-1. In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using Marketplace **Wingman Controls 0.1.4** or newer? Choose **Flight-Deck-Layouts.vmfd** instead.
+1. In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) from the Marketplace? Choose **Flight-Deck-Layouts.vmfd** instead.
 2. Choose **MFD → New MFD → From a template → Flight Deck**. Under **Other devices**, pair the display on trusted Wi-Fi.
 3. Enable **Tablet controls** for one assistant, allow **Wingman Controls** in VerseMFD and ask **“Check tablet controls.”**
 
@@ -28,7 +28,7 @@ The **Wingman** tab works with these optional skills on the same assistant. The 
 | [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) | Start a reminder and see the next countdown. |
 | [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) | See current ship warnings and recall the last spoken alert. |
 
-**Using Discord?** [Crew Deck](layout/crew-deck.md) adds an optional Voice Comms panel beside the crew instruments. It can lower SC Radio when Discord plays sound.
+**Using Discord?** [Crew Deck](layout/crew-deck.md) adds an optional [Voice Comms](https://mfd.verseguide.com/#/marketplace/modules?open=voice-comms-4x81p) panel beside the crew instruments. It can lower SC Radio when Discord plays sound.
 
 The Wingman buttons control your assistant. Other VerseMFD pages can send game inputs.
 

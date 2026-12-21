@@ -216,6 +216,7 @@ def test_compatible_local_bridge_does_not_need_an_update_to_pair(stage, monkeypa
     monkeypatch.setattr(setup, "_LOCAL_011_SHA256", {
         **setup._BUNDLE_SHA256, "module.json": hashlib.sha256(manifest.read_bytes()).hexdigest()})
     assert setup.setup_status() == setup.READY_TO_PAIR
+    assert setup.navigation_module() == "wingman-nav"
     assert setup.install_bridge() == setup._UPDATE
     assert "bridge updated" in setup.install_bridge(update=True)
     assert setup._previous_bridge(modules.parent / "wingman-nav-backup-0.1.1") == "0.1.1"
@@ -234,6 +235,7 @@ def test_marketplace_install_is_never_replaced_or_silently_granted(stage, monkey
     receipt = installed / "vg-exempt.json"
     receipt.write_bytes(b"opaque; only the vendor checks access")
     assert setup.setup_status() == setup.READY_TO_PAIR
+    assert setup.navigation_module() == "wingman-nav"
     assert "Marketplace" in setup.install_bridge(update=True)
     assert receipt.read_bytes() == b"opaque; only the vendor checks access"
     with pytest.raises(ValueError):

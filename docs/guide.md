@@ -25,8 +25,8 @@
 
 | VerseMFD add-on | What it supplies on this PC |
 | --- | --- |
-| **Wingman Controls** | Sends taps to the skill and shows radio, timer and warning updates on your display. The optional song line uses display tags and never falls back to filenames. |
-| **Wingman Flight** | Reports seat and travel status when Wingman has no native pilot data. It never steers. |
+| [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) | Sends taps to the skill and shows radio, timer and warning updates on your display. The optional song line uses display tags and never falls back to filenames. |
+| [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) | Reports seat and travel status when Wingman has no native pilot data. It never steers. |
 | **Wingman Navigation** | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
 
 When VerseMFD mentions a **companion app on this PC**, it means the Wingman skill. These three add-ons use a local connection. No separate companion download is needed.
@@ -35,10 +35,10 @@ When VerseMFD mentions a **companion app on this PC**, it means the Wingman skil
 
 ![VerseGuide Desktop draws the cards. Two VerseMFD add-ons connect it to Wingman on this PC.](navigation-link.svg)
 
-- **VerseMFD 1.0.12+** · The **Wingman Navigation** bridge is awaiting VerseGuide access. When approved, install the listed version from the [Marketplace](https://mfd.verseguide.com/#/marketplace).
+- **VerseMFD 1.0.12+** · Look for **Wingman Navigation** in the [Marketplace](https://mfd.verseguide.com/#/marketplace/modules). Spoken readings require a listed version approved for VerseGuide values. If it isn’t listed yet, you can still use your tablet, the Starmap and Desktop overlays.
 - **Already on 1.0.11** · Say **“Install the navigation bridge”** and restart VerseMFD.
 
-Under **Add-ons → Modules**, review **Wingman Navigation**. Choose **Allow and start**. Say **“Check navigation setup.”**
+Keep one copy of **Wingman Navigation** in VerseMFD. Under **Add-ons → Modules**, review it and choose **Allow and start**. Say **“Check navigation setup.”** Waiting for game telemetry means your connection is working.
 
 | Try saying | Result |
 | --- | --- |
@@ -50,7 +50,7 @@ Under **Add-ons → Modules**, review **Wingman Navigation**. Choose **Allow and
 
 ## Optional flight director
 
-The director starts off and never steers. It needs the navigation bridge and a confirmed pilot seat. Choose **Start HUD cues by voice** or **Start spoken cues by voice** in the skill. If Wingman lacks native pilot telemetry, say **“Install Wingman Flight”**, restart VerseMFD and allow **Wingman Flight** in Modules.
+The director starts off and never steers. It needs the navigation bridge and a confirmed pilot seat. Choose **Start HUD cues by voice** or **Start spoken cues by voice** in the skill. If Wingman lacks native pilot telemetry, add [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) or say **“Install Wingman Flight.”** Restart VerseMFD and allow it in Modules.
 
 With a current route in flight, say **“Start flight director”** or **“Start flight director at 2000 meters above destination.”** Height is relative to the destination. Terrain along the way may be higher. **“Stop flight director”** ends cues.
 

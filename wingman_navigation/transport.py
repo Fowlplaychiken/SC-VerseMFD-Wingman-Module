@@ -18,7 +18,7 @@ import stat
 import struct
 import threading
 
-from .setup import MARKET_CONTROLS, MARKET_FLIGHT
+from .setup import MARKET_CONTROLS, MARKET_FLIGHT, MARKET_NAV, navigation_module
 
 try:
     # Custom dependencies are in the Wingman import path during skill loading.
@@ -32,7 +32,7 @@ APP = "Wingman Navigation"
 CONTROLS = "wingman-controls"
 FLIGHT = "wingman-flight"
 _APPS = {ID: APP, CONTROLS: "Wingman Controls", FLIGHT: "Wingman Flight"}
-_APPS.update({MARKET_CONTROLS: _APPS[CONTROLS], MARKET_FLIGHT: _APPS[FLIGHT]})
+_APPS.update({MARKET_CONTROLS: _APPS[CONTROLS], MARKET_FLIGHT: _APPS[FLIGHT], MARKET_NAV: APP})
 PANELS = ("guide", "route", "card", "extra1", "extra2")
 _MAX = 8192
 _LOG = logging.Logger("wingman_navigation.private", level=logging.CRITICAL + 1)
@@ -217,8 +217,12 @@ class Declined(NotReady):
 
 
 @asynccontextmanager
-async def open_link(module: str = ID):
+async def open_link(module: str | None = None):
     """Check the Store peer before hello. Long-lived controls only time out setup."""
+    if module is None:
+        module = await asyncio.to_thread(navigation_module)
+        if module not in (ID, MARKET_NAV):
+            raise NotReady("Check navigation setup. Use one verified Wingman Navigation add-on in VerseMFD.")
     _check(module in _APPS)
     sock = None
     try:
@@ -232,7 +236,7 @@ async def open_link(module: str = ID):
             await asyncio.to_thread(verify_peer, link.port, sock.getsockname()[1])
             async with connect(
                 f"ws://127.0.0.1:{link.port}/", sock=sock, proxy=None, compression=None,
-                max_size=_MAX, max_queue=2, ping_interval=30 if module != ID else None, open_timeout=1.2,
+                max_size=_MAX, max_queue=2, ping_interval=None if module in (ID, MARKET_NAV) else 30, open_timeout=1.2,
                 close_timeout=0.2, logger=_LOG,
             ) as ws:
                 sock = None  # The WebSocket transport owns it now.
