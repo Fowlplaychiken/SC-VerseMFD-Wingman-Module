@@ -1,12 +1,12 @@
 {
   "format": 1,
   "kind": "versemfd-mfd",
-  "name": "Starbuck",
+  "name": "Flight Deck",
   "author": "Fowlplaychiken",
   "license": "GPL-3.0-only",
-  "description": "A 16:10 flight deck with automatic pages, Wingman radio and reminders, two VerseGuide views and a full-screen FleetYards HUD.",
+  "description": "Switch between flight, landing, navigation and on-foot instruments as you play. Includes optional panels for radio, reminders and warnings.",
   "mfd": {
-    "name": "Starbuck",
+    "name": "Flight Deck",
     "design_for": "size:1280x800",
     "design_portrait": false,
     "look": {

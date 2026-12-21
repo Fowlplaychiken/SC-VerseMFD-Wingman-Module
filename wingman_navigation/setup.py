@@ -79,7 +79,7 @@ _COMPACT_CONTROL_PINS = {
     "panels/volume/panel.json": "656094829a821f6e1488ba8896427776a8389af70a6783265f7412ce67dbe323",
     "panels/wilma/panel.json": "393c0f2bfab6b0166a92e2e24ee0292a41d27aa45be7669867ab46e4d6b2a75a",
 }
-_CONTROL_PINS = {
+_LOCAL_012_PINS = {
     "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
     "main.js": "5091f83f9b70f188a787925cca3074b9cc3ce3b584e82b88dd6b922edacc52e7",
     "module.json": "d3eeb9c42ddbddfbacade17ebb62b9195e342f8c4979f59ab8731930378af8a5",
@@ -95,7 +95,7 @@ _CONTROL_PINS = {
     "panels/wilma/panel.json": "fe6a7f6222e214218271a7f1edfba5a38e9b23228032ec7d5796f425c20fc0ad",
 }
 # Marketplace exports are separate, reviewed MIT copies.
-_MARKET_CONTROL_PINS = {
+_MARKET_012_PINS = {
     "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
     "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
     "main.js": "9452e961485f62c6d809da2cb4db548751b2123a20031201d7e31b4a57ae89d8",
@@ -110,6 +110,22 @@ _MARKET_CONTROL_PINS = {
     "panels/volume/panel.json": "8563e0dd0a975185afd203004c6810298bc75567467e8da3e34835bf3adce778",
     "panels/watch/panel.json": "c8669a64b97b31690ca2d87a5871b931e2a4ed64129f1cb866d1b1c5f29d8e8d",
     "panels/wilma/panel.json": "830c4673e5bc2d806ddc063bbd8c398b8dc4b94cf55e917dfb9e60fa9c406248",
+}
+_CONTROL_PINS = {
+    **_LOCAL_012_PINS,
+    "module.json": "7584e64644c3b3e0c39635b2ec6ab15cfa08ae485707f73227b5566927280602",
+    "main.js": "55e345dc09636b1e11ab30e98ed59e5a12e5f19f5bd8d1d6ae6a9fcb57ef27c5",
+    "panels/volume/panel.json": "067de698dbcae78a1749618332d838d02d6a0bb33a607c92564c3bbe612ac310",
+    "panels/presets/panel.json": "13af9c9975f019d5fd4cbb0219ce2ee3a828460c169ff117f955d757df272087",
+    "panels/timers/panel.json": "1c4945800e2ff3be91b0e9510dd63a595e4f006c498f2323ac2b1b6cc4b896fb",
+}
+_MARKET_CONTROL_PINS = {
+    **_MARKET_012_PINS,
+    "module.json": "f33daa78782695fcf9b22bc16e592b683a932646dc54e85194de2003e9f3cd78",
+    "main.js": "c3dc7e2231d3084c19925d753329473551ccfb6aefface6414b440de57c67846",
+    "panels/volume/panel.json": "5b4e46156d8b496ea8bf2e3c69ec3f128c9425517b6e1a6a61326c436dea918e",
+    "panels/presets/panel.json": "0be7e4d1c081f37de4cb5016d05707a88f767eb1b898018cb10fa23ed619ebb7",
+    "panels/timers/panel.json": "8b44fca902a539ff41396da697e356657ef0c54c277373c61ae630c8a5ff7216",
 }
 _MARKET_FLIGHT_PINS = {
     "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
@@ -587,7 +603,7 @@ def _present(folder: Path) -> bool:
     return True
 
 
-def _optional_module(local: str, published: str, releases, market_pins) -> InstalledModule | None:
+def _optional_module(local: str, published: str, releases, market_releases) -> InstalledModule | None:
     """Select one verified installation. Never mix a local panel with a Marketplace peer."""
     if os.name != "nt":
         return None
@@ -597,8 +613,7 @@ def _optional_module(local: str, published: str, releases, market_pins) -> Insta
         if _present(modules / published):
             if _present(modules / local):
                 return None  # Which copy owns a panel depends on the app's load order.
-            _verified_controls(modules / published, market_pins)
-            return InstalledModule(published, releases[0][0])
+            local, releases = published, market_releases
         for version, pins in releases:
             try:
                 _verified_controls(modules / local, pins)
@@ -612,7 +627,7 @@ def _optional_module(local: str, published: str, releases, market_pins) -> Insta
 
 def flight_module() -> str:
     match = _optional_module("wingman-flight", MARKET_FLIGHT,
-                             (("0.1.0", _FLIGHT_PINS),), _MARKET_FLIGHT_PINS)
+                             (("0.1.0", _FLIGHT_PINS),), (("0.1.0", _MARKET_FLIGHT_PINS),))
     return match.module_id if match else ""
 
 
@@ -623,8 +638,9 @@ def flight_installed() -> bool:
 def control_installation() -> InstalledModule | None:
     return _optional_module(
         "wingman-controls", MARKET_CONTROLS,
-        (("0.1.2", _CONTROL_PINS), ("0.1.1", _COMPACT_CONTROL_PINS),
-         ("0.1.0", _ORIGINAL_CONTROL_PINS)), _MARKET_CONTROL_PINS,
+        (("0.1.3", _CONTROL_PINS), ("0.1.2", _LOCAL_012_PINS),
+         ("0.1.1", _COMPACT_CONTROL_PINS), ("0.1.0", _ORIGINAL_CONTROL_PINS)),
+        (("0.1.3", _MARKET_CONTROL_PINS), ("0.1.2", _MARKET_012_PINS)),
     )
 
 
@@ -677,11 +693,14 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
             try:
                 _verified_controls(destination, pins)
             except (OSError, ValueError):
-                if ((bundle == _CONTROL_BUNDLE and control_version() == "0.1.2")
+                if ((bundle == _CONTROL_BUNDLE and control_version() == "0.1.3")
                         or (bundle == _FLIGHT_BUNDLE and flight_installed())):
                     return f"{label} is installed. " + review
                 if bundle == _CONTROL_BUNDLE and controls_installed():
-                    return ("Your original controls still work. Add the new Starbuck file in VerseMFD "
+                    if control_version() == "0.1.2":
+                        return ("Your existing controls still work. Import Flight Deck in VerseMFD "
+                                "for the volume presets and countdown bars.")
+                    return ("Your original controls still work. Import Flight Deck in VerseMFD "
                             "and review Wingman Controls for the six separate panels.")
                 return f"An existing {label} add-on differs. I left it alone."
             return f"{label} is installed. " + review

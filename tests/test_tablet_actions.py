@@ -180,6 +180,22 @@ def test_control_receipts(host, action, reply, expected):
     assert host.tools.calls == [("sc_radio_control", {"action": action})]
 
 
+def test_fixed_level_steps_require_new_controls_and_exact_confirmation(host):
+    for level in (20, 40, 60, 80):
+        action = f"level_{level}"
+        assert action not in supported(host, allow_tuner=True)
+        assert action in supported(host, allow_levels=True)
+        host.tools.replies["sc_radio_volume"] = f"SC Radio volume set to {level}%."
+        assert run(host, action) == f"Radio: volume {level}%"
+        assert host.tools.calls[-1] == ("sc_radio_volume", {"percent": level})
+    assert run(host, "level_20") == "Radio: volume unconfirmed"
+    for action in ("level_100", "level_-10", "level_23", "level_40/80"):
+        assert run(host, action) == "Action unavailable"
+    assert len(host.tools.calls) == 5
+    host.tools.owners["sc_radio_volume"] = "Other"
+    assert "level_20" not in supported(host, allow_levels=True)
+
+
 def test_volume_wilma_and_private_timer_rows(host):
     host.tools.replies.update(sc_radio_volume="SC Radio volume set to 35%.",
                               wilma_status="Wailing Wilma: watching; private reading: SECRET.",

@@ -1,0 +1,72 @@
+# Navigation guide
+
+[Install the skill](../README.md) · [Choose a display](../layout/README.md) · [Report a problem](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/issues)
+
+![Illustrated course check. From heading 315°, turn right 90° to 045° with 3.4 km remaining.](course-check.svg)
+
+## Set up surface navigation
+
+1. For surface routes, say **“Install VerseGuide Desktop”** and **“Install VerseMFD.”** Confirm each in your next reply within 45 seconds. Or get [Desktop](https://apps.microsoft.com/detail/9PNN60CC01N4) and [VerseMFD](https://apps.microsoft.com/detail/9NM4M4D0R6M6) from the Microsoft Store. Say **“Start navigation”** to open both.
+2. Sign in under **Connect** in Desktop. Enable **Settings → Local API**. Leave **Allow other PCs** off. Enable Star Citizen telemetry.
+3. In **VerseMFD → Add-ons → Modules**, review **VerseGuide**. Choose **Allow and start** and approve pairing in Desktop. For spoken reports, also [connect the bridge](#connect-the-bridge).
+
+## Choose a destination
+
+| What you want | What to say or do |
+| --- | --- |
+| Plot an in-game route | **“Set my GPS to Lorville.”** With the optional **SetRouteAI** skill enabled and calibrated, Wingman requests a Starmap route. Check the map for the result. |
+| Find a surface location | **“Find New Babbage in VerseGuide.”** Pick the location, select **Directions**, choose your start and **Send to VerseGuide Desktop**. |
+| Save a favorite | Put `Home = https://verseguide.com/location/STANTON/IV` in **VerseGuide bookmarks**, one public link per line. **“Set my GPS to Home”** opens it. Saved names take priority. |
+| Get a fresh position | Type `/showlocation` in Star Citizen chat. **“Refresh my GPS”** checks the current fix. Wingman can prompt after a jump, seat change or completed job. It never types into chat. |
+
+## Which add-on do I need?
+
+**Wingman Navigation** is the skill you enable in Wingman AI. The VerseMFD add-ons do different jobs. Review each under **Add-ons → Modules** and enable only what you use.
+
+| VerseMFD add-on | What it supplies on this PC |
+| --- | --- |
+| **Wingman Controls** | Sends taps to the skill and returns current music, timer and warning status to your display. |
+| **Wingman Flight** | Reports seat and travel status when Wingman has no native pilot data. It never steers. |
+| **Wingman Navigation** | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
+
+When VerseMFD mentions a **companion app on this PC**, it means the Wingman skill. These three add-ons use a local connection. No separate companion download is needed.
+
+## Connect the bridge
+
+![VerseGuide Desktop draws the cards. Two VerseMFD add-ons connect it to Wingman on this PC.](navigation-link.svg)
+
+- **VerseMFD 1.0.12+** · The **Wingman Navigation** bridge is awaiting VerseGuide access. When approved, install the listed version from the [Marketplace](https://mfd.verseguide.com/#/marketplace).
+- **Already on 1.0.11** · Say **“Install the navigation bridge”** and restart VerseMFD.
+
+Under **Add-ons → Modules**, review **Wingman Navigation**. Choose **Allow and start**. Say **“Check navigation setup.”**
+
+| Try saying | Result |
+| --- | --- |
+| “Which way do I turn?” | Turn and heading, with a warning for an estimate. |
+| “Approach brief.” | Turn, distance and destination height when available. |
+| “What’s my route ETA?” · “When is sunset?” | Estimated arrival or daylight at your location. |
+| “Hide the directions.” · “Show the heading guide.” | Change the visible cards. |
+| “Clear my VerseGuide route.” | Say **“Confirm clear VerseGuide route”** within 45 seconds. |
+
+## Optional flight director
+
+The director starts off and never steers. It needs the navigation bridge and a confirmed pilot seat. Choose **Start HUD cues by voice** or **Start spoken cues by voice** in the skill. If Wingman lacks native pilot telemetry, say **“Install Wingman Flight”**, restart VerseMFD and allow **Wingman Flight** in Modules.
+
+With a current route in flight, say **“Start flight director”** or **“Start flight director at 2000 meters above destination.”** Height is relative to the destination. Terrain along the way may be higher. **“Stop flight director”** ends cues.
+
+## Radar, troubleshooting and updates
+
+- Say **“Install Planetary Radar.”** Review the [add-on](https://verseguide.com/tools/addons) in Desktop. Choose **Settings → Extra overlay 1 → Card → Planetary Radar**.
+- Bring Star Citizen to the front. **Ctrl+Shift+N** toggles Desktop cards. For voice issues, check bridge access, the output device and installed Microsoft voices.
+- Updating? Replace the skill folder with Wingman closed. Use Marketplace updates for approved bridges. For a compatible local bridge, say **“Update the navigation bridge.”** Restart VerseMFD and review permissions.
+- Ask **“Open VerseMFD panel builder”** to [customize a panel](https://mfd.verseguide.com/#/builder).
+
+## Privacy and removal
+
+The bridge holds navigation readings in memory. Reports use local clips or Microsoft voices. Wingman providers can process your words and setup replies. Wingman Flight shares seat, travel and airborne status locally. Wingman Controls accepts fixed button requests from your paired display and shares short status updates locally. Paired displays can see game data and configured station names. Private music titles and reminder text stay off these panels.
+
+Bookmarks stay in Wingman settings. Opening one visits VerseGuide. Desktop sends positions from `/showlocation` to your account. [VerseGuide](https://verseguide.com/legal/privacy) keeps the last 20. Delete them under **Profile → Desktop**.
+
+Disable the Wingman add-ons in VerseMFD to stop sharing. To remove the skill, clear bookmarks, disable the skill, quit Wingman and delete `wingman_navigation` from `custom_skills`.
+
+[Support and privacy](mailto:unexpectedinquisition@gmail.com) · [License](../LICENSE) · Independent fan project unaffiliated with CIG, VerseGuide or ShipBit.

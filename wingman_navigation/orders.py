@@ -63,8 +63,7 @@ def normalize(message: str, *, pilot: str = "") -> str | None:
     if isinstance(pilot, str) and pilot.strip():
         name = " ".join(pilot.casefold().replace("’", "'").split())
         if name not in ("no", "do not", "don't", "never", "cancel", "stop"):
-            address = re.escape(name) + ("s?" if name == "starbuck" else "")
-            text = re.sub(r"^" + address + r"[,!: ]+", "", text)
+            text = re.sub(r"^" + re.escape(name) + r"[,!: ]+", "", text)
     text = re.sub(r"^(?:(?:please|navigator)[,!: ]+)+", "", text)
     text = re.sub(r"(?:,? please|,? thanks)$", "", text)
     text = re.sub(r"^(?:can|could|would) you (?:please )?", "", text)

@@ -11,11 +11,68 @@
   "note": "{plugins.wingman-controls.state.volume}",
   "widgets": [
     {
-      "type": "text",
-      "rect": [0, 0, 1, 0.22],
-      "text": "{plugins.wingman-controls.reply.volume}",
-      "wrap": true,
-      "align": "center"
+      "type": "button",
+      "rect": [0, 0, 0.235, 0.245],
+      "label": "20%",
+      "bind": "plugins.wingman-controls.available.level_20",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_20"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.255, 0, 0.235, 0.245],
+      "label": "40%",
+      "bind": "plugins.wingman-controls.available.level_40",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_40"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.51, 0, 0.235, 0.245],
+      "label": "60%",
+      "bind": "plugins.wingman-controls.available.level_60",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_60"
+        }
+      ],
+      "on": [
+        "true"
+      ]
+    },
+    {
+      "type": "button",
+      "rect": [0.765, 0, 0.235, 0.245],
+      "label": "80%",
+      "bind": "plugins.wingman-controls.available.level_80",
+      "unavailable": "disable",
+      "tap": [
+        {
+          "plugin": "wingman-controls",
+          "command": "level_80"
+        }
+      ],
+      "on": [
+        "true"
+      ]
     },
     {
       "type": "button",
@@ -84,6 +141,15 @@
       "on": [
         "pressed"
       ]
+    },
+    {
+      "type": "bar",
+      "rect": [0, 0.614, 1, 0.032],
+      "bind": "plugins.wingman-controls.meter.volume",
+      "min": 0,
+      "max": 100,
+      "segments": 20,
+      "unavailable": "hide"
     }
   ],
   "icons": {

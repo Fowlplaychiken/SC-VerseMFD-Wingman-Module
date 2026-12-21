@@ -10,6 +10,7 @@ import urllib.request
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from layout.stations import station_files
+from wingman_navigation.setup import MARKET_CONTROLS
 
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "wingman_navigation"
@@ -23,7 +24,7 @@ def payload(wheel: bytes) -> dict[str, bytes]:
     if sha256(wheel).hexdigest() != DIGEST:
         raise ValueError("Wrong websockets wheel")
     files = {}
-    for path in ("__init__.py", "default_config.yaml", "main.py", "navigation.py",
+    for path in ("__init__.py", "default_config.yaml", "logo.png", "main.py", "navigation.py",
                  "transport.py", "local_voice.py", "orders.py", "setup.py", "direct.py",
                  "destinations.py", "tablet.py", "tablet_actions.py", "tablet_live.py", "starmap.py",
                  "events.py", "position.py", "flight.py", "director.py",
@@ -40,7 +41,8 @@ def payload(wheel: bytes) -> dict[str, bytes]:
         if path.endswith(".py"):
             compile(data, path, "exec")
         files[path] = data
-    for path in ("LICENSE", "README.md"):
+    for path in ("LICENSE", "README.md", "docs/guide.md", "docs/course-check.svg",
+                 "docs/navigation-link.svg", "docs/flight-deck.svg", "layout/README.md"):
         files[path] = (ROOT / path).read_bytes()
     files["dependencies/sc_panel_link_v1.py"] = (SKILL / "sc_panel_link_v1.py").read_bytes()
     files["wingman-controls/LICENSE"] = files["LICENSE"]
@@ -93,18 +95,17 @@ def _archive(path: Path, files: dict[str, bytes]) -> Path:
     return path
 
 
-def build_display(wheel: bytes, dest: Path, *, stations: bool = False) -> Path:
+def build_display(wheel: bytes, dest: Path, *, templates_only: bool = False) -> Path:
     """Keep supplier artwork and panels as dependencies in either native import."""
-    data = (ROOT / "layout" / "starbuck.json").read_bytes()
+    data = (ROOT / "layout" / "flight-deck.json").read_bytes()
     display = json.loads(data)
-    files = {"modules/" + key: value for key, value in payload(wheel).items()
-             if key.startswith(("wingman-controls/", "wingman-flight/"))}
+    files = {"mfds/flight-deck.json": data, **station_files()}
     if (display["format"] != 1 or display["kind"] != "versemfd-mfd"
-            or display["mfd"]["name"] != "Starbuck"):
+            or display["mfd"]["name"] != "Flight Deck"):
         raise ValueError("Invalid display")
     manifest = {
-        "format": 1, "id": "starbuck", "kind": "mfd", "app": "1.0.11",
-        "name": display["name"], "version": "0.1.2", "author": display["author"],
+        "format": 1, "id": "flight-deck", "kind": "mfd", "app": "1.0.11",
+        "name": display["name"], "version": "0.1.3", "author": display["author"],
         "description": display["description"], "license": display["license"],
         "needs": [
             {"kind": "module", "id": "verseguide", "version": "0.3.7"},
@@ -112,16 +113,17 @@ def build_display(wheel: bytes, dest: Path, *, stations: bool = False) -> Path:
             {"kind": "theme", "id": display["mfd"]["look"]["theme"]},
         ],
     }
-    if stations:
+    if templates_only:
         manifest.update(
-            id="starbuck-stations", name="Starbuck Stations",
-            description="Independent Pilot, Operations and Phone displays. Pick each from New MFD.",
+            id="flight-deck-layouts", name="Flight Deck Layouts",
+            description="Four display templates for an existing Wingman Controls installation.",
         )
-        files.update(station_files())
-        filename = "Starbuck-Stations.vmfd"
+        manifest["needs"].append({"kind": "module", "id": MARKET_CONTROLS, "version": "0.1.2"})
+        filename = "Flight-Deck-Layouts.vmfd"
     else:
-        files["mfds/starbuck.json"] = data
-        filename = "Starbuck.vmfd"
+        files.update({"modules/" + key: value for key, value in payload(wheel).items()
+                      if key.startswith(("wingman-controls/", "wingman-flight/"))})
+        filename = "Flight-Deck.vmfd"
     files["vmfd.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
     return _archive(dest / filename, files)
 
@@ -142,5 +144,5 @@ if __name__ == "__main__":
     print(sha256(package.read_bytes()).hexdigest(), package.name)
     display = build_display(wheel, args.out)
     print(sha256(display.read_bytes()).hexdigest(), display.name)
-    stations = build_display(wheel, args.out, stations=True)
-    print(sha256(stations.read_bytes()).hexdigest(), stations.name)
+    layouts = build_display(wheel, args.out, templates_only=True)
+    print(sha256(layouts.read_bytes()).hexdigest(), layouts.name)

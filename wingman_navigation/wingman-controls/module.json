@@ -1,12 +1,12 @@
 {
   "id": "wingman-controls",
   "name": "Wingman Controls",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Fowlplaychiken",
   "contact": "unexpectedinquisition@gmail.com",
   "license": "GPL-3.0-only",
   "website": "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
-  "description": "Show current Wilma warnings, radio and timers from the local Wingman companion. Control audio and flight reminders. Reads no game telemetry directly and sends no game inputs. Independent fan add-on unaffiliated with ShipBit, VerseGuide or CIG.",
+  "description": "Use the Wingman AI voice assistant with SC Radio for music, Enhanced Timers for reminders and Wailing Wilma for ship warnings. Taps go to the Wingman Navigation skill on this PC. No game inputs or direct game telemetry. Get Wingman AI at https://www.wingman-ai.com/.",
   "api": 1,
   "icon": "icon.svg",
   "run": {
@@ -404,6 +404,44 @@
           "Urgent"
         ]
       ]
+    },
+    {
+      "path": "available.level_20",
+      "type": "bool",
+      "label": "Set radio to 20 percent"
+    },
+    {
+      "path": "available.level_40",
+      "type": "bool",
+      "label": "Set radio to 40 percent"
+    },
+    {
+      "path": "available.level_60",
+      "type": "bool",
+      "label": "Set radio to 60 percent"
+    },
+    {
+      "path": "available.level_80",
+      "type": "bool",
+      "label": "Set radio to 80 percent"
+    },
+    {
+      "path": "meter.volume",
+      "type": "number",
+      "label": "Radio volume in percent",
+      "unit": "%"
+    },
+    {
+      "path": "meter.tune",
+      "type": "number",
+      "label": "Seconds left to tune",
+      "unit": "s"
+    },
+    {
+      "path": "meter.timer",
+      "type": "number",
+      "label": "Last minute of next timer",
+      "unit": "s"
     }
   ]
 }

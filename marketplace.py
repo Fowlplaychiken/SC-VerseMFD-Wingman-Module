@@ -1,11 +1,13 @@
 """Export the original add-ons for offline VerseMFD Marketplace review."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
 
 from build import ROOT, SKILL, _archive
+from wingman_navigation import setup
 from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT
 
 DEFAULT_MODULES = ("wingman-controls", "wingman-flight")
@@ -81,8 +83,18 @@ def module_files(module_id: str, author: str, year: int) -> dict[str, bytes]:
     return files
 
 
-def export(module_id: str, author: str, year: int, destination: Path) -> Path:
+def verify_release(module_id: str, files: dict[str, bytes]) -> None:
+    """Check the exact Marketplace release against what the installed skill accepts."""
+    pins = {"wingman-controls": setup._MARKET_CONTROL_PINS,
+            "wingman-flight": setup._MARKET_FLIGHT_PINS}.get(module_id)
+    if pins is None or {name: sha256(data).hexdigest() for name, data in files.items()} != pins:
+        raise ValueError(f"Review {module_id} files and runtime fingerprints before sharing")
+
+
+def export(module_id: str, author: str, year: int, destination: Path, *, verify=False) -> Path:
     files = module_files(module_id, author, year)
+    if verify:
+        verify_release(module_id, files)
     metadata = json.loads(files["module.json"])
     published = metadata["id"]
     manifest = {
@@ -103,14 +115,18 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--only", choices=DEFAULT_MODULES,
                         help="Prepare one module for its own Marketplace entry")
+    parser.add_argument("--verify", action="store_true",
+                        help="Require exact skill fingerprints for the signed-off add-on")
     parser.add_argument("--include-nav", action="store_true",
                         help="Include navigation only after separate owner approval")
     args = parser.parse_args()
     if args.only and args.include_nav:
         parser.error("--only and --include-nav cannot be combined")
+    if args.verify and args.include_nav:
+        parser.error("Navigation requires its own VerseGuide access and verification")
     modules = (args.only,) if args.only else DEFAULT_MODULES + (("wingman-nav",) if args.include_nav else ())
     for module_id in modules:
-        print(export(module_id, args.author, args.year, args.out))
+        print(export(module_id, args.author, args.year, args.out, verify=args.verify))
 
 
 if __name__ == "__main__":

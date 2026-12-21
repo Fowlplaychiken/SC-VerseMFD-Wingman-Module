@@ -67,6 +67,15 @@
       "on": [
         "pressed"
       ]
+    },
+    {
+      "type": "bar",
+      "rect": [0, 0.223, 1, 0.032],
+      "bind": "plugins.wingman-controls.meter.timer",
+      "min": 0,
+      "max": 60,
+      "segments": 12,
+      "unavailable": "hide"
     }
   ]
 }

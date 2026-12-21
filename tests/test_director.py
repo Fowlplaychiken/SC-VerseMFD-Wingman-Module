@@ -86,7 +86,7 @@ def test_distance_crossings_have_no_stacked_or_backfilled_announcements():
 
 
 @pytest.mark.parametrize("phrase,intent", [
-    ("Starbuck, start flight director at 2000 meters above destination", Intent("director_start", "2000")),
+    ("Aurora, start flight director at 2000 meters above destination", Intent("director_start", "2000")),
     ("start the flight director", Intent("director_start")),
     ("Stop navigation callouts.", Intent("director_stop")),
     ("Flight director status?", Intent("director_status")),
@@ -96,7 +96,7 @@ def test_distance_crossings_have_no_stacked_or_backfilled_announcements():
     ("Start flight director then land", None), ("Start flight director at 400 meters above destination", None),
 ])
 def test_spoken_language_is_unambiguous(phrase, intent):
-    assert parse(phrase, pilot="Starbuck") == intent
+    assert parse(phrase, pilot="Aurora") == intent
 
 
 def test_skill_off_by_default_no_authority_and_prompt_stop(monkeypatch):

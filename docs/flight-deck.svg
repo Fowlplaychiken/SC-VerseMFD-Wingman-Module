@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="658" viewBox="0 0 1280 658" role="img" aria-labelledby="title desc">
-  <title id="title">Starbuck · Wingman</title>
+  <title id="title">Flight Deck · Wingman panels</title>
   <desc id="desc">One-page illustration of the six native panels. SC Radio, Volume and Stations run across the top. Wailing Wilma, Timers and Warning Lights sit below. Each has its own status line.</desc>
   <defs>
     <linearGradient id="space" x1="0" y1="0" x2="1" y2="1">
@@ -24,8 +24,8 @@
   <rect width="1280" height="658" rx="24" fill="url(#space)"/>
   <g transform="translate(28 20)">
     <path fill="#71dcfa" d="M0 16 15 1l15 15-6 1-9-8-9 8ZM6 23l9-8 9 8-9 6Z"/>
-    <text x="46" y="23" class="brand">STARBUCK</text>
-    <path stroke="#3b586d" d="M226 15H1018"/>
+    <text x="46" y="23" class="brand">FLIGHT DECK</text>
+    <path stroke="#3b586d" d="M253 15H1018"/>
     <text x="1222" y="21" class="note" text-anchor="end">WINGMAN CONTROLS</text>
   </g>
   <g transform="translate(18 64)">
@@ -78,9 +78,17 @@
     <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
     <path class="icon" d="M1 12H4L7 4L11 20L15 8L18 14H23" transform="translate(33 15) scale(1.000)"/>
     <text class="title" x="68" y="34">VOLUME</text>
-    <text class="note" text-anchor="end" x="288" y="33">LIVE</text>
+    <text class="note" text-anchor="end" x="288" y="33">48%</text>
     <g transform="translate(19 48)">
-      <text class="value" text-anchor="middle" x="133.5" y="30">48%</text>
+      <rect class="key" x="0" y="1" width="63" height="47" rx="6"/>
+      <text class="label" text-anchor="middle" x="31.5" y="30">20%</text>
+      <rect class="key" x="68" y="1" width="63" height="47" rx="6"/>
+      <text class="label" text-anchor="middle" x="99.5" y="30">40%</text>
+      <rect class="key" x="136" y="1" width="63" height="47" rx="6"/>
+      <text class="label" text-anchor="middle" x="167.5" y="30">60%</text>
+      <rect class="key" x="204" y="1" width="63" height="47" rx="6"/>
+      <text class="label" text-anchor="middle" x="235.5" y="30">80%</text>
+      <g transform="translate(0 131.5)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="11.35 2" d="M0 0h267"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="11.35 2" d="M0 0h133.5"/></g>
     </g>
     <g transform="translate(19 102)">
       <rect class="key" width="130" height="73" rx="6"/>
@@ -108,9 +116,10 @@
     <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
     <path class="icon" d="M12 2A10 10 0 1 1 11.99 2M12 9A3 3 0 1 1 11.99 9M6 12Q6 7 12 6" transform="translate(33 15) scale(1.000)"/>
     <text class="title" x="68" y="34">STATIONS</text>
-    <text class="note" text-anchor="end" x="440" y="33">TUNED</text>
+    <text class="note" text-anchor="end" x="440" y="33">TUNE 14s</text>
     <g transform="translate(19 48)">
-      <text class="value" text-anchor="middle" x="209.5" y="24">The Base</text>
+      <text class="value" text-anchor="middle" x="209.5" y="24">2/6  HCN Radio</text>
+      <g transform="translate(0 36)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="18.95 2" d="M0 0h419"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="18.95 2" d="M0 0h293.3"/></g>
     </g>
     <g transform="translate(19 88)">
       <rect class="key" width="134" height="52" rx="6"/>
@@ -183,9 +192,10 @@
     <path stroke="#68c9f9" stroke-width="4" d="M19 18v20"/>
     <path class="icon" d="M10 2H14M12 2V5 M18 7L20 5 M12 13L16 10 M12 5A8 8 0 1 1 11.99 5" transform="translate(33 15) scale(1.000)"/>
     <text class="title" x="68" y="34">TIMERS</text>
-    <text class="note" text-anchor="end" x="364" y="33">LIVE</text>
+    <text class="note" text-anchor="end" x="364" y="33">LAST MIN</text>
     <g transform="translate(19 48)">
-      <text class="value" text-anchor="middle" x="171.5" y="24">Timers: 2  Next 00:04:12</text>
+      <text class="value" text-anchor="middle" x="171.5" y="24">Timers: 2  Next 00:00:35</text>
+      <g transform="translate(0 36)"><path stroke="#29475f" stroke-width="4" stroke-dasharray="26.583333333333332 2" d="M0 0h343"/><path stroke="#68c9f9" stroke-width="4" stroke-dasharray="26.583333333333332 2" d="M0 0h200.08333333333331"/></g>
     </g>
     <g transform="translate(19 89)">
       <rect class="key" width="343" height="55" rx="6"/>

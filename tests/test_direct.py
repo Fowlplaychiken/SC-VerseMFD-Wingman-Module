@@ -44,8 +44,15 @@ class DirectTests(IsolatedAsyncioTestCase):
                 self.offer("Never open VerseGuide Desktop.")
                 self.assertFalse(self.owner.all())
 
+    async def test_only_the_configured_callsign_matches_as_an_address(self):
+        for pilot in ("Blue Leader", "Echo.3", "Rook", "L’Aube"):
+            with self.subTest(pilot=pilot):
+                self.assertIsNotNone(parse(f"{pilot}, open VerseGuide Desktop.", pilot=pilot))
+                self.assertIsNone(parse(f"{pilot}s, open VerseGuide Desktop.", pilot=pilot))
+        self.assertIsNone(parse("EchoX3, open VerseGuide Desktop.", pilot="Echo.3"))
+
     async def test_general_requests_and_wrong_addressee_are_left_alone(self):
-        for message in ("Starbuck, open VerseGuide", "Scout, are you connected?", "status",
+        for message in ("Aurora, open VerseGuide", "Scout, are you connected?", "status",
                         "are we there yet?", "Don't open VerseGuide", "Heading",
                         "Install VerseMFD and clear my route.", "Remind me to show my route"):
             self.offer(message)
