@@ -10,8 +10,9 @@ from .events import EventAdapter
 _TRIGGERS = frozenset(("pilot_entered", "mission_complete", "quantum_arrived",
                        "jump_ended", "respawned"))
 _RESET = frozenset(("jump_started", "session_start", "telemetry_lost"))
-_DISCARD = frozenset(("pilot_left", "telemetry_unknown"))
+_DISCARD = frozenset(("pilot_left", "telemetry_unknown", "flight_ended"))
 _MOVED = _RESET | {"jump_ended", "quantum_arrived", "respawned"}
+_BREAK = _MOVED | _DISCARD | {"pilot_entered"}
 _NEED = "For a new fix, enter slash showlocation in Star Citizen chat."
 _KEY = "VerseGuide GPS"
 
@@ -88,8 +89,10 @@ def summary(data):
 class PositionChecks:
     """Short, coalesced reads on the Core callback loop. No polling worker."""
 
-    def __init__(self, wingman, *, delay=.45, clock=time.monotonic):
+    def __init__(self, wingman, *, delay=.45, clock=time.monotonic, on_break=None):
         self._wingman = wingman
+        self._on_break = on_break
+        self._reminders = False
         self._adapter = EventAdapter(self.notice)
         self._delay, self._clock = delay, clock
         self._lock = threading.RLock()
@@ -100,12 +103,15 @@ class PositionChecks:
         self._last_check = self._last_hint = float("-inf")
         self._refused = False
 
-    def configure(self, enabled):
+    def configure(self, enabled, *, reminders=True):
         if not enabled:
             self.close()
             return
         with self._lock:
             self._enabled = True
+            self._reminders = reminders
+            if not reminders:
+                self.interrupt()
         self._adapter.start(self._wingman)
 
     def current(self, data):
@@ -136,18 +142,23 @@ class PositionChecks:
         with self._lock:
             if not self._enabled:
                 return
-            if kind in _MOVED:
+            if kind in _MOVED or kind == "pilot_left":
                 self._since = _now_ms()
-            if kind in _RESET | _DISCARD:
+            if kind in _BREAK:
                 self.interrupt()
-                return
-            if self._refused:
+        # Notifications may arrive on the flight link thread. Never acquire
+        # the skill's lifecycle lock while holding the position lock.
+        if kind in _BREAK and self._on_break:
+            self._on_break()
+        with self._lock:
+            if (not self._enabled or not self._reminders or self._refused
+                    or kind not in _TRIGGERS):
                 return
             if self._task is not None and not self._task.done():
                 return
-            if kind not in _MOVED and self._clock() - self._last_check < 4:
+            if kind not in _BREAK and self._clock() - self._last_check < 4:
                 return
-            # Both public subscriptions run on Core's current event loop.
+            # Run only on the loop delivering this event, without a polling job.
             try:
                 loop = asyncio.get_running_loop()
             except RuntimeError:

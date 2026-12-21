@@ -283,3 +283,14 @@ def test_optional_module_permission_and_integrity(monkeypatch, tmp_path):
     assert setup.flight_installed()
     (folder / "main.js").write_text("changed", encoding="utf-8")
     assert not setup.flight_installed()
+
+
+def test_short_landing_and_unobserved_link_gap_both_break_advice():
+    now, notices = [0.], []
+    feed = f.PilotFeed(Wingman(), notices.append, clock=lambda: now[0])
+    feed._update(PILOT)
+    feed._update(f.Status("pilot", "normal", False))
+    feed._update(PILOT)
+    now[0] += 2.6
+    feed._update(PILOT)
+    assert notices == [Notice("flight_ended", "versemfd"), Notice("telemetry_lost", "versemfd")]

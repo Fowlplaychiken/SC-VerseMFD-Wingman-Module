@@ -63,7 +63,9 @@ def test_events_run_one_read_and_no_keys_or_tool(monkeypatch):
         await checks._task
         assert request.await_count == 2 and hud.add_info.await_count == 1
         now[0] += 90
-        request.return_value = LIVE
+        # Only a fix at or after leaving the old seat can resume guidance.
+        assert checks.current(LIVE)["route.stale"] is True
+        request.return_value = {**LIVE, "spot.fix_time_ms": NOW, "route.fix.time_ms": NOW}
         mission(log_event(time=event.time + .25))
         await checks._task
         assert request.await_count == 3 and hud.add_info.await_count == 1
@@ -120,4 +122,33 @@ def test_declined_link_stays_quiet_and_no_events_work_when_disabled(monkeypatch)
         await asyncio.sleep(0)
         request.assert_awaited_once()
         checks.close()
+    asyncio.run(exercise())
+
+
+def test_quiet_director_still_invalidates_old_course_without_gps_reads(monkeypatch):
+    hud = NS(info_enabled=True, add_info=AsyncMock())
+    log, telemetry, breaks = Log(), Telemetry(), []
+    checks = position.PositionChecks(NS(hud=hud, sc_gamelog=log, sc_telemetry=telemetry),
+                                     delay=0, on_break=lambda: breaks.append(True))
+    request = AsyncMock()
+    monkeypatch.setattr(transport, "request", request)
+    monkeypatch.setattr(position, "_now_ms", lambda: NOW)
+
+    async def exercise():
+        checks.configure(True, reminders=False)
+        update = telemetry.state_callback
+        update(state("seated", "pilot", "spaceship"))
+        log.callbacks["mission_complete"](log_event(time=time.time()))
+        assert not breaks
+        log.callbacks["qt_arrived"](log_event("qt_arrived", time=time.time()))
+        update(state("seated", "gunner", "spaceship"))
+        update(state("seated", "pilot", "spaceship"))
+        assert len(breaks) == 3
+        assert checks.current(LIVE)["route.stale"]
+        assert checks._task is None
+        request.assert_not_awaited()
+        hud.add_info.assert_not_awaited()
+        checks.close()
+        update(None)
+        assert len(breaks) == 3
     asyncio.run(exercise())

@@ -2,7 +2,7 @@
 
 Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination in Star Citizen, or use [VerseMFD](https://mfd.verseguide.com/) on a phone or tablet to follow a route, tune music and check warnings.
 
-**[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases)** · [Navigation guide](docs/guide.md) · [Display layouts](layout/README.md)
+**[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.12)** · [Navigation guide](docs/guide.md) · [Display layouts](layout/README.md)
 
 ![One compact radio with station picker and volume above warnings, reminders, vitals, fuel and shields](docs/flight-deck.svg)
 
