@@ -47,6 +47,7 @@ Keep one copy of **Wingman Navigation** in VerseMFD. Under **Add-ons → Modules
 | VerseMFD shows **Connected** but Wingman says it can’t read navigation | Check **Connect** in VerseGuide Desktop. Reconnect your account if prompted, then check the bridge’s Marketplace access. Keep **Allow other PCs** off. |
 | Wingman says navigation readings are unavailable | If Wingman offers Star Citizen telemetry, check that the reader is on. With it off, the skill skips route reads, overlay commands and flight cues. If the setting is missing, check for a compatible Wingman update. |
 | Wingman says it’s waiting for game telemetry | The bridge is working. Enter the game and enable telemetry. |
+| Wingman says live navigation is paused | Stop the cockpit simulator. Give Wingman a few seconds to return to the game, then ask again. Restart the flight director by voice if you want cues. |
 | No active route | Pick a destination in VerseGuide and send its directions to Desktop. |
 
 | Try saying | Result |
@@ -75,6 +76,8 @@ A detected landing, seat change, jump or loss of flight data ends the session, e
 ## Privacy and removal
 
 The skill reads selected VerseGuide values from VerseMFD on this PC. If Wingman offers a telemetry reader, it must be running. The skill never switches to Wingman Flight because the reader is off or lacks live data. On builds that explicitly report the reader hasn’t been released, you can use the separately allowed add-ons.
+
+The [Wingman cockpit preview](https://github.com/ShipBit/wingman-ai/pull/558) can stand in for the game even while the game reader is off. Navigation pauses its live VerseGuide bridge, GPS event reminders and flight cues while the simulator is active. After an observed simulator exit, it waits eight seconds from the first check that sees the game source again. Wingman does not label individual telemetry frames by source; this pause cannot detect a switch that starts and ends between checks. The simulator is a preview feature, separate from [Wingman 3.2.16 stable](https://github.com/ShipBit/wingman-ai/releases/tag/3.2.16).
 
 The bridge holds navigation readings in memory. Reports use local clips or Microsoft voices. Wingman providers can process your words and setup replies. Wingman Flight shares seat, travel and airborne status locally. Wingman Controls accepts fixed button requests from your paired display and shares short status updates locally. Paired displays can see game data and configured station names. Reminder text stays off these panels. Titles from private music are hidden unless you turn on title sharing in SC Radio.
 

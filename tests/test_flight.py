@@ -11,7 +11,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from wingman_navigation import flight as f, setup, transport
-from wingman_navigation.events import Notice
+from wingman_navigation.events import LiveSource, Notice
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,6 +114,31 @@ def test_native_unknown_landed_is_not_confirmed_landed():
     core = Core()
     core.data["vehicle"]["landed"] = None
     assert f.from_core(core).airborne is None
+
+
+def test_pilot_feed_discards_state_if_cockpit_takes_over_during_read():
+    now = [0.]
+    core = Core()
+    core.answering = True
+    host = Wingman(core)
+    host.sc_gamelog = NS(environment="LIVE")
+    source = LiveSource(clock=lambda: now[0])
+    feed = f.PilotFeed(host, lambda _: None, source=source)
+    assert feed.current().cruising
+
+    def switched():
+        host.sc_gamelog.environment = "SIMULATOR"
+        return core.data
+
+    core.state = switched
+    assert feed.current() == UNKNOWN
+    host.sc_gamelog.environment = "LIVE"
+    del core.state
+    assert feed.current() == UNKNOWN
+    now[0] += 8
+    assert feed.current() == PILOT
+    core.answering = False
+    assert feed.current() == UNKNOWN
 
 
 def test_entry_requires_recent_nonpilot_even_across_unknown():

@@ -5,7 +5,7 @@ import threading
 import time
 
 from . import navigation, transport
-from .events import EventAdapter
+from .events import EventAdapter, LiveSource, telemetry_access
 
 _TRIGGERS = frozenset(("pilot_entered", "mission_complete", "quantum_arrived",
                        "jump_ended", "respawned"))
@@ -89,11 +89,12 @@ def summary(data):
 class PositionChecks:
     """Short, coalesced reads on the Core callback loop. No polling worker."""
 
-    def __init__(self, wingman, *, delay=.45, clock=time.monotonic, on_break=None):
+    def __init__(self, wingman, *, delay=.45, clock=time.monotonic, on_break=None, source=None):
         self._wingman = wingman
         self._on_break = on_break
         self._reminders = False
-        self._adapter = EventAdapter(self.notice)
+        self.source = source if source is not None else LiveSource()
+        self._adapter = EventAdapter(self.notice, source=self.source)
         self._delay, self._clock = delay, clock
         self._lock = threading.RLock()
         self._enabled = False
@@ -172,7 +173,10 @@ class PositionChecks:
                 if token != self._token or not self._enabled:
                     return
                 self._last_check = self._clock()
-            data = self.current(await transport.request(wingman=self._wingman, background=True))
+            data = self.current(await transport.request(
+                wingman=self._wingman, background=True, source=self.source))
+            if not telemetry_access(self._wingman, source=self.source).allowed:
+                return
             if data.get("route.active") is not True or quality(data, _now_ms()) != "needed":
                 return
             hud = getattr(self._wingman, "hud", None)
