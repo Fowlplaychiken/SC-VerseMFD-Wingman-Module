@@ -35,6 +35,10 @@ _PRODUCTS = {
 }
 _INSTALLER_FAMILY = "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe"
 _ORIGIN_INBOX = 2
+
+# Stable Marketplace identities. Only these exact IDs can use the reviewed MIT bundles.
+MARKET_CONTROLS = "wingman-controls-dbz6t"
+MARKET_FLIGHT = "wingman-flight-6v7kf"
 _ORIGIN_STORE = 3
 _SYSTEM32 = 0x800
 _INSUFFICIENT_BUFFER = 122
@@ -95,23 +99,23 @@ _MARKET_CONTROL_PINS = {
     "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
     "icon.svg": "ae23a90310a7b2d512c3a15648cbd876bd1c4632bd3454d57bccc9cef0b93e42",
     "main.js": "9452e961485f62c6d809da2cb4db548751b2123a20031201d7e31b4a57ae89d8",
-    "module.json": "db58f4acb83422a435756938f01d401c2df07cf352ff9bb3470ca40212c8595b",
-    "panels/alerts/panel.json": "b3896e45649459fac3cb97e7336dcfb24c2be6fc6680536637b8190af7e77d8e",
-    "panels/chatter/panel.json": "2c0f4a90590b5063958f2017232b06054f07f2300ee6cc260f2eb644ab517c84",
-    "panels/controls/panel.json": "e05c08832a5bafa72800b21b9448e25d682c745730de1c3e5f459aa8abb50be7",
-    "panels/presets/panel.json": "317abad62bdc2f0ef56e02783edd9f7025508dbb72dfb65a3e57b18dce62a815",
-    "panels/radio/panel.json": "35a84627875f685a6cf89d81d9fb101f80ff3aa93d426bec5cd0715e1467111d",
-    "panels/stations/panel.json": "b2ef35409e57b813aba6809b91e83c0b7a09342439c9dae84670f3bd43a1f907",
-    "panels/timers/panel.json": "c88d218eb008000c6b461b35739457629d0329982707b44863c9e722a0d9d295",
-    "panels/volume/panel.json": "04aea5eadb7a408a81b49cbc0cfab256888d49e0dee5dbd678ac3a006106d0bd",
-    "panels/watch/panel.json": "59f78684d816952e90ac5de1fb53b5e3bac45848a21cf6b245cbf18454510695",
-    "panels/wilma/panel.json": "7cd5eeee588cbb0f7f70a7aa55f838e209d1e5ab7048b74fe7f1474a82e4bc2c",
+    "module.json": "8fc5f9ffd72b7d644aa50312cbf09ad6927168841af1fe2f076221c1384ab399",
+    "panels/alerts/panel.json": "d27adbdd3f1cb03b4a7862dcaddb6c9378f5d6c7bd6adfe720b67a053a2cdc8c",
+    "panels/chatter/panel.json": "90e8b17faad9a0f701e600762c4be358c567388a206fabb22e53ed5f6625840c",
+    "panels/controls/panel.json": "7ca3a867a96c59f1003107d1bfd85fdb33bd0190195d28f5b9533a575b651217",
+    "panels/presets/panel.json": "b206819c8430df00f02c7ef24114d384942a7c92da5aa1c7549b97c8c5f46b13",
+    "panels/radio/panel.json": "987debc026c5caa1a8ea208bdf0692728ac570ac0379556589ba0b9922c2db89",
+    "panels/stations/panel.json": "8453ad6e2379591f407ff09cdee60348abf75d1c000b4a7bf0cda1798eab550c",
+    "panels/timers/panel.json": "3968377e5d29cb4585c86cd336468ac6a5fce6bd90b3e52a4ac75a4d517a0b68",
+    "panels/volume/panel.json": "8563e0dd0a975185afd203004c6810298bc75567467e8da3e34835bf3adce778",
+    "panels/watch/panel.json": "c8669a64b97b31690ca2d87a5871b931e2a4ed64129f1cb866d1b1c5f29d8e8d",
+    "panels/wilma/panel.json": "830c4673e5bc2d806ddc063bbd8c398b8dc4b94cf55e917dfb9e60fa9c406248",
 }
 _MARKET_FLIGHT_PINS = {
     "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
     "icon.svg": "0d36566323073091eecaa5a8fd6ec5de81545161efec8e6d012fd54a73c2f518",
     "main.js": "1c0c035603c5b258dea424818b95a799db3da545ab9c2a472abab0f1d96091ae",
-    "module.json": "e96b4824b72a853624dd865558164c126425e08d73e775a86ffd94a9033ca6ee",
+    "module.json": "73a62ae1e9c6238f6ee3587dfbca58d684a15adf607a6d30c4aa8e682837c7c7",
 }
 _PREVIOUS_SHA256 = {
     "module.json": "4627b6aa8b39f2499ee6938b2ec1971cb24bd4e7bd35dd7da8ebc79512f7ff73",
@@ -570,29 +574,64 @@ def _verified_controls(directory: Path, expected=None) -> dict[str, bytes]:
     return content
 
 
-def flight_installed() -> bool:
-    if os.name == "nt":
-        for pins in (_FLIGHT_PINS, _MARKET_FLIGHT_PINS):
+class InstalledModule(NamedTuple):
+    module_id: str
+    version: str
+
+
+def _present(folder: Path) -> bool:
+    try:
+        _plain_mode(folder)
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _optional_module(local: str, published: str, releases, market_pins) -> InstalledModule | None:
+    """Select one verified installation. Never mix a local panel with a Marketplace peer."""
+    if os.name != "nt":
+        return None
+    try:
+        modules = _modules_directory()
+        _plain_directory(modules)
+        if _present(modules / published):
+            if _present(modules / local):
+                return None  # Which copy owns a panel depends on the app's load order.
+            _verified_controls(modules / published, market_pins)
+            return InstalledModule(published, releases[0][0])
+        for version, pins in releases:
             try:
-                _verified_controls(_modules_directory() / "wingman-flight", pins)
-                return True
-            except (OSError, ValueError):
+                _verified_controls(modules / local, pins)
+                return InstalledModule(local, version)
+            except ValueError:
                 continue
-    return False
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def flight_module() -> str:
+    match = _optional_module("wingman-flight", MARKET_FLIGHT,
+                             (("0.1.0", _FLIGHT_PINS),), _MARKET_FLIGHT_PINS)
+    return match.module_id if match else ""
+
+
+def flight_installed() -> bool:
+    return bool(flight_module())
+
+
+def control_installation() -> InstalledModule | None:
+    return _optional_module(
+        "wingman-controls", MARKET_CONTROLS,
+        (("0.1.2", _CONTROL_PINS), ("0.1.1", _COMPACT_CONTROL_PINS),
+         ("0.1.0", _ORIGINAL_CONTROL_PINS)), _MARKET_CONTROL_PINS,
+    )
 
 
 def control_version() -> str:
     """Only advertise the tuner to a verified deck that understands it."""
-    if os.name == "nt":
-        for version, pins in (("0.1.2", _CONTROL_PINS), ("0.1.2", _MARKET_CONTROL_PINS),
-                              ("0.1.1", _COMPACT_CONTROL_PINS),
-                              ("0.1.0", _ORIGINAL_CONTROL_PINS)):
-            try:
-                _verified_controls(_modules_directory() / "wingman-controls", pins)
-                return version
-            except (OSError, ValueError):
-                continue
-    return ""
+    found = control_installation()
+    return found.version if found else ""
 
 
 def controls_installed() -> bool:
@@ -623,6 +662,13 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
         modules.mkdir(exist_ok=True)
         _plain_directory(modules)
         destination = modules / bundle.name
+        market = MARKET_CONTROLS if bundle == _CONTROL_BUNDLE else MARKET_FLIGHT
+        if _present(modules / market):
+            if _present(destination):
+                return f"There are two copies of {label}. Keep one under VerseMFD Add-ons."
+            if (controls_installed() if bundle == _CONTROL_BUNDLE else flight_installed()):
+                return f"{label} is installed. " + review
+            return f"An existing Marketplace copy of {label} differs. I left it alone."
         try:
             _plain_mode(destination)
         except FileNotFoundError:

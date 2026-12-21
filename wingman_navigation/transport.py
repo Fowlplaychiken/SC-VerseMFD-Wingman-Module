@@ -18,6 +18,8 @@ import stat
 import struct
 import threading
 
+from .setup import MARKET_CONTROLS, MARKET_FLIGHT
+
 try:
     # Custom dependencies are in the Wingman import path during skill loading.
     from websockets.asyncio.client import connect
@@ -30,6 +32,7 @@ APP = "Wingman Navigation"
 CONTROLS = "wingman-controls"
 FLIGHT = "wingman-flight"
 _APPS = {ID: APP, CONTROLS: "Wingman Controls", FLIGHT: "Wingman Flight"}
+_APPS.update({MARKET_CONTROLS: _APPS[CONTROLS], MARKET_FLIGHT: _APPS[FLIGHT]})
 PANELS = ("guide", "route", "card", "extra1", "extra2")
 _MAX = 8192
 _LOG = logging.Logger("wingman_navigation.private", level=logging.CRITICAL + 1)
@@ -91,9 +94,9 @@ def read_link(module: str = ID) -> Link:
         with path.open("rb") as f:
             desc = _object(f.read(_MAX + 1).decode("utf-8-sig"))
     except FileNotFoundError:
-        if module == FLIGHT:
+        if module in (FLIGHT, MARKET_FLIGHT):
             raise NotReady("Open VerseMFD and review Wingman Flight in Add-ons.") from None
-        if module == CONTROLS:
+        if module in (CONTROLS, MARKET_CONTROLS):
             raise NotReady("Open VerseMFD and review Wingman Controls in Add-ons.") from None
         raise NotReady("Open VerseMFD. In Add-ons, then Modules, review VerseGuide and Wingman Navigation.") from None
     _check(desc.get("app") == "VerseMFD" and desc.get("module") == module)
