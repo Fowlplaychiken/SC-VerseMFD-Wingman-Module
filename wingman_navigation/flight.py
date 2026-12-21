@@ -108,6 +108,8 @@ class PilotFeed:
         if self._stop.is_set() or _core(self.wingman) is not None:
             return
         if not 0 <= now - received < 2.5:
+            if previous.seat == "pilot":
+                self._notify(Notice("telemetry_lost", "versemfd"))
             previous = _UNKNOWN
             self._recent_other = float("-inf")
         if state.seat == "other":
@@ -125,6 +127,8 @@ class PilotFeed:
             elif 0 <= now - self._recent_other < 8:
                 kind = "pilot_entered"
             self._recent_other = float("-inf")
+        if not kind and previous.cruising and not state.cruising:
+            kind = "flight_ended"
         if kind:
             self._notify(Notice(kind, "versemfd"))
 

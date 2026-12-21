@@ -177,6 +177,7 @@ class Director:
         self.voice, self.mode = voice, mode
         self.cues = Cues(height)
         self._stop = threading.Event()
+        self._visual_until = 0.0
         self._task = None
         self._thread = threading.Thread(target=self._run, name="WingmanDirector", daemon=True)
 
@@ -216,6 +217,16 @@ class Director:
 
     async def _serve(self):
         self._task = asyncio.current_task()
+        try:
+            await self._advise()
+        finally:
+            # Keep the timed arrival card. Retire an unexpired course cue
+            # immediately on a stop, lost data or a change of flight.
+            if self._visual_until > time.monotonic() and (self._stop.is_set() or not self.cues.ended):
+                with suppress(Exception):
+                    await self.wingman.hud.remove_info("Flight director")
+
+    async def _advise(self):
         expires = time.monotonic() + 1800
         while self._eligible() and not self.cues.ended and time.monotonic() < expires:
             await asyncio.sleep(1.5)
@@ -236,8 +247,9 @@ class Director:
             if not line:
                 continue
             if self.mode == "visual":
-                if not await self.wingman.hud.add_info("Flight director", line, duration=7):
+                if not self._eligible() or not await self.wingman.hud.add_info("Flight director", line, duration=7):
                     return
+                self._visual_until = time.monotonic() + 7
             elif self.mode == "spoken":
                 def active():
                     return (self._eligible() and not self.wingman.conversation.user_busy

@@ -74,7 +74,8 @@ class WingmanNavigation(Skill):
         self._closed = False
         self._voice = None
         self._tablet = None
-        self._checks = position.PositionChecks(wingman)
+        self._flight_epoch = 0
+        self._checks = position.PositionChecks(wingman, on_break=self._end_flight)
         self._feed = None
         self._director = None
 
@@ -93,10 +94,19 @@ class WingmanNavigation(Skill):
             await self._configure_tablet()
             await self._configure_checks()
 
+    def _end_flight(self):
+        # A seat change can begin and end between two guidance samples.
+        # End this request even if the next sample looks identical.
+        with self._guard:
+            self._flight_epoch += 1
+            if self._director:
+                self._director.stop()
+
     async def _configure_checks(self):
         checks = self.retrieve_custom_property_value("position_checks", []) is True
         mode = self.retrieve_custom_property_value("director_mode", [])
-        self._checks.configure(not self._closed and checks)
+        observe = checks or mode in ("spoken", "visual")
+        self._checks.configure(not self._closed and observe, reminders=checks)
         with self._guard:
             old, self._director = self._director, None
             previous, self._feed = self._feed, None
@@ -104,7 +114,7 @@ class WingmanNavigation(Skill):
             await old.close()
         if previous:
             await previous.close()
-        if checks or mode in ("spoken", "visual"):
+        if observe:
             with self._guard:
                 if self._closed or self._feed:
                     return
@@ -256,7 +266,10 @@ class WingmanNavigation(Skill):
         return line, line
 
     async def _report(self, topic, current):
+        epoch = self._flight_epoch
         data = self._checks.current(await transport.request())
+        if epoch != self._flight_epoch:
+            return _INTERRUPTED, ""
         if data.get("link.connected") is not True:
             reply = _PAIR
             if await asyncio.to_thread(setup.local_api_status) is False:
@@ -271,7 +284,8 @@ class WingmanNavigation(Skill):
             return _INTERRUPTED, ""
 
         def fresh():
-            return current() and (voice.output_started or time.monotonic() - received < 2.5)
+            return (current() and epoch == self._flight_epoch
+                    and (voice.output_started or time.monotonic() - received < 2.5))
 
         # No route data in the tool result, model prompt or an external voice request.
         if await voice.speak(text, current=fresh, output=self.wingman.audio.output_device):
@@ -304,6 +318,8 @@ class WingmanNavigation(Skill):
             return "Flight director active. You have control."
         if kind == "director_status":
             return "Flight director off."
+        if session:
+            await session.close()
         mode = self.retrieve_custom_property_value("director_mode", [])
         if mode not in ("spoken", "visual"):
             return "Choose HUD or voice in Flight director settings, or ask for an approach brief."
@@ -311,7 +327,8 @@ class WingmanNavigation(Skill):
             return "Enable the Wingman info panel for visual cues."
         if mode == "spoken" and not self._voice:
             return "Navigation audio unavailable."
-        feed = self._feed
+        with self._guard:
+            feed, epoch = self._feed, self._flight_epoch
         if not feed or not feed.current().cruising:
             return "I need a live pilot seat in flight. Check game telemetry or Wingman Flight."
         height = int(item) if item else {
@@ -326,6 +343,8 @@ class WingmanNavigation(Skill):
         if not current() or feed is not self._feed or not feed.current().cruising:
             return _CONTROL["expired"]
         with self._guard:
+            if epoch != self._flight_epoch:
+                return "Flight conditions changed. Check your course before restarting the director."
             if self._closed or self._orders.current != Intent(kind, item) or feed is not self._feed:
                 return _CONTROL["expired"]
             self._director = director.Director(self.wingman, feed, self._checks, self._voice, mode, height)

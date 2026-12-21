@@ -148,3 +148,13 @@ def test_no_available_source():
     adapter = EventAdapter(lambda _: None)
     assert not adapter.start(SimpleNamespace())
     assert adapter.stop()
+
+
+def test_landing_between_guidance_samples_ends_the_flight_once():
+    host, notices, _ = setup()
+    update = host.sc_telemetry.state_callback
+    for landed in (True, False, False, True, True, False):
+        sample = state("seated", "pilot", "spaceship")
+        sample["vehicle"]["landed"] = landed
+        update(sample)
+    assert notices == [Notice("flight_ended", "telemetry_state")]

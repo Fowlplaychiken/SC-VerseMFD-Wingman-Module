@@ -133,3 +133,104 @@ def test_skill_off_by_default_no_authority_and_prompt_stop(monkeypatch):
         controls.assert_not_awaited()
         request.assert_awaited_once_with()
     asyncio.run(exercise())
+
+
+def test_director_cannot_cross_a_brief_seat_or_flight_change(monkeypatch):
+    monkeypatch.setitem(sys.modules, "skills.skill_base", NS(Skill=HostSkill, tool=lambda **kw: lambda fn: fn))
+    main = NS(**run_module("wingman_navigation.main"))
+    pilot = NS(name="Scout", commands=None, conversation=NS(user_busy=False))
+    skill = main.WingmanNavigation(None, None, pilot)
+    skill.retrieve_custom_property_value = lambda key, _: {"director_mode": "spoken"}.get(key)
+    skill._voice = NS(speak=AsyncMock(), active=False)
+    monkeypatch.setattr(main.flight.setup, "flight_installed", lambda: False)
+    monkeypatch.setattr(position, "_now_ms", lambda: NOW)
+    cruise = Status("pilot", "normal", True)
+
+    async def start():
+        await skill.on_add_user_message("start flight director")
+        return (await skill.navigation_tool())[0]
+
+    async def exercise():
+        await skill._configure_checks()
+        feed = skill._feed
+        feed._update(cruise)
+        async def interrupted():
+            feed._update(Status("pilot", "normal", False))
+            feed._update(cruise)
+            return LIVE
+        request = AsyncMock(side_effect=interrupted)
+        monkeypatch.setattr(transport, "request", request)
+        assert "Flight conditions changed" in await start()
+        assert skill._director is None
+        request.side_effect, request.return_value = None, LIVE
+        assert "advising" in await start()
+        session = skill._director
+        try:
+            assert session.running
+            # Both link callbacks land before the next 1.5-second route sample.
+            await asyncio.to_thread(feed._update, Status("other", "normal", True))
+            await asyncio.to_thread(feed._update, cruise)
+            assert not session.running
+            assert feed.current().cruising
+            assert skill._checks.current(LIVE)["route.stale"]
+            assert request.await_count == 2 and skill._checks._task is None
+            skill._voice.speak.assert_not_awaited()
+        finally:
+            await session.close()
+            await feed.close()
+            skill._checks.close()
+        assert not session._thread.is_alive()
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("outcome", ("changed", "arrival", "never_shown", "expired"))
+def test_only_own_current_course_card_is_retired_on_interrupt(monkeypatch, outcome):
+    hud = NS(add_info=AsyncMock(return_value=True), remove_info=AsyncMock(return_value=True))
+    wingman = NS(hud=hud, conversation=NS(user_busy=False))
+    feed = NS(current=lambda: Status("pilot", "normal", True))
+    checks = NS(current=lambda data: data)
+    session = director.Director(wingman, feed, checks, NS(active=False), "visual", 0)
+    monkeypatch.setattr(position, "_now_ms", lambda: NOW)
+    monkeypatch.setattr(transport, "request", AsyncMock(return_value=LIVE))
+
+    async def no_delay(_):
+        pass
+
+    def observe(*args, **kwargs):
+        if hud.add_info.await_count or outcome == "never_shown":
+            if outcome == "expired":
+                session._visual_until = 0
+            session._stop.set()
+            return ""
+        if outcome == "arrival":
+            session.cues.ended = True
+            return "Near the destination."
+        return "Left 15 degrees."
+
+    monkeypatch.setattr(director.asyncio, "sleep", no_delay)
+    monkeypatch.setattr(session.cues, "observe", observe)
+    asyncio.run(session._serve())
+    if outcome == "changed":
+        hud.remove_info.assert_awaited_once_with("Flight director")
+    else:
+        hud.remove_info.assert_not_awaited()
+    assert hud.add_info.await_count == int(outcome != "never_shown")
+
+
+def test_seat_change_during_a_one_time_spoken_course_check(monkeypatch):
+    monkeypatch.setitem(sys.modules, "skills.skill_base", NS(Skill=HostSkill, tool=lambda **kw: lambda fn: fn))
+    main = NS(**run_module("wingman_navigation.main"))
+    pilot = NS(name="Scout", audio=NS(output_device=None))
+    skill = main.WingmanNavigation(None, None, pilot)
+    skill._checks.configure(True, reminders=False)
+    monkeypatch.setattr(transport, "request", AsyncMock(return_value=LIVE))
+
+    async def speak(text, *, current, output):
+        assert current()
+        skill._checks.notice(main.flight.Notice("pilot_left", "versemfd"))
+        assert not current()
+        return False
+
+    skill._voice = NS(speak=speak, output_started=False)
+    assert asyncio.run(skill._report("course", lambda: True)) == (main._INTERRUPTED, "")
+    skill._checks.close()

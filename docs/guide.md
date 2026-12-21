@@ -54,6 +54,8 @@ The director starts off and never steers. It needs the navigation bridge and a c
 
 With a current route in flight, say **“Start flight director”** or **“Start flight director at 2000 meters above destination.”** Height is relative to the destination. Terrain along the way may be higher. **“Stop flight director”** ends cues.
 
+A detected landing, seat change, jump or loss of flight data ends the session, even with GPS reminders off. Check the route and ask again to restart. A completed arrival message fades on its own.
+
 ## Radar, troubleshooting and updates
 
 - Say **“Install Planetary Radar.”** Review the [add-on](https://verseguide.com/tools/addons) in Desktop. Choose **Settings → Extra overlay 1 → Card → Planetary Radar**.
@@ -63,7 +65,7 @@ With a current route in flight, say **“Start flight director”** or **“Star
 
 ## Privacy and removal
 
-The bridge holds navigation readings in memory. Reports use local clips or Microsoft voices. Wingman providers can process your words and setup replies. Wingman Flight shares seat, travel and airborne status locally. Wingman Controls accepts fixed button requests from your paired display and shares short status updates locally. Paired displays can see game data and configured station names. Private music titles and reminder text stay off these panels.
+The bridge holds navigation readings in memory. Reports use local clips or Microsoft voices. Wingman providers can process your words and setup replies. Wingman Flight shares seat, travel and airborne status locally. Wingman Controls accepts fixed button requests from your paired display and shares short status updates locally. Paired displays can see game data and configured station names. Reminder text stays off these panels. Titles from private music are hidden unless you turn on title sharing in SC Radio.
 
 Bookmarks stay in Wingman settings. Opening one visits VerseGuide. Desktop sends positions from `/showlocation` to your account. [VerseGuide](https://verseguide.com/legal/privacy) keeps the last 20. Delete them under **Profile → Desktop**.
 

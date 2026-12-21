@@ -1,7 +1,7 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.11
+version: 0.1.12
 display_name: Wingman Navigation
 author: Fowlplaychiken
 description:

@@ -45,6 +45,7 @@ class EventAdapter:
         self._log = self._telemetry = None
         self._seen = deque(maxlen=128)
         self._pilot = None
+        self._airborne = False
         self._last_nonpilot = None
         self._last_arrival = None
         self._state_live = False
@@ -59,6 +60,7 @@ class EventAdapter:
         generation = self._generation
         self._seen.clear()
         self._pilot = None
+        self._airborne = False
         self._last_nonpilot = None
         self._last_arrival = None
         self._state_live = False
@@ -146,6 +148,7 @@ class EventAdapter:
                 stamp = event.time.timestamp() if isinstance(event.time, datetime) else event.time
                 if kind == "session_start" and ("log", kind, event.environment, stamp) not in self._seen:
                     self._pilot = None
+                    self._airborne = False
                     self._last_nonpilot = self._last_arrival = None
                 self._notice(kind, "game_log", ("log", kind, event.environment, stamp))
             except (AttributeError, TypeError, ValueError):
@@ -172,6 +175,7 @@ class EventAdapter:
                     was_live = self._state_live
                     self._state_live = False
                     self._pilot = None
+                    self._airborne = False
                     self._last_nonpilot = None
                     if was_live:
                         self._notice("telemetry_lost", "telemetry_state")
@@ -180,18 +184,20 @@ class EventAdapter:
                 player = state.get("player")
                 player = player if isinstance(player, Mapping) else {}
                 locomotion, role = player.get("locomotion"), player.get("crew_role")
+                vehicle = state.get("vehicle")
                 if locomotion in ("on_foot", "eva"):
                     pilot = False
                 elif locomotion == "seated" and role in ("crew", "gunner"):
                     pilot = False
                 elif locomotion == "seated" and role == "pilot":
-                    vehicle = state.get("vehicle")
                     vehicle_type = vehicle.get("type") if isinstance(vehicle, Mapping) else None
                     pilot = (True if vehicle_type == "spaceship" else
                              False if vehicle_type in ("ground", "gravlev", "boat") else None)
                 else:
                     pilot = None
                 previous, self._pilot = self._pilot, pilot
+                was_airborne = self._airborne
+                self._airborne = pilot is True and vehicle.get("landed") is False
                 if pilot is False:
                     self._last_nonpilot = self._clock()
                 if pilot is True:
@@ -201,6 +207,8 @@ class EventAdapter:
                     self._last_nonpilot = None
                     if previous is False or previous is None and recent_nonpilot:
                         self._notice("pilot_entered", "telemetry_state")
+                    elif was_airborne and not self._airborne:
+                        self._notice("flight_ended", "telemetry_state")
                 elif previous is True and pilot is False:
                     self._notice("pilot_left", "telemetry_state")
                 elif previous is True and pilot is None:
