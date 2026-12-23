@@ -26,7 +26,7 @@
 | VerseMFD add-on | What it supplies on this PC |
 | --- | --- |
 | [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) | Sends taps to the skill and shows radio, timer and warning updates on your display. The optional song line uses display tags and never falls back to filenames. |
-| [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) | Reports seat and travel status when Wingman has no native pilot data. It never steers. |
+| [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) | Supplies seat and travel status on Wingman builds without a released telemetry reader. It never steers. |
 | **Wingman Navigation** | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
 
 When VerseMFD mentions a **companion app on this PC**, it means the Wingman skill. These three add-ons use a local connection. No separate companion download is needed.
@@ -73,11 +73,17 @@ A detected landing, seat change, jump or loss of flight data ends the session, e
 - Updating? Replace the skill folder with Wingman closed. Use Marketplace updates for approved bridges. For a compatible local bridge, say **“Update the navigation bridge.”** Restart VerseMFD and review permissions.
 - Ask **“Open VerseMFD panel builder”** to [customize a panel](https://mfd.verseguide.com/#/builder).
 
+## Wingman telemetry and cockpit
+
+Wingman 3.3.2 on the unstable channel reads the ship’s instruments. The VerseGuide bridge adds the route you picked, turn guidance and arrival time. A working tablet can show a route while spoken directions are paused.
+
+- **After an update**, review **Settings → Star Citizen → Telemetry** in Wingman. If you agree, switch it on. To preserve a pairing with another app, use the existing passphrase in **Game passphrase**. Leave **Game actions** off. [Wingman setup](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-telemetry.md#setup)
+- **Missing readings** need a live session. Navigation respects Wingman’s telemetry setting. Wingman Flight supplies limited seat and travel data only on builds without a released reader, such as 3.2.16.
+- **Trying a layout?** The [cockpit simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md#try-it-without-the-game) can run with telemetry off. Navigation pauses the bridge, GPS reminders and flight cues when it detects practice mode. After stopping it, allow eight seconds from the next source check. A simulation that starts and ends between checks can go undetected.
+
 ## Privacy and removal
 
-The skill reads selected VerseGuide values from VerseMFD on this PC. If Wingman offers a telemetry reader, it must be running. The skill never switches to Wingman Flight because the reader is off or lacks live data. On builds that explicitly report the reader hasn’t been released, you can use the separately allowed add-ons.
-
-The [Wingman cockpit preview](https://github.com/ShipBit/wingman-ai/pull/558) can stand in for the game even while the game reader is off. Navigation pauses its live VerseGuide bridge, GPS event reminders and flight cues while the simulator is active. After an observed simulator exit, it waits eight seconds from the first check that sees the game source again. Wingman does not label individual telemetry frames by source; this pause cannot detect a switch that starts and ends between checks. The simulator is a preview feature, separate from [Wingman 3.2.16 stable](https://github.com/ShipBit/wingman-ai/releases/tag/3.2.16).
+The skill reads selected VerseGuide values from VerseMFD on this PC. Radio and timer controls work independently of telemetry.
 
 The bridge holds navigation readings in memory. Reports use local clips or Microsoft voices. Wingman providers can process your words and setup replies. Wingman Flight shares seat, travel and airborne status locally. Wingman Controls accepts fixed button requests from your paired display and shares short status updates locally. Paired displays can see game data and configured station names. Reminder text stays off these panels. Titles from private music are hidden unless you turn on title sharing in SC Radio.
 

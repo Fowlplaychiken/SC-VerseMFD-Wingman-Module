@@ -14,6 +14,8 @@ Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination
 
 **Spoken directions** on VerseMFD 1.0.12 and later require an approved [navigation bridge](docs/guide.md#connect-the-bridge). Desktop overlays and tablet controls work independently.
 
+Using Wingman’s built-in cockpit? [Check the telemetry setting](docs/guide.md#wingman-telemetry-and-cockpit) if directions pause after an update.
+
 ## Add a display
 
 1. [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/displays-v0.1.5). In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) from the Marketplace? Choose **Flight-Deck-Layouts.vmfd** instead.
