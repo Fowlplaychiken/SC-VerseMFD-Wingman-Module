@@ -13,6 +13,27 @@ from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT, MARKET_NAV
 DEFAULT_MODULES = ("wingman-controls", "wingman-flight")
 MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIGHT,
               "wingman-nav": MARKET_NAV}
+# The Marketplace limits its listing to 300 characters. Keep this text separate
+# from the reviewed module.json files, which the skill verifies byte for byte.
+_LINKS = "https://www.wingman-ai.com and https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
+LISTINGS = {
+    "wingman-controls": (
+        "Use SC Radio for music, Enhanced Timers for reminders and Wailing Wilma for ship alerts. "
+        "Taps go to Wingman Navigation on this PC, never to the game. Get the Wingman AI voice "
+        "assistant at https://www.wingman-ai.com and skills at "
+        "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
+    ),
+    "wingman-flight": (
+        "Wingman Flight tells the Wingman AI voice assistant when you’re piloting. It shares seat, "
+        "travel and flight status with Wingman Navigation on this PC. No game keys or actions. Get "
+        + _LINKS
+    ),
+    "wingman-nav": (
+        "Hear VerseGuide directions in Wingman AI and control overlay cards by voice. Requires "
+        "VerseGuide Desktop, its VerseMFD add-on and Wingman Navigation on this PC. No game input. "
+        + _LINKS
+    ),
+}
 NAV_DESCRIPTION = (
     "Hear VerseGuide directions in Wingman AI and show or hide flight cards by voice. "
     "Confirm before clearing a route. No game keys. Requires VerseGuide Desktop, its VerseMFD "
@@ -107,11 +128,14 @@ def export(module_id: str, author: str, year: int, destination: Path, *, verify=
         verify_release(module_id, files)
     metadata = json.loads(files["module.json"])
     published = metadata["id"]
+    listing = LISTINGS[module_id]
+    if len(listing) > 300:
+        raise ValueError(f"Shorten the {module_id} Marketplace listing to 300 characters or fewer.")
     manifest = {
         "format": 1, "id": published, "kind": "module",
         "name": metadata["name"], "version": metadata["version"],
         "author": author, "license": "MIT", "app": "1.0.11",
-        "description": metadata["description"],
+        "description": listing,
     }
     archive_files = {f"modules/{published}/{name}": data for name, data in files.items()}
     archive_files["vmfd.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")

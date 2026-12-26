@@ -23,7 +23,7 @@
 
 ## Which add-on do I need?
 
-**Wingman Navigation** is the skill you enable in Wingman AI. The VerseMFD add-ons do different jobs. Review each under **Add-ons → Modules** and enable only what you use.
+Install the [Wingman Navigation skill](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.17) in [Wingman AI](https://www.wingman-ai.com/) first. Then choose the Marketplace add-ons you need. In VerseMFD, open **Add-ons → Modules** to review each one. Keep one copy of each add-on.
 
 | VerseMFD add-on | What it supplies on this PC |
 | --- | --- |
@@ -32,6 +32,8 @@
 | [Wingman Navigation](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km) | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
 
 When VerseMFD mentions a **companion app on this PC**, it means the Wingman skill. These three add-ons use a local connection. No separate companion download is needed.
+
+For Discord audio, [Voice Comms](https://mfd.verseguide.com/#/marketplace/modules?open=voice-comms-4x81p) uses its own [Windows companion](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice#readme). It works without Wingman and can optionally lower SC Radio while Discord plays sound.
 
 ## Connect the bridge
 

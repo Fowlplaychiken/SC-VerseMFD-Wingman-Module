@@ -53,12 +53,23 @@ def test_archive_is_single_module_and_reproducible(module_id, tmp_path):
         assert manifest["id"] == identity
         assert manifest["author"] == "reviewed-handle"
         assert manifest["license"] == "MIT"
+        description = manifest["description"]
+        assert len(description) <= 300
+        assert "https://www.wingman-ai.com" in description
+        assert "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module" in description.split()
         expected = {f"modules/{identity}/{name}": data for name, data in
                     marketplace.module_files(module_id, "reviewed-handle", 2026).items()}
         assert set(archive.namelist()) == set(expected) | {"vmfd.json"}
         assert all(archive.read(name) == data for name, data in expected.items())
     with pytest.raises(FileExistsError):
         marketplace.export(module_id, "reviewed-handle", 2026, tmp_path / "a")
+
+
+def test_overlong_listing_is_rejected_before_writing(tmp_path, monkeypatch):
+    monkeypatch.setitem(marketplace.LISTINGS, "wingman-nav", "x" * 301)
+    with pytest.raises(ValueError, match="300"):
+        marketplace.export("wingman-nav", "reviewed-handle", 2026, tmp_path)
+    assert not list(tmp_path.iterdir())
 
 
 def test_default_excludes_navigation():

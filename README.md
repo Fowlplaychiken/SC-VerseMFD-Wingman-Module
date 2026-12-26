@@ -2,7 +2,7 @@
 
 Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination in Star Citizen, or use [VerseMFD](https://mfd.verseguide.com/) on a phone or tablet to follow a route, tune music and check warnings.
 
-**[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.17)** · [Navigation guide](docs/guide.md) · [Display layouts](layout/README.md)
+**[Download the Windows preview](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.17)** · [Choose a Marketplace add-on](docs/guide.md#which-add-on-do-i-need) · [Display layouts](layout/README.md)
 
 ![One compact radio with station picker and volume above warnings, reminders, vitals, fuel and shields](docs/flight-deck.svg)
 
@@ -18,7 +18,7 @@ Using Wingman’s built-in cockpit? [Check the telemetry setting](docs/guide.md#
 
 ## Add a display
 
-1. [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/displays-v0.1.5). In VerseMFD, choose **Add-ons → Add from a file** and import **Flight-Deck.vmfd**. Already using [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) from the Marketplace? Choose **Flight-Deck-Layouts.vmfd** instead.
+1. Add [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) from the Marketplace. [Download Flight-Deck-Layouts.vmfd](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/displays-v0.1.5/Flight-Deck-Layouts.vmfd) and import it under **Add-ons → Add from a file**. Already using the full **Flight-Deck.vmfd** bundle? Skip this step to avoid duplicate controls.
 2. Choose **MFD → New MFD → From a template**. Pick **Flight Deck** for a tablet or **Compact** for a landscape phone. Under **Other devices**, pair the display on trusted Wi-Fi.
 3. Enable **Tablet controls** for one assistant, allow **Wingman Controls** in VerseMFD and ask **“Check tablet controls.”**
 
