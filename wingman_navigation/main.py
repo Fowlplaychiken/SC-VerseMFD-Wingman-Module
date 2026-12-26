@@ -62,6 +62,8 @@ def _open_page(item: str, *, saved=None) -> str:
         return "VerseMFD panel builder opened."
     if item == "marketplace":
         return "VerseMFD Marketplace opened."
+    if item == "navigation_listing":
+        return "Wingman Navigation listing opened. Review it and choose whether to install and allow it."
     return "Choose a destination, then Directions and Send to VerseGuide Desktop."
 
 

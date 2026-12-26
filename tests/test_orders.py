@@ -34,6 +34,8 @@ class OrderTests(unittest.TestCase):
             ("How do I connect VerseMFD to my tablet?", Intent("help", "tablet")),
             ("Navigation help", Intent("help")),
             ("Hey, Orion, open Nyx one in Verse Guide.", Intent("page", "nyx")),
+            ("Open the Wingman Navigation listing", Intent("page", "navigation_listing")),
+            ("Open VerseMFD Marketplace", Intent("page", "marketplace")),
         ):
             with self.subTest(phrase=phrase):
                 self.assertEqual(parse(phrase, pilot="Orion"), wanted)

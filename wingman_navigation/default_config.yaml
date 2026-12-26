@@ -1,13 +1,13 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.16
+version: 0.1.17
 display_name: Wingman Navigation
 author: Fowlplaychiken
 description:
   en: Find destinations by voice and use optional VerseMFD panels for radio, timers and ship warnings.
 hint:
-  en: Say “Set up navigation” to begin. For touch controls, enable Tablet controls on one pilot and allow Wingman Controls in VerseMFD. Spoken VerseGuide readings require an approved bridge.
+  en: Say “Set up navigation” to begin. For spoken directions, say “Open the Wingman Navigation listing.” For touch controls, enable Tablet controls on one pilot and allow Wingman Controls in VerseMFD.
 tags:
   - Game
   - Star Citizen
@@ -21,6 +21,7 @@ discovery_keywords:
   - start navigation
   - navigation apps
   - navigation bridge
+  - Wingman Navigation listing
   - navigation cards
   - location card
   - planetary radar

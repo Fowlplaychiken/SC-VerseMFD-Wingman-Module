@@ -177,12 +177,18 @@ def test_navigation_uses_only_the_verified_installation(tmp_path, monkeypatch):
     receipt.write_bytes(b"opaque, validated by VerseMFD alone")
     assert setup.navigation_module() == identity
     assert setup.setup_status() == setup.READY_TO_PAIR
-    assert "Marketplace" in setup.install_bridge(update=True)
+    assert "is installed" in setup.install_bridge()
+    assert "Use the VerseMFD Marketplace for updates" in setup.install_bridge(update=True)
+    local = modules / "wingman-nav"
+    local.mkdir()
+    assert setup.install_bridge() == setup.setup_status()
+    assert "Two Wingman" in setup.install_bridge(update=True)
+    assert not setup.navigation_module()
+    local.rmdir()
     assert not (modules / "wingman-nav").exists()
     monkeypatch.setattr(setup, "app_version", lambda _: "1.0.11.0")
     assert "Keep only one" in setup.install_bridge()
     assert not (modules / "wingman-nav").exists()
-    local = modules / "wingman-nav"
     local.mkdir()
     assert "Two Wingman" in setup.setup_status()
     assert not setup.navigation_module()

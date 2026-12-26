@@ -29,7 +29,7 @@
 | --- | --- |
 | [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t) | Sends taps to the skill and shows radio, timer and warning updates on your display. The optional song line uses display tags and never falls back to filenames. |
 | [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) | Supplies seat and travel status on Wingman builds without a released telemetry reader. It never steers. |
-| **Wingman Navigation** | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
+| [Wingman Navigation](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km) | The optional bridge for spoken VerseGuide directions, the flight director and voice control of Desktop overlays. |
 
 When VerseMFD mentions a **companion app on this PC**, it means the Wingman skill. These three add-ons use a local connection. No separate companion download is needed.
 
@@ -37,12 +37,14 @@ When VerseMFD mentions a **companion app on this PC**, it means the Wingman skil
 
 ![VerseGuide Desktop draws the cards. Two VerseMFD add-ons connect it to Wingman on this PC.](navigation-link.svg)
 
-- **VerseMFD 1.0.12+** · Look for **Wingman Navigation** in the [Marketplace](https://mfd.verseguide.com/#/marketplace/modules). Spoken readings require a listed version approved for VerseGuide values. If it isn’t listed yet, you can still use your tablet, the Starmap and Desktop overlays.
+- **VerseMFD 1.0.12+** · Say **“Open the Wingman Navigation listing”** or [open it here](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km). Choose **Add to VerseMFD** and review the module in the desktop app. Opening the listing alone changes nothing.
 - **Already on 1.0.11** · Say **“Install the navigation bridge”** and restart VerseMFD.
 
 Wingman can read ship instruments directly. The bridge adds the route you chose in VerseGuide, its turn and arrival estimates, and which Desktop cards are visible. You can use the tablet and its audio controls without sharing that route with Wingman.
 
-Keep one copy of **Wingman Navigation** in VerseMFD. Under **Add-ons → Modules**, review it and choose **Allow and start**. Say **“Check navigation setup.”**
+Under **Add-ons → Modules**, choose **Allow and start** if prompted. If you see two copies of **Wingman Navigation**, keep the Marketplace copy, remove the older local copy and restart VerseMFD. Leave **Wingman Controls** and your display layouts in place.
+
+Say **“Check navigation setup.”** With the game closed, a connected bridge should report that it’s waiting for Star Citizen telemetry.
 
 | What you see or hear | What to do |
 | --- | --- |
