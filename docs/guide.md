@@ -10,6 +10,8 @@
 2. Sign in under **Connect** in Desktop. Enable **Settings → Local API**. Leave **Allow other PCs** off. Enable Star Citizen telemetry.
 3. In **VerseMFD → Add-ons → Modules**, review **VerseGuide**. Choose **Allow and start** and approve pairing in Desktop. For spoken reports, also [connect the bridge](#connect-the-bridge).
 
+**Missing panels after an update?** Check **Add-ons → Modules** again. VerseMFD can pause updated add-ons until you review their new versions. VerseGuide 0.5.0 asks to read flight instruments and flight state. FleetYards supplies the optional ship view. Review each one you use.
+
 ## Choose a destination
 
 | What you want | What to say or do |
@@ -75,11 +77,11 @@ A detected landing, seat change, jump or loss of flight data ends the session, e
 
 ## Wingman telemetry and cockpit
 
-Wingman 3.3.2 on the unstable channel reads the ship’s instruments. The VerseGuide bridge adds the route you picked, turn guidance and arrival time. A working tablet can show a route while spoken directions are paused.
+Wingman 3.3.4 reads the ship’s instruments. The VerseGuide bridge adds the route you picked, turn guidance and arrival time. A working tablet can show a route while spoken directions are paused.
 
-- **After an update**, review **Settings → Star Citizen → Telemetry** in Wingman. If you agree, switch it on. To preserve a pairing with another app, use the existing passphrase in **Game passphrase**. Leave **Game actions** off. [Wingman setup](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-telemetry.md#setup)
+- **After an update**, check **Settings → Star Citizen → Telemetry** in Wingman. If you agree, switch it on. Wingman detects the game’s existing pairing. Use **Advanced → Game passphrase** only if that fails. Directions work with **Game actions** off. [Wingman setup](https://github.com/ShipBit/wingman-ai/blob/3.3.4/docs/star-citizen-telemetry.md#setup)
 - **Missing readings** need a live session. Navigation respects Wingman’s telemetry setting. Wingman Flight supplies limited seat and travel data only on builds without a released reader, such as 3.2.16.
-- **Trying a layout?** The [cockpit simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md#try-it-without-the-game) can run with telemetry off. Navigation pauses the bridge, GPS reminders and flight cues when it detects practice mode. After stopping it, allow eight seconds from the next source check. A simulation that starts and ends between checks can go undetected.
+- **Trying a layout?** The [cockpit simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.4/docs/star-citizen-cockpit.md#try-it-without-the-game) stops when a new game starts sending readings. If you turn it on during a flight, stop it before asking for directions. Navigation pauses the bridge, GPS reminders and flight cues when it detects practice mode. Allow eight seconds from the next source check after stopping it.
 
 ## Privacy and removal
 
