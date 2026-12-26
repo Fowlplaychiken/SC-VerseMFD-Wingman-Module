@@ -17,6 +17,21 @@ class HostSkill:
         return name == "use_instant_navigation"
 
 
+def test_navigation_listing_opens_the_fixed_public_detail_route(monkeypatch):
+    host = SimpleNamespace(Skill=HostSkill, tool=lambda **options: lambda method: method)
+    monkeypatch.setitem(sys.modules, "skills.skill_base", host)
+    main = SimpleNamespace(**run_module("wingman_navigation.main"))
+    opened = []
+    monkeypatch.setitem(main._open_page.__globals__, "os",
+                        SimpleNamespace(name="nt", startfile=opened.append))
+
+    assert main._open_page("navigation_listing") == (
+        "Wingman Navigation listing opened. Review it and choose whether to install and allow it."
+    )
+    assert opened == ["https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km"]
+    assert main.PAGES["marketplace"] == "https://mfd.verseguide.com/#/marketplace"
+
+
 def test_tablet_instructions_work_without_pairing_or_setup(monkeypatch):
     host = SimpleNamespace(Skill=HostSkill, tool=lambda **options: lambda method: method)
     monkeypatch.setitem(sys.modules, "skills.skill_base", host)

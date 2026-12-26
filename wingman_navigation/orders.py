@@ -16,6 +16,7 @@ PAGES = {
     "radar": "https://verseguide.com/tools/addons",
     "builder": "https://mfd.verseguide.com/#/builder",
     "marketplace": "https://mfd.verseguide.com/#/marketplace",
+    "navigation_listing": "https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km",
 }
 _APPS = {"versemfd": "mfd", "verseguide": "guide", "verseguide desktop": "guide"}
 _PANELS = {
@@ -127,6 +128,9 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
         return Intent("page", "builder")
     if text in {"open versemfd marketplace", "open the versemfd marketplace", "open versemfd add ons"}:
         return Intent("page", "marketplace")
+    if text in {"open wingman navigation listing", "open the wingman navigation listing",
+                "open wingman navigation marketplace listing", "open the wingman navigation marketplace listing"}:
+        return Intent("page", "navigation_listing")
     if text in {"bring back the location card", "bring back my location card",
                 "show my last location card", "show the last location card",
                 "show the location card again", "show my last verseguide location"}:

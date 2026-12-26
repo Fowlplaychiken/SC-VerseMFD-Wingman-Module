@@ -168,8 +168,12 @@ _BUNDLE_SHA256 = {
 }
 _UPDATE = "Say update the navigation bridge, then restart VerseMFD."
 _MARKETPLACE = (
-    "Check the VerseMFD Marketplace for an approved Wingman Navigation module. "
-    "Until it's approved, you can still use the tablet and VerseGuide overlays."
+    "Wingman Navigation is listed in the VerseMFD Marketplace. Say 'Open the Wingman Navigation listing' to review it. "
+    "The listing does not grant access. Choose Add to VerseMFD to review permissions."
+)
+_DUPLICATE = (
+    "Two Wingman Navigation copies are installed. In VerseMFD Add-ons, keep the Marketplace copy, "
+    "remove the older local copy and restart VerseMFD. Then check navigation setup again."
 )
 _TELEMETRY = {
     "plugins.verseguide." + suffix
@@ -872,7 +876,19 @@ def install_bridge(*, update=False) -> str:
     if not mfd:
         return "Install VerseMFD from Microsoft Store first."
     if _needs_marketplace(mfd):
-        return _MARKETPLACE
+        try:
+            installed = _navigation_module()
+        except (FileNotFoundError, _OutdatedBridge):
+            return _MARKETPLACE
+        except _DuplicateBridge:
+            return _DUPLICATE
+        except (AttributeError, OSError, ValueError):
+            return "Review the existing Wingman Navigation add-on before making changes."
+        if installed == MARKET_NAV:
+            return ("Wingman Navigation is installed. Use the VerseMFD Marketplace for updates. "
+                    "Say 'Check navigation setup' to test the connection.")
+        return ("A local copy of Wingman Navigation is installed. Use the VerseMFD Marketplace for updates. "
+                "Keep only one copy and restart VerseMFD after switching.")
     try:
         content = _verified_bundle(_BUNDLE)
     except (OSError, ValueError):
@@ -927,7 +943,7 @@ def setup_status() -> str:
             return _MARKETPLACE
         return "VerseGuide Desktop and VerseMFD are installed. Ask to install Wingman Navigation."
     except _DuplicateBridge:
-        return "Two Wingman Navigation add-ons are installed. Keep one copy in VerseMFD and restart it."
+        return _DUPLICATE
     except _OutdatedBridge:
         return _MARKETPLACE if _needs_marketplace(versions["mfd"]) else _UPDATE
     except (AttributeError, OSError, ValueError):

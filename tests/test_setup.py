@@ -227,8 +227,13 @@ def test_compatible_local_bridge_does_not_need_an_update_to_pair(stage, monkeypa
 def test_marketplace_install_is_never_replaced_or_silently_granted(stage, monkeypatch, version):
     bundle, modules = stage
     monkeypatch.setattr(setup, "app_version", {**VERSIONS, "mfd": version}.get)
-    assert "Marketplace" in setup.setup_status()
-    assert "Marketplace" in setup.install_bridge()
+    status = setup.setup_status()
+    result = setup.install_bridge()
+    assert "listed in the VerseMFD Marketplace" in status
+    assert "Open the Wingman Navigation listing" in status
+    assert "does not grant access" in status
+    assert "listed in the VerseMFD Marketplace" in result
+    assert "does not grant access" in result
     assert not modules.exists()
     installed = modules / "wingman-nav"
     shutil.copytree(bundle, installed)
@@ -236,6 +241,7 @@ def test_marketplace_install_is_never_replaced_or_silently_granted(stage, monkey
     receipt.write_bytes(b"opaque; only the vendor checks access")
     assert setup.setup_status() == setup.READY_TO_PAIR
     assert setup.navigation_module() == "wingman-nav"
+    assert "local copy" in setup.install_bridge()
     assert "Marketplace" in setup.install_bridge(update=True)
     assert receipt.read_bytes() == b"opaque; only the vendor checks access"
     with pytest.raises(ValueError):
