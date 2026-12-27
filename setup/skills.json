@@ -2,6 +2,7 @@
   "wingman_navigation": {
     "id": "WingmanNavigation",
     "upgrade_from": {
+      "0.1.19": "30df2a2a5946031087004a4ea507de833f60401d1faf45d9d54be1f34287d127",
       "0.1.18": "f4b5933429c0cb7d09095a05dad333a62d38a3e4fde794790563ed0d4dcdd9c0",
       "0.1.17": "20692d3d2a5f92cee924908353b82549d99792e6006de2622ce7f4e2c13e42d4",
       "0.1.16": "d0012be9a7cc82363a86456264918d493ad9aefb60cb73294da2ea35fa469f22",

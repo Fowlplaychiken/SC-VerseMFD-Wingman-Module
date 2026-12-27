@@ -1,7 +1,7 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.19
+version: 0.1.20
 display_name: Wingman Navigation & Tablet Controls
 author: Fowlplaychiken
 description:
@@ -39,6 +39,9 @@ discovery_keywords:
   - set my GPS
   - refresh my position
   - refresh my GPS
+  - auto GPS
+  - automatic GPS
+  - GPS checks
   - flight director
   - approach brief
   - Wingman Controls
@@ -79,6 +82,20 @@ custom_properties:
     hint: Use available game events to check VerseGuide tracking after a mission, arrival or pilot seat change. Show a short HUD reminder if the route needs a fix. Never types into chat.
     property_type: boolean
     value: true
+  - id: gps_interval
+    name: Auto GPS interval
+    hint: Say “Start auto GPS” then “Confirm auto GPS” in the pilot seat. Checks VerseGuide and shows changes on the HUD. Say “Stop auto GPS” or leave the seat to stop. Never sends chat commands.
+    property_type: single_select
+    value: '30'
+    options:
+      - label: Disabled
+        value: 'off'
+      - label: 15 seconds
+        value: '15'
+      - label: 30 seconds
+        value: '30'
+      - label: 60 seconds
+        value: '60'
   - id: tablet_station
     name: Tablet radio station
     hint: Name of a station in SC Radio for the Play button. Leave empty to disable Play.

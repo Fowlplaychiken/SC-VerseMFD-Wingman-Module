@@ -80,7 +80,7 @@ class WingmanNavigation(Skill):
         self._voice = None
         self._tablet = None
         self._flight_epoch = 0
-        self._checks = position.PositionChecks(wingman, on_break=self._end_flight)
+        self._checks = position.PositionChecks(wingman, on_break=self._end_flight, speak=self._gps_notice)
         self._feed = None
         self._director = None
 
@@ -107,11 +107,25 @@ class WingmanNavigation(Skill):
             if self._director:
                 self._director.stop()
 
+    async def _gps_notice(self, text, current):
+        """Only requested GPS feedback, on the local instrument voice if there's no HUD."""
+        voice = self._voice
+        if not voice or voice.active:
+            return
+
+        def listening():
+            return current() and not self.wingman.conversation.user_busy
+
+        if listening():
+            await voice.speak(text, current=listening, output=self.wingman.audio.output_device)
+
     async def _configure_checks(self):
         checks = self.retrieve_custom_property_value("position_checks", []) is True
         mode = self.retrieve_custom_property_value("director_mode", [])
-        observe = checks or mode in ("spoken", "visual")
-        self._checks.configure(not self._closed and observe, reminders=checks)
+        interval = self.retrieve_custom_property_value("gps_interval", [])
+        seconds = {"15": 15, "30": 30, "60": 60}.get(str(interval), 0)
+        observe = checks or mode in ("spoken", "visual") or bool(seconds)
+        self._checks.configure(not self._closed and observe, reminders=checks, interval=seconds)
         with self._guard:
             old, self._director = self._director, None
             previous, self._feed = self._feed, None
@@ -123,7 +137,8 @@ class WingmanNavigation(Skill):
             with self._guard:
                 if self._closed or self._feed:
                     return
-                feed = self._feed = flight.PilotFeed(self.wingman, self._checks.notice, source=self._checks.source)
+                feed = self._feed = flight.PilotFeed(
+                    self.wingman, self._checks.notice, source=self._checks.source, sample=self._checks.sample)
             await feed.start()
 
     async def _configure_tablet(self):
@@ -168,6 +183,16 @@ class WingmanNavigation(Skill):
                 return
             pilot = getattr(self.wingman, "name", "")
             self._orders.hear(message, pilot=pilot)
+            if self._orders.current == Intent("gps_stop"):
+                # A stop still works if a previous request is waiting on the bridge.
+                self._checks.stop_auto()
+            if position.is_position_shortcut(self.wingman, message, pilot):
+                # The player's own Star Citizen Position command owns all input.
+                # Observe only a later fix published by VerseGuide.
+                self._direct.release()
+                self._orders.current = None
+                self._checks.expect_fix(position._now_ms())
+                return
             if self._orders.current:
                 self._checks.interrupt()
                 if self._director and self._orders.current.kind in {
@@ -211,7 +236,7 @@ class WingmanNavigation(Skill):
     @tool(name="verse_navigation", summarize=False, description=(
         "VerseGuide GPS via VerseMFD. Read course, heading, distance, arrival, eta, daylight, "
         "terrain, fix or status. Pass request for setup, tablet help, apps, Planetary Radar, navigation "
-        "overlays, tablet controls, flight director advice, checking GPS or setting a GPS destination. "
+        "overlays, tablet controls, flight director advice, Auto GPS checks or setting a destination. "
         "An explicit GPS order picks a saved bookmark or the optional Starmap tool. "
         "Directions are sent from the website. Only the pilot's words can change anything."
     ))
@@ -227,6 +252,9 @@ class WingmanNavigation(Skill):
             order = self._orders.take(topic)
             if self._closed or not order:
                 return "No fresh navigation request. Do not repeat the call.", ""
+            if order.kind == "gps_stop":
+                stopped = self._checks.stop_auto()
+                return stopped, stopped
             if self._busy:
                 self._orders.pending = None
                 return "Navigation is busy. Please ask again shortly.", "Navigation is busy."
@@ -435,8 +463,31 @@ class WingmanNavigation(Skill):
             return await self._director_command(kind, item, current)
         if kind == "setup":
             return await self._check_setup()
+        if kind == "gps_status":
+            if not self._access(hot=True).allowed:
+                return self._checks.stop_auto()
+            return self._checks.status()
+        if kind == "gps_start":
+            access = self._access(hot=True)
+            if access.blocked:
+                return access.blocked
+            with self._guard:
+                if self._closed or self._orders.current is not order:
+                    return _CONTROL["expired"]
+                offered, message = self._checks.offer()
+                if offered:
+                    self._orders.pending = ("auto_gps", time.monotonic())
+                return message
+        if kind == "confirm" and item == "auto_gps":
+            return await self._checks.confirm(current)
         if kind == "refresh":
+            started, epoch = position._now_ms(), self._flight_epoch
             data = self._checks.current(await self._request())
+            if not current() or epoch != self._flight_epoch:
+                return "Flight state changed. Ask for a new GPS check."
+            if (position.quality(data, position._now_ms()) == "needed"
+                    and self._checks.expect_fix(started, data)):
+                return position.fix_instructions(self.wingman)
             return position.summary(data)
         if kind == "help":
             return _TABLET_HELP if item == "tablet" else _HELP

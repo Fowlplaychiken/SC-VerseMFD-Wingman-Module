@@ -137,8 +137,9 @@ _MAX_AGE = 15.0
 class EventAdapter:
     """Listen on public facades and forward only enabled real-game notices."""
 
-    def __init__(self, callback, *, clock=time.time, source=None):
+    def __init__(self, callback, *, clock=time.time, source=None, sample=None):
         self._callback = callback
+        self._sample = sample
         self._clock = clock
         self._lock = threading.RLock()
         self._generation = 0
@@ -340,5 +341,10 @@ class EventAdapter:
                     self._notice("pilot_left", "telemetry_state")
                 elif previous is True and pilot is None:
                     self._notice("telemetry_unknown", "telemetry_state")
+                if self._sample:
+                    derived = state.get("derived")
+                    derived = derived if isinstance(derived, Mapping) else {}
+                    self._sample(pilot is True and derived.get("player_down") is False,
+                                 derived.get("in_jump"))
             except (AttributeError, TypeError, ValueError):
                 return

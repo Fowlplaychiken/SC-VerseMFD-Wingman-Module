@@ -45,7 +45,20 @@ Ask **“Check tablet controls”** after saving. If a connection was declined, 
 | Plot an in-game route | **“Set my GPS to Lorville.”** With the optional **SetRouteAI** skill enabled and calibrated, Wingman requests a Starmap route. Check the map for the result. |
 | Find a surface location | **“Find New Babbage in VerseGuide.”** Pick the location, select **Directions**, choose your start and **Send to VerseGuide Desktop**. |
 | Save a favorite | Put `Home = https://verseguide.com/location/STANTON/IV` in **VerseGuide bookmarks**, one public link per line. **“Set my GPS to Home”** opens it. Saved names take priority. |
-| Get a fresh position | Type `/showlocation` in Star Citizen chat. **“Refresh my GPS”** checks the current fix. Wingman can prompt after a jump, seat change or completed job. It never types into chat. |
+| Check your position once | Say **“Refresh my GPS.”** If you need a new fix, enter `/showlocation` in Star Citizen chat. |
+| Check throughout a flight | Say **“Start auto GPS”** and then **“Confirm auto GPS.”** |
+
+## Auto GPS
+
+1. [Connect the bridge](#connect-the-bridge), enable Wingman telemetry and sit in the pilot seat. Enable Wingman’s **HUD → Info** for visual notices. Older Wingman builds without a telemetry reader can use **Wingman Flight**.
+2. Say **“Start auto GPS.”** Answer **“Confirm auto GPS”** on your next turn, within 45 seconds. In **Wingman Navigation → Auto GPS interval**, choose **15**, **30** (default) or **60 seconds**, or **Disabled**. Selecting an interval alone never starts a session.
+3. Ask **“Auto GPS status”** or say **“Stop auto GPS.”** Landing keeps the session on. Checks pause during a jump. Leaving the pilot seat, losing seat data, switching to the simulator or restarting Wingman ends the session. Start again when ready.
+
+Wingman checks the latest VerseGuide fix or estimate. It checks again after an arrival or completed job and keeps quiet while tracking stays healthy. With the HUD off, brief local voice notices can report a lost or restored fix. **Check GPS after game events** controls separate reminders outside a session.
+
+**Need a new fix?** Star Citizen copies coordinates to the clipboard when you enter `/showlocation`. VerseGuide Desktop receives them and can estimate movement between fixes. Navigation never posts chat, presses keys or reads your clipboard. If **“Refresh my GPS”** asks for a fix in the pilot seat, it can watch for a newer, valid fix for 45 seconds with Auto GPS or event checks on.
+
+If you already use ShipBit’s **Star Citizen Position**, your own **Read position** voice shortcut still takes priority. Navigation can check the result in VerseGuide. The separate Position skill uses keyboard and clipboard input. Check the game has focus and that its **Chat is hidden** setting matches your screen before using it. A new fix is confirmed only when VerseGuide reports it.
 
 ## Which add-on do I need?
 

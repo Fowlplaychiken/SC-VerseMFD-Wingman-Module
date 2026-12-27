@@ -23,6 +23,8 @@ Say **“Set up navigation”** and try **“Find New Babbage in VerseGuide.”*
 
 **Want spoken directions?** Say **“Open the Wingman Navigation listing”** or [get the bridge from VerseMFD](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km). [Connect it](docs/guide.md#connect-the-bridge) to hear turns and arrival estimates. Desktop overlays and tablet controls work independently.
 
+**Want GPS checks while you fly?** Say **“Start auto GPS”** and then **“Confirm auto GPS.”** Wingman checks VerseGuide every 30 seconds until you leave the pilot seat or say **“Stop auto GPS.”** [Change the interval or get a new fix](docs/guide.md#auto-gps).
+
 **Flying with Wingman telemetry on?** Try **“Read the landing radar,” “Check quantum suite”** or **“Read the power panel.”** These [local readouts](docs/guide.md#flight-instruments) work without a tablet.
 
 Using Wingman’s built-in cockpit? [Check the telemetry setting](docs/guide.md#wingman-telemetry-and-cockpit) if directions pause after an update.
