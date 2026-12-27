@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 import re
 
-from build import ROOT, SKILL, _archive
+from build import ROOT, SKILL, _archive, skill_version
+from kit import KIT
 from wingman_navigation import setup
 from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT, MARKET_NAV
 
@@ -15,22 +16,22 @@ MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIG
               "wingman-nav": MARKET_NAV}
 # The Marketplace limits its listing to 300 characters. Keep this text separate
 # from the reviewed module.json files, which the skill verifies byte for byte.
-_LINKS = "https://www.wingman-ai.com and https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
+_VERSION = skill_version((SKILL / "default_config.yaml").read_bytes())
+SETUP_URL = ("https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
+             f"/releases/download/v{_VERSION}/{KIT}")
+_LINKS = SETUP_URL + " https://www.wingman-ai.com"
 LISTINGS = {
     "wingman-controls": (
-        "Get the setup ZIP. In Wingman AI enable Wingman Navigation and Tablet controls on one "
-        "assistant. Add SC Radio for music, Enhanced Timers for reminders or Wailing Wilma for alerts. "
-        "No game inputs. " + _LINKS
+        "Quit Wingman. Extract the ZIP and open START HERE.html. Enable Wingman Navigation, "
+        "Tablet controls and SC Radio on one assistant. No game input. " + _LINKS
     ),
     "wingman-flight": (
-        "Wingman Flight tells the Wingman AI voice assistant when you’re piloting. It shares seat, "
-        "travel and flight status with Wingman Navigation on this PC. No game keys or actions. Get "
-        + _LINKS
+        "Share pilot seat and travel status with Wingman on this PC. Extract the ZIP, open "
+        "START HERE.html and enable Wingman Navigation. No game input. " + _LINKS
     ),
     "wingman-nav": (
-        "Hear VerseGuide directions in Wingman AI and control overlay cards by voice. Requires "
-        "VerseGuide Desktop, its VerseMFD add-on and Wingman Navigation on this PC. No game input. "
-        + _LINKS
+        "Hear directions. Connect VerseGuide Desktop and its VerseMFD add-on. Extract the ZIP "
+        "and open START HERE.html for Wingman setup. No game input. " + _LINKS
     ),
 }
 NAV_DESCRIPTION = (

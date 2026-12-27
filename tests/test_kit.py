@@ -86,7 +86,8 @@ def test_install_repeat_upgrade_and_private_skill_preservation(kit_folder, tmp_p
         result = subprocess.run([
             "powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(kit_folder / "Install Skills.ps1"),
             "-Quiet", *extra,
-        ], env={**os.environ, "APPDATA": str(user)}, capture_output=True, timeout=60)
+        ], env={**os.environ, "APPDATA": str(user)}, capture_output=True, timeout=60,
+           creationflags=subprocess.CREATE_NO_WINDOW)
         assert (result.returncode == 0) == success
         return result.stdout
 
