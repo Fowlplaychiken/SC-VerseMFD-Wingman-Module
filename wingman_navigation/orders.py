@@ -19,6 +19,11 @@ PAGES = {
     "navigation_listing": "https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km",
 }
 _APPS = {"versemfd": "mfd", "verseguide": "guide", "verseguide desktop": "guide"}
+_INSTRUMENTS = {
+    "landing radar": "landing", "landing radar altimeter": "landing", "landing panel": "landing",
+    "quantum suite": "quantum", "quantum panel": "quantum", "quantum travel panel": "quantum",
+    "power panel": "power", "power pips": "power", "power pips panel": "power",
+}
 _PANELS = {
     "all navigation cards": "all", "all navigation overlays": "all",
     "all verseguide cards": "all", "all verseguide overlays": "all",
@@ -81,6 +86,10 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
     text = normalize(message, pilot=pilot)
     if not text:
         return None
+    # Keep generic landing checks, route ETA and ship commands with their existing owners.
+    query = re.fullmatch(r"(?:read|check) (?:my |the )?(?:versemfd )?([a-z ]+)", text)
+    if query and query[1] in _INSTRUMENTS:
+        return Intent("panel", _INSTRUMENTS[query[1]])
     if text in {"start navigation", "start my navigation apps", "start both navigation apps",
                 "open navigation apps", "open the navigation apps", "start my navigation displays",
                 "open verseguide and versemfd", "open verseguide desktop and versemfd"}:

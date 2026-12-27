@@ -2,7 +2,7 @@
 
 Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination in Star Citizen, or use [VerseMFD](https://mfd.verseguide.com/) on a phone or tablet to follow a route, tune music and check warnings.
 
-**[Download the Windows setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip)** · [Manual setup](docs/guide.md#install-by-hand) · [Display layouts](layout/README.md)
+**[Download the Windows setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/download/VerseMFD-Wingman-Setup.zip)** · [Manual setup](docs/guide.md#install-by-hand) · [Display layouts](layout/README.md)
 
 **“Open Wingman” even though it’s open?** The panels need the **Wingman Navigation** skill inside Wingman AI. The setup ZIP includes it, SC Radio, Enhanced Timers, Wailing Wilma and the display files. Keep your existing panels.
 
@@ -22,6 +22,8 @@ You can test before starting the game. Tap **Next** to preview your own stations
 Say **“Set up navigation”** and try **“Find New Babbage in VerseGuide.”** Pick a result and send directions to [VerseGuide Desktop](https://apps.microsoft.com/detail/9PNN60CC01N4). For the in-game map, [see the separate Starmap option](docs/guide.md#choose-a-destination).
 
 **Want spoken directions?** Say **“Open the Wingman Navigation listing”** or [get the bridge from VerseMFD](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km). [Connect it](docs/guide.md#connect-the-bridge) to hear turns and arrival estimates. Desktop overlays and tablet controls work independently.
+
+**Flying with Wingman telemetry on?** Try **“Read the landing radar,” “Check quantum suite”** or **“Read the power panel.”** These [local readouts](docs/guide.md#flight-instruments) work without a tablet.
 
 Using Wingman’s built-in cockpit? [Check the telemetry setting](docs/guide.md#wingman-telemetry-and-cockpit) if directions pause after an update.
 

@@ -1,6 +1,6 @@
 # Flight Deck
 
-[Get the skills and displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip) · [Connect the panels](../README.md#connect-the-panels) · [Navigation guide](../docs/guide.md)
+[Get the skills and displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/download/VerseMFD-Wingman-Setup.zip) · [Connect the panels](../README.md#connect-the-panels) · [Navigation guide](../docs/guide.md)
 
 ![Example of the six controls you can resize separately on the Wingman page.](../docs/flight-deck.svg)
 

@@ -8,9 +8,9 @@ import time
 
 from skills.skill_base import Skill, tool
 
-from . import destinations, director, flight, navigation, position, setup, starmap, transport
+from . import destinations, director, flight, navigation, panel_reports, position, setup, starmap, transport
 from .direct import DirectCommand
-from .events import SIMULATOR_PAUSED, source_pause, telemetry_access
+from .events import SIMULATOR_PAUSED, native_live, source_pause, telemetry_access
 from .local_voice import LocalVoice
 from .orders import Intent, Orders, PAGES
 from .tablet import Tablet
@@ -237,6 +237,8 @@ class WingmanNavigation(Skill):
                 return not self._closed and self._orders.revision == revision
 
         try:
+            if order.kind == "panel":
+                return await self._panel(order.item, current)
             if order.kind == "brief":
                 return await self._report("brief", current)
             if order.kind == "read":
@@ -278,6 +280,54 @@ class WingmanNavigation(Skill):
 
     async def _request(self, *args, **kwargs):
         return await transport.request(*args, wingman=self.wingman, source=self._checks.source, **kwargs)
+
+    async def _panel(self, topic, current):
+        """Match panel instruments on demand without reading another add-on or sending a command."""
+        epoch, started = self._flight_epoch, time.monotonic()
+        voice = self._voice
+
+        def sample():
+            if not current() or epoch != self._flight_epoch:
+                return None
+            access = self._access(hot=True)
+            reader = access.native
+            if reader is None or not native_live(reader):
+                return None
+            reading = panel_reports.read(topic, reader.state())
+            if self._access(hot=True).native is None or not native_live(reader):
+                return None
+            return reading
+
+        first = sample()
+        if first is None:
+            message = self._access(hot=True).blocked or "I can't confirm that panel from live flight instruments."
+            return message, message
+        if not voice:
+            return _INTERRUPTED, ""
+        checked = None
+
+        def fresh():
+            nonlocal checked
+            now = time.monotonic()
+            reader = self._access(hot=True).native
+            if (not current() or epoch != self._flight_epoch or reader is None or not native_live(reader)
+                    or (not voice.output_started and now - started >= 2.5)):
+                return False
+            # The player can leave the seat or change modes during speech. Recheck
+            # the snapshot at most four times a second, only while reading aloud.
+            if checked is None or now - checked >= 0.25:
+                latest = sample()
+                if latest is None or latest.context != first.context:
+                    return False
+                checked = now
+            return True
+
+        if await voice.speak(first.text, current=fresh, output=self.wingman.audio.output_device):
+            return _DELIVERED, ""
+        if not fresh():
+            return _INTERRUPTED, ""
+        message = "Check the audio output or read the instrument panel."
+        return message, message
 
     async def _report(self, topic, current):
         epoch = self._flight_epoch
