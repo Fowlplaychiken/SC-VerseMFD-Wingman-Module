@@ -128,17 +128,27 @@ _MARKET_013_PINS = {
     "panels/presets/panel.json": "0be7e4d1c081f37de4cb5016d05707a88f767eb1b898018cb10fa23ed619ebb7",
     "panels/timers/panel.json": "8b44fca902a539ff41396da697e356657ef0c54c277373c61ae630c8a5ff7216",
 }
-_CONTROL_PINS = {
+_LOCAL_014_PINS = {
     **_LOCAL_013_PINS,
     "module.json": "02b84a6fdf0610cab7f52b34bcaf33ea3b5d26c962ddb446fe57f37ab5deb9a5",
     "main.js": "ce716f22240a20906c814eaa426c38507fbf76a7521b6d3b5e85c0050fc4ba1d",
     "panels/audio/panel.json": "9ab35f6c50781866db13369c6a661808a0a93983d2b9fbad0b0ed6aec47326f8",
 }
-_MARKET_CONTROL_PINS = {
+_MARKET_014_PINS = {
     **_MARKET_013_PINS,
     "module.json": "2e05e8b6850df24ac83efe5d1f815541177558dc1eb49a16a6779ae8820e82b0",
     "main.js": "faf7cde4e889c73c12a816a685579d386953cc881a6875b32418b08fa16cef49",
     "panels/audio/panel.json": "037a27f8322a2deab09df451986d178297d645b38e1c2484e4a9f0e6d425d161",
+}
+_CONTROL_PINS = {
+    **_LOCAL_014_PINS,
+    "module.json": "658434d7fc6a76245876c074e039bb8671aa4c086ed69b333b926d2c7791a26d",
+    "main.js": "9fd36b499a021cd0003c856ca62b5dd7c8a9b237a51c0306e0beb103c48a13f7",
+}
+_MARKET_CONTROL_PINS = {
+    **_MARKET_014_PINS,
+    "module.json": "d6f582f6b68f3b2f8d901e94fa3a99f04907e60798fb1992926b1d89217ca0a2",
+    "main.js": "ff4248c4d7e8561dc9bf70edea73683986940830b3276b56ef803403add613d3",
 }
 _MARKET_FLIGHT_PINS = {
     "LICENSE": "3295b860779c06d9e12525a295d35d24e65eef534e1943331474ef851b280cef",
@@ -661,11 +671,32 @@ def flight_installed() -> bool:
 def control_installation() -> InstalledModule | None:
     return _optional_module(
         "wingman-controls", MARKET_CONTROLS,
-        (("0.1.4", _CONTROL_PINS), ("0.1.3", _LOCAL_013_PINS), ("0.1.2", _LOCAL_012_PINS),
+        (("0.1.5", _CONTROL_PINS), ("0.1.4", _LOCAL_014_PINS),
+         ("0.1.3", _LOCAL_013_PINS), ("0.1.2", _LOCAL_012_PINS),
          ("0.1.1", _COMPACT_CONTROL_PINS), ("0.1.0", _ORIGINAL_CONTROL_PINS)),
-        (("0.1.4", _MARKET_CONTROL_PINS), ("0.1.3", _MARKET_013_PINS),
+        (("0.1.5", _MARKET_CONTROL_PINS), ("0.1.4", _MARKET_014_PINS), ("0.1.3", _MARKET_013_PINS),
          ("0.1.2", _MARKET_012_PINS)),
     )
+
+
+def controls_help() -> str:
+    """Explain a failed installation check without exposing paths or reading link secrets."""
+    if os.name != "nt" or not app_version("mfd"):
+        return "Open the Microsoft Store version of VerseMFD on this PC."
+    try:
+        modules = _modules_directory()
+        if _present(modules):
+            _plain_directory(modules)
+            local = _present(modules / "wingman-controls")
+            market = _present(modules / MARKET_CONTROLS)
+            if local and market:
+                return "Two copies of Wingman Controls found. Keep just one in VerseMFD Add-ons."
+            if local or market:
+                return ("I couldn't verify Wingman Controls. Update the Wingman Navigation skill "
+                        "and Wingman Controls from the same setup ZIP.")
+    except (OSError, ValueError):
+        return "I couldn't check Wingman Controls. Check VerseMFD Add-ons on this PC."
+    return "Say “Install Wingman Controls”, then allow it under Add-ons in VerseMFD."
 
 
 def control_version() -> str:
@@ -717,7 +748,7 @@ def _install_optional(label: str, bundle: Path, pins: dict, hint: str) -> str:
             try:
                 _verified_controls(destination, pins)
             except (OSError, ValueError):
-                if ((bundle == _CONTROL_BUNDLE and control_version() == "0.1.4")
+                if ((bundle == _CONTROL_BUNDLE and control_version() in {"0.1.4", "0.1.5"})
                         or (bundle == _FLIGHT_BUNDLE and flight_installed())):
                     return f"{label} is installed. " + review
                 if bundle == _CONTROL_BUNDLE and controls_installed():

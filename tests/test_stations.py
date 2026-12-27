@@ -41,7 +41,7 @@ class StationTests(unittest.TestCase):
                 alternate = json.loads(extra.read("vmfd.json"))
                 self.assertEqual((manifest["id"], manifest["kind"]), ("flight-deck", "mfd"))
                 self.assertEqual((alternate["id"], alternate["kind"]), ("flight-deck-layouts", "mfd"))
-                self.assertEqual((manifest["version"], alternate["version"]), ("0.1.5", "0.1.5"))
+                self.assertEqual((manifest["version"], alternate["version"]), ("0.1.6", "0.1.6"))
                 self.assertEqual(alternate["needs"], [*manifest["needs"], {
                     "kind": "module", "id": build.MARKET_CONTROLS, "version": "0.1.4"}])
                 self.assertEqual(set(original.namelist()), {

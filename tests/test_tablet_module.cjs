@@ -55,10 +55,66 @@ function start(send = () => true) {
   };
 }
 
+test("an offline radio teaches setup without sending taps and clears the guide on connect", () => {
+  const app = start();
+  const expected = [
+    "Get the setup ZIP", "Enable Wingman Navigation", "Turn on Tablet controls",
+    "Enable SC Radio", "Allow Wingman Controls", "Ask your Wingman"
+  ];
+  expected.forEach((message, index) => {
+    assert.equal(app.screen.connection, "OFFLINE");
+    assert.equal(app.screen["state.volume"], "SETUP " + (index + 1) + "/6");
+    assert.equal(app.screen["reply.audio"], message);
+    assert.ok(app.screen["reply.song"].length <= 25);
+    if (index === 1) assert.equal(app.screen["reply.song"], "In Wingman AI > Skills");
+    assert.equal(app.screen["reply.timers"], index === 0 ? "Setup ZIP on module site" : index === 3 ? "Enable Enhanced Timers" :
+      index === 5 ? "Ask: Check tablet controls" : message);
+    if (index === 3) {
+      assert.equal(app.screen["reply.watch"], "Enable Wailing Wilma");
+      assert.equal(app.screen["reply.chatter"], "Enable Radio Chatter");
+    }
+    assert.equal(app.screen["available.pause"], null);
+    app.tap("pause", {}, "wingman-audio");
+    app.advance(5999);
+    assert.equal(app.screens.length, index + 1);
+    app.advance(1);
+  });
+  assert.equal(app.screen["reply.audio"], expected[0]);
+  app.advance(-37000);
+  assert.equal(app.screen["reply.audio"], expected[0]);
+  app.open();
+  app.advance(10000);
+  assert.equal(app.screen.connection, "CONNECTING");
+  app.receive(ready);
+  assert.equal(app.screen["available.pause"], true);
+  assert.equal(app.screen["reply.audio"], "Choose playback");
+  app.advance(100000);
+  assert.equal(app.screen.connection, "READY");
+  app.close();
+  assert.equal(app.screen["reply.audio"], expected[0]);
+  assert.equal(app.sent.length, 0);
+});
+
+test("the link can be ready while individual Wingman skills are absent", () => {
+  const app = start();
+  app.open(); app.receive({ ...ready, enabled: ["timers_status"] });
+  assert.equal(app.screen.connection, "READY");
+  assert.equal(app.screen["reply.audio"], "Enable SC Radio");
+  assert.equal(app.screen["reply.song"], "On this Wingman");
+  assert.equal(app.screen["reply.watch"], "Enable Wailing Wilma");
+  assert.equal(app.screen["reply.chatter"], "Enable Radio Chatter");
+  assert.equal(app.screen["available.timers_status"], true);
+  app.tap("pause", {}, "wingman-audio");
+  assert.equal(app.sent.length, 0);
+  app.open(2); app.receive({ ...ready, enabled: ["status"] }, 2);
+  assert.equal(app.screen["reply.timers"], "Enable Enhanced Timers");
+  assert.equal(app.screen["reply.audio"], "Choose playback");
+});
+
 test("the module exposes only the companion link and fixed display bindings", () => {
   assert.equal(manifest.id, "wingman-controls");
   assert.equal(manifest.name, "Wingman Controls");
-  assert.equal(manifest.version, "0.1.4");
+  assert.equal(manifest.version, "0.1.5");
   assert.equal(manifest.contact, "unexpectedinquisition@gmail.com");
   assert.equal(manifest.license, "GPL-3.0-only");
   assert.deepEqual(manifest.permissions, { link: true, publish: true });

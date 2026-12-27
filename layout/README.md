@@ -1,10 +1,12 @@
 # Flight Deck
 
-[Install Wingman Navigation](../README.md) · [Get the displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/displays-v0.1.5) · [Navigation guide](../docs/guide.md)
+[Get the skills and displays](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip) · [Connect the panels](../README.md#connect-the-panels) · [Navigation guide](../docs/guide.md)
 
 ![Example of the six controls you can resize separately on the Wingman page.](../docs/flight-deck.svg)
 
 ## Choose one file
+
+Start with the **Displays** folder from the setup ZIP. Already have a display you like? Skip this import and [enable the included Wingman skills](../README.md#connect-the-panels).
 
 - **Using the Marketplace?** Add [Wingman Controls](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-controls-dbz6t), then import **Flight-Deck-Layouts.vmfd** for the four templates. Add [Wingman Flight](https://mfd.verseguide.com/#/marketplace/modules?open=wingman-flight-6v7kf) if you need seat and travel context.
 - **Prefer one file?** Import **Flight-Deck.vmfd** for all four templates, Wingman Controls and Wingman Flight. Skip the separate Controls and Flight downloads to avoid duplicates.
@@ -40,7 +42,7 @@ The station, volume and next countdown update automatically. **Warning Lights** 
 
 ### Radio console
 
-In **Wingman Controls 0.1.4**, one strip replaces the separate music panels. **Prev** and **Next** browse your SC Radio station list, including stations you add. **Tune** switches to the previewed name within 20 seconds. A volume change keeps your preview open. **Back** and **Skip** move through tracks. **List** starts your personal playlist.
+In **Wingman Controls 0.1.4** or later, one strip replaces the separate music panels. **Prev** and **Next** browse your SC Radio station list, including stations you add. **Tune** switches to the previewed name within 20 seconds. A volume change keeps your preview open. **Back** and **Skip** move through tracks. **List** starts your personal playlist.
 
 With **SC Radio 0.2.9** or later, a station can also show the current song. Long titles scroll during playback. Personal song tags are opt-in in SC Radio. If a source supplies no title, the station stays visible.
 

@@ -121,7 +121,9 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
                 "install the wingman flight module"}:
         return Intent("flight_install")
     if text in {"check wingman controls", "check tablet controls", "tablet controls status",
-                "are my tablet controls connected", "check my versemfd controls"}:
+                "are my tablet controls connected", "check my versemfd controls",
+                "why does versemfd say open wingman", "why are my wingman panels offline",
+                "why is my radio panel offline", "why does my tablet say open wingman"}:
         return Intent("controls_status")
     if text in {"open the versemfd builder", "open versemfd builder", "open versemfd panel builder",
                 "open the versemfd panel builder"}:

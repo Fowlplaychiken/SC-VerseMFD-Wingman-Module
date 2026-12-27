@@ -23,7 +23,9 @@ _PAIR = ("In VerseMFD, review the VerseGuide add-on. Then approve the "
 _RADAR = "verseguide:add?entry=verse-planetary-radar-x53fh&version=0.4.1"
 _TABLET_HELP = (
     "In VerseMFD, open Status, then Other devices. On the same trusted Wi-Fi, "
-    "scan the display's QR code or open its address and enter the code."
+    "scan the display's QR code or open its address and enter the code. "
+    "For Wingman panels, enable Tablet controls in this skill, allow Wingman Controls "
+    "in VerseMFD Add-ons, then say check tablet controls."
 )
 _HELP = (
     "Say set my GPS to a place for the Starmap. For surface directions, "
@@ -422,7 +424,8 @@ class WingmanNavigation(Skill):
             with self._guard:
                 if self._tablet:
                     return self._tablet.state
-            return "Turn on tablet controls in Wingman Navigation on one Wingman."
+            return ("Turn on Tablet controls in the Wingman Navigation skill on one assistant. "
+                    "For radio, enable SC Radio on that same assistant.")
         if kind == "update":
             return await asyncio.to_thread(setup.install_bridge, update=True)
         if kind == "radar":

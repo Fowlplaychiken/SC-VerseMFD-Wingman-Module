@@ -1,12 +1,12 @@
 {
   "id": "wingman-controls",
   "name": "Wingman Controls",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "Fowlplaychiken",
   "contact": "unexpectedinquisition@gmail.com",
   "license": "GPL-3.0-only",
   "website": "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module",
-  "description": "Browse your SC Radio stations, set Enhanced Timers and see Wailing Wilma alerts with Wingman AI. Taps go to Wingman Navigation on this PC. No game input or direct telemetry. Get Wingman AI at https://www.wingman-ai.com/.",
+  "description": "Get the setup ZIP from this module’s website. In Wingman AI, enable Wingman Navigation and Tablet controls on one assistant. Add SC Radio for music, Enhanced Timers for reminders or Wailing Wilma for warnings. Taps stay on this PC. No game input. https://www.wingman-ai.com/",
   "api": 1,
   "icon": "icon.svg",
   "run": {

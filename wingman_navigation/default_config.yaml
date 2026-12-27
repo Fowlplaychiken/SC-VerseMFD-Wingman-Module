@@ -1,13 +1,13 @@
 module: skills.wingman_navigation.main
 name: WingmanNavigation
 api_version: 3
-version: 0.1.17
-display_name: Wingman Navigation
+version: 0.1.18
+display_name: Wingman Navigation & Tablet Controls
 author: Fowlplaychiken
 description:
   en: Find destinations by voice and use optional VerseMFD panels for radio, timers and ship warnings.
 hint:
-  en: Say “Set up navigation” to begin. For spoken directions, say “Open the Wingman Navigation listing.” For touch controls, enable Tablet controls on one pilot and allow Wingman Controls in VerseMFD.
+  en: For panels, turn on Tablet controls here and enable SC Radio, Enhanced Timers or Wailing Wilma on this same Wingman. In VerseMFD, allow Wingman Controls. Say “Check tablet controls” or “Set up navigation”.
 tags:
   - Game
   - Star Citizen
@@ -68,7 +68,7 @@ custom_properties:
     value: ''
   - id: tablet_controls
     name: Tablet controls
-    hint: Share live station, volume, timer countdown and current Wilma alerts with paired displays. Allow the matching controls. Enable on one Wingman. Say “Install Wingman Controls” to add the panels.
+    hint: Enable on one Wingman only. Paired displays can use these skills and see stations, volume, timers and warnings. Say “Install Wingman Controls” if missing, then allow it in VerseMFD under Add-ons.
     property_type: boolean
     value: false
   - id: position_checks
