@@ -61,10 +61,16 @@ def payload(wheel: bytes) -> dict[str, bytes]:
     return files
 
 
+def skill_version(config: bytes) -> str:
+    versions = re.findall(rb"^version: ([0-9]+\.[0-9]+\.[0-9]+)\r?$", config, re.M)
+    if len(versions) != 1:
+        raise ValueError("Expected one Wingman Navigation version")
+    return versions[0].decode("ascii")
+
+
 def build(wheel: bytes, dest: Path) -> Path:
     source = payload(wheel)
-    version = re.search(rb"^version: ([0-9]+\.[0-9]+\.[0-9]+)\r?$",
-                        source["default_config.yaml"], re.M)[1].decode()
+    version = skill_version(source["default_config.yaml"])
     # Wingman loads custom main.py as a top-level file. Its dependency
     # directory stays on the import path only during this initial import.
     namespace = "wingman_navigation_v" + version.replace(".", "_")

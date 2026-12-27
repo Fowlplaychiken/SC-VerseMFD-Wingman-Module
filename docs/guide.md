@@ -4,6 +4,10 @@
 
 ![Illustrated course check. From heading 315°, turn right 90° to 045° with 3.4 km remaining.](course-check.svg)
 
+## Coming from the VerseMFD Marketplace
+
+Already have a panel? Keep it. Use the **setup ZIP** link in the Wingman Controls listing on the PC running Wingman. Extract it once and open **START HERE.html**. The same download supplies the skills for Controls, Flight and Navigation. Once installed, say **“Check tablet controls.”** You can do this with Star Citizen closed.
+
 ## Install by hand
 
 1. [Download the setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip) and choose **Extract All**. Open Wingman once, then quit it from the Windows tray.
