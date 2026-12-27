@@ -18,10 +18,9 @@ MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIG
 _LINKS = "https://www.wingman-ai.com and https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
 LISTINGS = {
     "wingman-controls": (
-        "Use SC Radio for music, Enhanced Timers for reminders and Wailing Wilma for ship alerts. "
-        "Taps go to Wingman Navigation on this PC, never to the game. Get the Wingman AI voice "
-        "assistant at https://www.wingman-ai.com and skills at "
-        "https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
+        "Get the setup ZIP. In Wingman AI enable Wingman Navigation and Tablet controls on one "
+        "assistant. Add SC Radio for music, Enhanced Timers for reminders or Wailing Wilma for alerts. "
+        "No game inputs. " + _LINKS
     ),
     "wingman-flight": (
         "Wingman Flight tells the Wingman AI voice assistant when you’re piloting. It shares seat, "

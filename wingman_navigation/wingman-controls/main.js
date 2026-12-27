@@ -194,9 +194,40 @@
       { playing: "Playing", paused: "Paused", idle: "Radio idle", unknown: "Status unavailable" }[value.state]];
   }
 
+  // The panel cannot inspect the PC. Show the same recovery steps for a
+  // missing connector, an unchecked permission or a closed app.
+  var setupSteps = [
+    ["Get the setup ZIP", "See module website"],
+    ["Enable Wingman Navigation", "In Wingman AI > Skills"],
+    ["Turn on Tablet controls", "In skill settings"],
+    ["Enable SC Radio", "Same assistant"],
+    ["Allow Wingman Controls", "Add-ons > Modules"],
+    ["Ask your Wingman", "Check tablet controls"]
+  ];
+  var setupStart = 0;
+  function offline() {
+    var now = Date.now();
+    if (now < lastRender || now < setupStart) setupStart = now;
+    var step = Math.floor((now - setupStart) / 6000) % setupSteps.length;
+    display("OFFLINE", setupSteps[step][0], step);
+    nextUpdate = now + 6000 - (now - setupStart) % 6000;
+  }
+
+  function setupLabel(key, step, text) {
+    if (step === 0) return "Setup ZIP on module site";
+    if (step === 5) return "Ask: Check tablet controls";
+    if (step !== 3) return text;
+    if (key === "watch" || key === "wilma") return "Enable Wailing Wilma";
+    if (key === "timers") return "Enable Enhanced Timers";
+    if (key === "chatter") return "Enable Radio Chatter";
+    if (key === "alerts") return "Enable Wilma or Timers";
+    return text;
+  }
+
   function redraw() {
     if (pending) display("WAITING", "Waiting for Wingman.");
     else if (session !== null) display("READY", latest ? replies[latest].text : "Choose a control.");
+    else if (connection === null) offline();
   }
 
   var nextUpdate = Infinity;
@@ -237,7 +268,7 @@
     return letters.slice(offset, offset + width).join("");
   }
 
-  function display(state, text) {
+  function display(state, text, step) {
     var now = Date.now();
     lastRender = now;
     nextUpdate = Infinity;
@@ -266,7 +297,8 @@
     values["state.watch"] = alert ? alert.label : watching ? "MONITORING" :
       !session ? state : standby ? "STANDBY" : watch && watch.state === "stopped" ? "STOPPED" : "NO DATA";
     values["reply.watch"] = alert ? alert.text : watching ? "No current alert" :
-      !session ? "Open Wingman" : standby ? "Waiting for game" : watch && watch.state === "stopped" ? "Watch stopped" : "Waiting for Wilma";
+      !session ? setupLabel("watch", step, text) : standby ? "Waiting for game" : watch && watch.state === "stopped" ? "Watch stopped" :
+        enabled.indexOf("wilma_status") < 0 ? "Enable Wailing Wilma" : "Waiting for Wilma";
     groups.forEach(function (key) {
       values["warning." + key] = alert && alert.group === key ? alert.lamp : watching ? "off" : null;
     });
@@ -276,10 +308,12 @@
       var last = replies[panel];
       var active = enabled.some(function (action) { return decks[panel].indexOf(action) >= 0; });
       var localState = state;
-      var localText = text;
+      var localText = setupLabel(key, step, text);
       if (session !== null) {
         localState = !active ? "OFF" : pending ? "BUSY" : "READY";
-        localText = active ? item[1] : "Enable the skill in Wingman.";
+        var missing = { timers: "Enhanced Timers", wilma: "Wailing Wilma", chatter: "Radio Chatter",
+          alerts: "Wilma or Timers", stations: "SC Radio or Chatter" };
+        localText = active ? item[1] : "Enable " + (missing[key] || "SC Radio");
         var current = active ? observation(key, now, alert) : null;
         if (current) {
           localState = current[0];
@@ -314,7 +348,15 @@
     var message = values[preset ? "reply.presets" : radioKey === "wingman-volume" ? "reply.volume" : "reply.radio"];
     var playing = audio && (audio.state === "playing" || audio.state === "paused");
     var nowPlaying = playing && audio.station || values["reply.radio"];
-    if (selection) {
+    if (state === "OFFLINE") {
+      values["state.volume"] = "SETUP " + (step + 1) + "/" + setupSteps.length;
+      values["reply.audio"] = text;
+      values["reply.song"] = setupSteps[step][1];
+    } else if (session !== null && values["state.radio"] === "OFF" && values["state.volume"] === "OFF") {
+      values["state.radio"] = "LINKED";
+      values["reply.audio"] = "Enable SC Radio";
+      values["reply.song"] = "On this Wingman";
+    } else if (selection) {
       values["reply.audio"] = selection.text;
       values["reply.song"] = "PREVIEW   /   TUNE " + remaining + "s";
     } else {
@@ -350,7 +392,8 @@
     enabled = [];
     sequence = 0;
     pending = null;
-    if (id === null) display("OFFLINE", "Open Wingman to connect.");
+    setupStart = Date.now();
+    if (id === null) offline();
     else display("CONNECTING", "Waiting for Wingman.");
   }
 

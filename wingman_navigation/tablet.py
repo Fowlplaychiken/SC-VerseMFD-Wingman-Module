@@ -20,8 +20,18 @@ _STARTUP_CHECK = 5
 _PROFILE_CHECK = 30
 
 
+def _connected_status(enabled):
+    names = [label for action, label in (("status", "SC Radio"), ("timers_status", "Enhanced Timers"),
+                                         ("wilma_status", "Wailing Wilma"), ("chatter_status", "Radio Chatter"))
+             if action in enabled]
+    if not names:
+        return ("Wingman Controls connected. Enable SC Radio, Enhanced Timers or Wailing Wilma "
+                "on this same Wingman.")
+    return "Wingman Controls connected. Available on this Wingman: " + ", ".join(names) + "."
+
+
 async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=False, allow_levels=False,
-                   console=False, clock=time.time, dispatch=tablet_actions.dispatch):
+                   console=False, clock=time.time, dispatch=tablet_actions.dispatch, on_ready=None):
     """A new link invalidates all outstanding requests, including timed-out ones."""
     session = secrets.token_hex(16)
     capabilities = {"allow_chatter": allow_chatter, "allow_tuner": allow_tuner, "allow_levels": allow_levels}
@@ -29,6 +39,8 @@ async def _receive(ws, wingman, preset, *, allow_chatter=False, allow_tuner=Fals
     await ws.send(json.dumps({
         "t": "controls.ready", "v": 1, "session": session, "enabled": enabled,
     }))
+    if on_ready is not None:
+        on_ready(enabled)
     refresh = {name: asyncio.Event() for name, action in tablet_live.SOURCES.items()
                if allow_tuner and action in enabled}
     if not refresh:
@@ -129,6 +141,9 @@ class Tablet:
     def start(self):
         self._thread.start()
 
+    def _ready(self, enabled):
+        self.state = _connected_status(enabled)
+
     def _run(self):
         with suppress(asyncio.CancelledError):
             asyncio.run(self._serve())
@@ -143,21 +158,24 @@ class Tablet:
             try:
                 installed = await asyncio.to_thread(setup.control_installation)
                 if not installed:
-                    self.state = "Install Wingman Controls and allow it in VerseMFD."
+                    self.state = await asyncio.to_thread(setup.controls_help)
                 else:
                     async with transport.open_link(installed.module_id) as ws:
                         if self._stop.is_set():
                             return
                         delay = 1
-                        self.state = "Wingman Controls connected."
                         await _receive(ws, self.wingman, self.preset, allow_chatter=self.allow_chatter,
-                                       allow_tuner=installed.version in {"0.1.2", "0.1.3", "0.1.4"},
-                                       allow_levels=installed.version in {"0.1.3", "0.1.4"},
-                                       console=installed.version == "0.1.4")
+                                       allow_tuner=installed.version in {"0.1.2", "0.1.3", "0.1.4", "0.1.5"},
+                                       allow_levels=installed.version in {"0.1.3", "0.1.4", "0.1.5"},
+                                       console=installed.version in {"0.1.4", "0.1.5"}, on_ready=self._ready)
                         self.state = "Waiting for VerseMFD."
             except transport.Declined:
-                self.state = "Check Wingman Controls in VerseMFD, then reload your Wingman."
+                self.state = "Allow Wingman Controls under VerseMFD Add-ons, then reload your Wingman."
                 return
+            except transport.NotReady:
+                self.state = ("Reinstall the full Wingman Navigation skill from the setup ZIP."
+                              if transport.connect is None else
+                              "Open VerseMFD on this PC and allow Wingman Controls under Add-ons.")
             except Exception:
                 self.state = "Waiting for VerseMFD. Check Wingman Controls in Add-ons."
             if not self._stop.is_set():

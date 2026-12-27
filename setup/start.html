@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Set up Wingman panels in VerseMFD</title>
+<style>
+:root{color-scheme:dark;--fg:#e1edf6;--muted:#bacbd6;--line:#295063;--accent:#70d7fc}
+*{box-sizing:border-box}
+body{margin:0;background:#08131e;color:var(--fg);font:16px/1.52 "Segoe UI",system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto;padding:2.3rem 0 3rem}
+header{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:2rem}
+img{width:100%;display:block;border-radius:.6rem;border:1px solid var(--line)}
+h1,h2,p{margin:0 0 .65rem}h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.11;letter-spacing:-.03em}
+h2{font-size:1.16rem;line-height:1.32}p{color:var(--muted)}strong{color:var(--fg)}
+a,summary{color:var(--accent);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid #fbd675}
+code{font: .93em Consolas,monospace;overflow-wrap:anywhere;color:#c0efff;user-select:all}
+small{letter-spacing:.13em;color:var(--accent);font-size:.79rem;font-weight:650;display:block;margin-bottom:.6rem}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.6rem 0 1rem}
+article{padding:1.2rem;background:#0f202e;border:1px solid var(--line);border-top:3px solid #55bcdf;border-radius:.55rem}
+aside{padding:1rem 1.2rem;border-left:3px solid #65d7af;background:#102c30}
+aside p,article p:last-child{margin-bottom:0}details{border-bottom:1px solid var(--line);padding:.85rem .2rem}
+summary{cursor:pointer;font-weight:600}details p:first-of-type{margin-top:.65rem}
+footer{margin-top:1.25rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:850px){header,section{grid-template-columns:1fr;gap:.8rem}main{padding-top:1.3rem}img{max-width:32rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<small>VERSEMFD &nbsp; / &nbsp; WINGMAN AI &nbsp; · &nbsp; WINDOWS x64</small>
+<h1>Connect your panels</h1>
+<p>Use <a href="https://www.wingman-ai.com/">Wingman AI</a> and the <a href="https://apps.microsoft.com/detail/9NM4M4D0R6M6">Microsoft Store edition of VerseMFD</a> on the same PC. Open each app once before setup.</p>
+<p>All four Wingman skills are in this ZIP. You can check the connection before you start Star Citizen.</p>
+</div>
+<img src="custom_skills/wingman_navigation/docs/flight-deck.svg" alt="Illustration of the radio, ship warnings and timers together on the Wingman page">
+</header>
+<section aria-label="Setup">
+<article>
+<small>01 &nbsp; / &nbsp; WINDOWS</small>
+<h2>Install the skills</h2>
+<p>Use <strong>Extract All</strong> on the ZIP. Quit Wingman completely, including its tray icon.</p>
+<p>In the extracted folder, right-click <strong>Install Skills.ps1</strong> and choose <strong>Run with PowerShell</strong>. Look under <strong>Show more options</strong> if needed.</p>
+<p><a href="#manual">Prefer to copy the folders?</a></p>
+</article>
+<article>
+<small>02 &nbsp; / &nbsp; WINGMAN AI</small>
+<h2>Enable the connection</h2>
+<p>Reopen Wingman. In one assistant’s <strong>Skills</strong>, enable <strong>Wingman Navigation &amp; Tablet Controls</strong>.</p>
+<p>In that skill’s settings, turn on <strong>Tablet controls</strong> and save. Enable <strong>SC Radio</strong> on the same assistant. Try “List my radio stations.”</p>
+</article>
+<article>
+<small>03 &nbsp; / &nbsp; VERSEMFD</small>
+<h2>Allow Wingman Controls</h2>
+<p>Already have the radio panel? Keep it. In <strong>Add-ons → Modules</strong>, review <strong>Wingman Controls</strong> and choose <strong>Allow and start</strong> if prompted.</p>
+<p>New display? <a href="#display">Choose one display file</a> first. The Navigation add-on in VerseMFD is optional for radio.</p>
+</article>
+</section>
+<aside><h2>Ask Wingman “Check tablet controls.”</h2>
+<p>Listen for <strong>“Wingman Controls connected”</strong> and <strong>“SC Radio”</strong>. On the panel, tap <strong>Next</strong> to preview a station. Only <strong>Tune</strong> starts it. The setup hints disappear automatically when the link connects.</p></aside>
+<details id="manual" open>
+<summary>Install by hand or fix a missing skill</summary>
+<p>Quit Wingman. Press <strong>Win + R</strong>, paste <code>%APPDATA%\ShipBit\WingmanAI</code> and press Enter. Copy the folders inside this ZIP’s <strong>custom_skills</strong> into the folder with the same name on your PC. Create it if missing.</p>
+<p>For radio you need <code>wingman_navigation</code> and <code>sc_radio</code>. Each folder should directly contain <code>main.py</code> and <code>default_config.yaml</code>. Keep one copy per skill. Before an update, move the old folder outside <strong>custom_skills</strong>. Keep it until you have checked your settings.</p>
+</details>
+<details id="display" open>
+<summary>Choose one display file</summary>
+<p>In VerseMFD open <strong>Add-ons → Add from a file</strong> and look inside <strong>Displays</strong>.</p>
+<p><strong>First install</strong> — Choose <code>Flight-Deck.vmfd</code> for the four templates plus Controls and Flight. Review Wingman Controls in Modules.</p>
+<p><strong>Already use Marketplace Controls</strong> — Choose <code>Flight-Deck-Layouts.vmfd</code> for templates only, or skip the import to keep your existing panels. Never install two copies of Controls.</p>
+<p>Choose <strong>MFD → New MFD → From a template</strong>. Try <strong>Flight Deck</strong> for a tablet or <strong>Compact</strong> for a phone. Pair under <strong>Other devices</strong> on trusted Wi-Fi.</p>
+</details>
+<details>
+<summary>“Open Wingman” or “Offline” even though Wingman is open</summary>
+<p>Check the assistant you are using. The <strong>Wingman Navigation</strong> skill belongs in Wingman AI. The <strong>Wingman Controls</strong> module belongs in VerseMFD. The two are connected by the <strong>Tablet controls</strong> switch on just one assistant.</p>
+<p>If you installed both Marketplace and local copies of Controls, keep one. Restart both apps after replacing files. If you hear “connected” but the radio is off, enable SC Radio on that same Wingman and reload it.</p>
+</details>
+<details>
+<summary>Reminders, ship warnings and navigation</summary>
+<p>Finish any existing reminders before disabling Wingman’s built-in <strong>Timer</strong> and enabling <strong>Enhanced Timers</strong>. They share command names. Enable <strong>Wailing Wilma</strong> for ship warnings. Radio Chatter comes with Wingman and is optional.</p>
+<p><strong>Spoken directions only</strong> — Connect <a href="https://apps.microsoft.com/detail/9PNN60CC01N4">VerseGuide Desktop</a>. Allow <strong>VerseGuide</strong> under <strong>Add-ons → Modules</strong> and approve the pairing in Desktop. If <strong>Wingman Navigation</strong> is missing there, open <a href="https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km">its approved listing</a> and choose <strong>Add to VerseMFD</strong>. Review access and ask Wingman <strong>“Check navigation setup.”</strong> Skip these steps for music, timers and warnings.</p>
+<p>Supported stations and local files use Windows media on Wingman AI 3.3.4 for Windows x64 if mpv is absent. Broadcast song titles and some additional sources need mpv. See <a href="custom_skills/sc_radio/docs/usage.md">SC Radio help</a>.</p>
+</details>
+<details>
+<summary>What setup changes and how to roll back</summary>
+<p>The installer verifies the included files, adds missing skills and backs up recognized older versions beside <strong>custom_skills</strong>. It leaves other versions, profiles and app permissions alone. It never downloads code. Review any skipped folders before installing by hand.</p>
+<p>To undo an update, quit Wingman, move the new skill outside <strong>custom_skills</strong> and return its saved folder from <strong>Skill setup …</strong>. Remove the <code>.previous</code> suffix. Reopen Wingman.</p>
+</details>
+<footer>Independent community project · <a href="https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module">Help and updates</a> · <a href="mailto:unexpectedinquisition@gmail.com">Support and privacy</a></footer>
+</main>
+</body>
+</html>

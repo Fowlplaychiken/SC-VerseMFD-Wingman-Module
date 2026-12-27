@@ -1,0 +1,51 @@
+{
+  "wingman_navigation": {
+    "id": "WingmanNavigation",
+    "upgrade_from": {
+      "0.1.17": "20692d3d2a5f92cee924908353b82549d99792e6006de2622ce7f4e2c13e42d4",
+      "0.1.16": "d0012be9a7cc82363a86456264918d493ad9aefb60cb73294da2ea35fa469f22",
+      "0.1.15": "0e0d0f2c577b0116d4747953b17cc80ff45b795a2bbf77ff43a164127c3cb6e9",
+      "0.1.14": "3db3b6bd68b01a172983a854150be6c99ce13a4dffb302440d92f43634e2c578",
+      "0.1.13": "7c3492b31b2b042e89e27b2c09c15a2063b5d1fb636c4a64f80bae79a8e9dc84",
+      "0.1.12": "5df559014d7d286308970438b211ff5b294b905ea957843dca885e8fa4a191de",
+      "0.1.11": "da27272c04f96068b4b7cdc9e129e8d6a3bccf98693a4f0becda1c5fdf0ef369"
+    }
+  },
+  "sc_radio": {
+    "id": "ScRadio",
+    "repo": "SC-Radio-Wingman",
+    "version": "0.2.11",
+    "sha256": "33a97d2e4bf2153d9b2d946aa4f1e1ac6df7ba5bbaa8a518bc23b2a9c75404b1",
+    "revision": "3cc265e255971210213944103cb4855c10474f20",
+    "upgrade_from": {
+      "0.2.5": "3521b6f8797323f23f9309e134a072271b0b68cb187b05fba6ee058ebc080b04",
+      "0.2.6": "edb127808837b54d7d4defd4c28a196be33510c4acad3ae1b94527853d0a36eb",
+      "0.2.7": "d397c84a4c23e22b44d7e6d793cc0a45238823f9e96cbf0bcf0b4f30efa36768",
+      "0.2.8": "1f32837343be5224c4b0a0937457b972ed8b723087dc2cdf04df148b7db61ac8",
+      "0.2.9": "d5be167546c2e49dc72bef61cd83c2afcbccd45b15424bc27de907aed375a400",
+      "0.2.10": "c6690e9347d16906fd98e3161bd4cd1862abe7c2c351edefa0f39c68527b23ed"
+    }
+  },
+  "enhanced_timers": {
+    "id": "EnhancedTimers",
+    "repo": "wingman-enhanced-timers",
+    "version": "0.1.7",
+    "sha256": "7828840c659be64f4902dcda7486a70d2ce7efac7b437420ef60ee42304e1407",
+    "upgrade_from": {
+      "0.1.6": "a2614e8187fee7853bd8eb9b44e6674fa71b5b2d95a4466149b9fe9ea6dff8d6",
+      "0.1.5": "99d3288444b0dd71f2524e891c6c9bb482acea3b7abee35908f51f62688b08b8",
+      "0.1.4": "d748ce54b67abc8083d68903b69fd81f404e4dd39e3172e00b7fb7817c44f8ec",
+      "0.1.3": "79f8d577c35e878d7ab4d4225865d1761e0807b2078ab88695afe3aca9f9714a"
+    }
+  },
+  "wailing_wilma": {
+    "id": "WailingWilma",
+    "repo": "Wailing-Wilma",
+    "version": "0.1.179",
+    "sha256": "7fd56a1ed982ca88fe54f7a207fa0c3e82910f4e52a9183befda799c4f08e7a3",
+    "upgrade_from": {
+      "0.1.178": "890c3a7b4c3d1033f0526a5ca1f6e6af421bff9491829ca276a584eb81dec6d7",
+      "0.1.177": "274d88d88133c621fff9fa37185882f7a9b67f027accc57c8f4183b0e060c521"
+    }
+  }
+}

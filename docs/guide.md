@@ -4,6 +4,28 @@
 
 ![Illustrated course check. From heading 315°, turn right 90° to 045° with 3.4 km remaining.](course-check.svg)
 
+## Install by hand
+
+1. [Download the setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip) and choose **Extract All**. Open Wingman once, then quit it from the Windows tray.
+2. Press **Win + R** and enter `%APPDATA%\ShipBit\WingmanAI`. Open or create **custom_skills**.
+3. From the extracted **custom_skills** folder, copy **wingman_navigation** and the skills you want into that folder. For music, copy **sc_radio** too. The other folders are **enhanced_timers** and **wailing_wilma**.
+4. Look for `custom_skills\wingman_navigation\main.py` and `default_config.yaml` together. If you see the same folder name twice, move the inner folder up one level. Reopen Wingman and [enable the connection](../README.md#connect-the-panels).
+
+For an update, move the previous folder outside **custom_skills** before copying. Keep your backup until the new skill works. The optional installer backs up recognized older versions beside **custom_skills**. It leaves edited, newer or renamed copies alone. To roll back, quit Wingman, move the new folder aside and return the saved one without its `.previous` suffix.
+
+## Check the panels
+
+| What you see or hear | What to check |
+| --- | --- |
+| “Open Wingman” or “Offline” | Open your assistant’s skills. Enable **Wingman Navigation & Tablet Controls**, turn on **Tablet controls** and save. A VerseMFD module alone cannot add a skill to Wingman AI. |
+| No Navigation skill | [Check the extracted folders](#install-by-hand) and restart Wingman. Look for **Wingman Navigation** under the assistant’s skills. |
+| “Install Wingman Controls” | Use the included **Flight-Deck.vmfd** for a new display, or add **Wingman Controls** from the Marketplace. Review it in **Add-ons → Modules**. |
+| “Two copies” | Keep just one Controls module, either local or Marketplace. Use the templates-only file with Marketplace Controls. |
+| “Connected” but the radio is off | Enable **SC Radio** on the same assistant and ask **“List my radio stations.”** No VerseGuide sign-in or game session is needed for radio. |
+| A timer or warning panel is off | For timers, finish existing reminders, disable **Timer**, then enable **Enhanced Timers**. For warnings, enable **Wailing Wilma** and say **“Wilma, data check.”** |
+
+Ask **“Check tablet controls”** after saving. If a connection was declined, review **Wingman Controls** in VerseMFD and reload the assistant. Keep the Microsoft Store edition of VerseMFD and Wingman AI on the same PC.
+
 ## Set up surface navigation
 
 1. For surface routes, say **“Install VerseGuide Desktop”** and **“Install VerseMFD.”** Confirm each in your next reply within 45 seconds. Or get [Desktop](https://apps.microsoft.com/detail/9PNN60CC01N4) and [VerseMFD](https://apps.microsoft.com/detail/9NM4M4D0R6M6) from the Microsoft Store. Say **“Start navigation”** to open both.
@@ -23,7 +45,7 @@
 
 ## Which add-on do I need?
 
-Install the [Wingman Navigation skill](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.17) in [Wingman AI](https://www.wingman-ai.com/) first. Then choose the Marketplace add-ons you need. In VerseMFD, open **Add-ons → Modules** to review each one. Keep one copy of each add-on.
+The [setup ZIP](../README.md#connect-the-panels) includes the Wingman skills, and the full display file includes Controls and Flight. If you already use the Marketplace, keep those copies and add only what’s missing. Review each one under **Add-ons → Modules**.
 
 | VerseMFD add-on | What it supplies on this PC |
 | --- | --- |

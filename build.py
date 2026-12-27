@@ -107,7 +107,7 @@ def build_display(wheel: bytes, dest: Path, *, templates_only: bool = False) -> 
         raise ValueError("Invalid display")
     manifest = {
         "format": 1, "id": "flight-deck", "kind": "mfd", "app": "1.0.11",
-        "name": display["name"], "version": "0.1.5", "author": display["author"],
+        "name": display["name"], "version": "0.1.6", "author": display["author"],
         "description": display["description"], "license": display["license"],
         "needs": [
             {"kind": "module", "id": "verseguide", "version": "0.3.7"},

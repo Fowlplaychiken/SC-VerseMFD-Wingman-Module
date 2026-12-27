@@ -139,6 +139,33 @@ def test_timeout_or_untrusted_response_is_not_logged_or_retried(result):
     handler.assert_awaited_once()
 
 
+def test_connected_status_describes_this_assistants_actual_skills_only():
+    worker = tablet.Tablet(_pilot())
+    ws = Socket()
+    asyncio.run(tablet._receive(ws, worker.wingman, "", on_ready=worker._ready))
+    assert ws.sent[0]["t"] == "controls.ready"
+    assert "SC Radio, Enhanced Timers" in worker.state and "Wilma" not in worker.state
+    worker._ready([])
+    assert "connected" in worker.state and "same Wingman" in worker.state
+    worker.wingman.tools.invoke.assert_not_awaited()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows module discovery")
+def test_controls_help_distinguishes_missing_unrecognized_and_duplicate_installations(tmp_path, monkeypatch):
+    modules = tmp_path / "modules"
+    monkeypatch.setattr(setup, "_modules_directory", lambda: modules)
+    monkeypatch.setattr(setup, "app_version", lambda _: None)
+    assert "Microsoft Store" in setup.controls_help()
+    monkeypatch.setattr(setup, "app_version", lambda _: "1.3.1.0")
+    assert "Install Wingman Controls" in setup.controls_help()
+    assert not modules.exists()
+    (modules / setup.MARKET_CONTROLS).mkdir(parents=True)
+    assert "verify" in setup.controls_help()
+    (modules / "wingman-controls").mkdir()
+    assert "Two copies" in setup.controls_help()
+    assert str(tmp_path) not in setup.controls_help()
+
+
 def test_worker_exits_on_profile_unload_without_an_app():
     async def exercise():
         worker = tablet.Tablet(_pilot())
@@ -156,6 +183,8 @@ def test_explicit_navigation_intents_do_not_overrule_normal_map_requests():
     assert parse("Don't install Wingman Flight.") is None
     assert parse("Install Wingman Flight and fly to Crusader") is None
     assert parse("Check tablet controls.") == Intent("controls_status")
+    assert parse("Why does VerseMFD say open Wingman?") == Intent("controls_status")
+    assert parse("Why is my radio panel offline?") == Intent("controls_status")
     assert parse("Open the Verse M F D panel builder.") == Intent("page", "builder")
     assert parse("Set my GPS to Port Tressler in VerseGuide") == Intent("destination", "port tressler")
     assert parse("Set my Verse Guide G P S to home") == Intent("destination", "home")
@@ -241,7 +270,7 @@ def test_native_import_includes_only_the_display_and_our_pinned_controls(tmp_pat
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows module discovery")
 @pytest.mark.parametrize("published", [False, True])
-@pytest.mark.parametrize("version", ["0.1.2", "0.1.3"])
+@pytest.mark.parametrize("version", ["0.1.2", "0.1.3", "0.1.4"])
 def test_older_verified_controls_keep_their_own_capabilities(tmp_path, monkeypatch, published, version):
     modules = tmp_path / "modules"
     name = setup.MARKET_CONTROLS if published else "wingman-controls"
