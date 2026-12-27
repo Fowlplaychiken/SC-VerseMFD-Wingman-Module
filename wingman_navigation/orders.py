@@ -101,6 +101,15 @@ def parse(message: str, *, pilot: str = "") -> Intent | None:
                 "update my position", "refresh my location", "get a fresh fix",
                 "update my location", "refresh my position fix", "refresh my gps fix"}:
         return Intent("refresh")
+    checks = r"(?:auto(?:matic)? gps(?: checks| updates| refresh)?|gps (?:monitoring|checks|watch))"
+    if re.fullmatch(r"(?:start|enable|turn on) " + checks + "|" + checks + " on", text):
+        return Intent("gps_start")
+    if re.fullmatch(r"confirm " + checks, text):
+        return Intent("confirm", "auto_gps")
+    if re.fullmatch(r"(?:stop|disable|cancel|turn off) " + checks + "|(?:turn )?" + checks + " off", text):
+        return Intent("gps_stop")
+    if re.fullmatch(checks + r" status|is " + checks + " on", text):
+        return Intent("gps_status")
     if text in {"flight director check", "flight director brief", "give me a flight director briefing",
                 "brief me on the approach", "approach brief"}:
         return Intent("brief")

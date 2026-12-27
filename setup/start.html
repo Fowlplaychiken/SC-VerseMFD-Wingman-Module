@@ -86,7 +86,16 @@ footer{margin-top:1.25rem;font-size:.9rem;color:var(--muted)}
 <details>
 <summary>Reminders, ship warnings and navigation</summary>
 <p>Finish any existing reminders before disabling Wingman’s built-in <strong>Timer</strong> and enabling <strong>Enhanced Timers</strong>. They share command names. Enable <strong>Wailing Wilma</strong> for ship warnings. Radio Chatter comes with Wingman and is optional.</p>
-<p><strong>Spoken directions only</strong> — Connect <a href="https://apps.microsoft.com/detail/9PNN60CC01N4">VerseGuide Desktop</a>. Allow <strong>VerseGuide</strong> under <strong>Add-ons → Modules</strong> and approve the pairing in Desktop. If <strong>Wingman Navigation</strong> is missing there, open <a href="https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km">its approved listing</a> and choose <strong>Add to VerseMFD</strong>. Review access and ask Wingman <strong>“Check navigation setup.”</strong> Skip these steps for music, timers and warnings.</p>
+<p><strong>For directions and GPS checks</strong> — Connect <a href="https://apps.microsoft.com/detail/9PNN60CC01N4">VerseGuide Desktop</a>. Allow <strong>VerseGuide</strong> under <strong>Add-ons → Modules</strong> and approve the pairing in Desktop. If <strong>Wingman Navigation</strong> is missing there, open <a href="https://mfd.verseguide.com/#/marketplace/modules?open=wingman-nav-7n9km">its approved listing</a> and choose <strong>Add to VerseMFD</strong>. Review access and ask Wingman <strong>“Check navigation setup.”</strong> Skip these steps for music, timers and warnings.</p>
+</details>
+<details>
+<summary>Check GPS automatically in the pilot seat</summary>
+<p>Connect VerseGuide as described above and enable Wingman telemetry. In the pilot seat, say <strong>“Start auto GPS”</strong> and answer <strong>“Confirm auto GPS”</strong> on your next turn. Wingman checks VerseGuide every 30 seconds. In <strong>Wingman Navigation → Auto GPS interval</strong> choose 15, 30 or 60 seconds, or disable the option.</p>
+<p>Ask <strong>“Auto GPS status”</strong> or say <strong>“Stop auto GPS.”</strong> Landing keeps it on. Leaving the seat or losing pilot telemetry turns it off. Enable the Wingman info panel for visual notices.</p>
+<p>VerseGuide can estimate your position between fixes. For a fresh fix, say <strong>“Refresh my GPS”</strong> and use <code>/showlocation</code> in game chat if prompted. Wingman Navigation checks the result for up to 45 seconds with Auto GPS or event checks on. It never types into game chat.</p>
+</details>
+<details>
+<summary>Radio playback on Windows</summary>
 <p>Supported stations and local files use Windows media on Wingman AI 3.3.4 for Windows x64 if mpv is absent. Broadcast song titles and some additional sources need mpv. See <a href="custom_skills/sc_radio/docs/usage.md">SC Radio help</a>.</p>
 </details>
 <details>

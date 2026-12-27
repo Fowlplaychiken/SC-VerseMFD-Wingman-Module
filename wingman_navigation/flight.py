@@ -73,9 +73,10 @@ def from_core(core):
 class PilotFeed:
     """Fallback for hosts without the native reader. Only runs for the optional add-on."""
 
-    def __init__(self, wingman, notify, *, clock=time.monotonic, source=None):
+    def __init__(self, wingman, notify, *, clock=time.monotonic, source=None, sample=None):
         self.wingman = wingman
         self._notify = notify
+        self._on_sample = sample
         self._clock = clock
         self._source = source
         self._stop = threading.Event()
@@ -116,6 +117,7 @@ class PilotFeed:
         if state.seat == "other":
             self._recent_other = now
         if previous == state:
+            self._pulse(state)
             return
         kind = None
         if previous.seat == "pilot" and state.seat != "pilot":
@@ -132,6 +134,11 @@ class PilotFeed:
             kind = "flight_ended"
         if kind:
             self._notify(Notice(kind, "versemfd"))
+        self._pulse(state)
+
+    def _pulse(self, state):
+        if self._on_sample:
+            self._on_sample(state.seat == "pilot" and state.travel != "unknown", state.travel == "jump")
 
     async def start(self):
         if (self._stop.is_set() or not self._access().legacy
