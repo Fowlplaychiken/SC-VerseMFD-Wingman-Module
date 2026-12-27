@@ -10,7 +10,7 @@ Already have a panel? Keep it. Use the **setup ZIP** link in the Wingman Control
 
 ## Install by hand
 
-1. [Download the setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip) and choose **Extract All**. Open Wingman once, then quit it from the Windows tray.
+1. [Download the setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/download/VerseMFD-Wingman-Setup.zip) and choose **Extract All**. Open Wingman once, then quit it from the Windows tray.
 2. Press **Win + R** and enter `%APPDATA%\ShipBit\WingmanAI`. Open or create **custom_skills**.
 3. From the extracted **custom_skills** folder, copy **wingman_navigation** and the skills you want into that folder. For music, copy **sc_radio** too. The other folders are **enhanced_timers** and **wailing_wilma**.
 4. Look for `custom_skills\wingman_navigation\main.py` and `default_config.yaml` together. If you see the same folder name twice, move the inner folder up one level. Reopen Wingman and [enable the connection](../README.md#connect-the-panels).
@@ -89,6 +89,18 @@ Say **“Check navigation setup.”** With the game closed, a connected bridge s
 | “What’s my route ETA?” · “When is sunset?” | Estimated arrival or daylight at your location. |
 | “Hide the directions.” · “Show the heading guide.” | Change the visible cards. |
 | “Clear my VerseGuide route.” | Say **“Confirm clear VerseGuide route”** within 45 seconds. |
+
+## Flight instruments
+
+Enable **Wingman Navigation & Tablet Controls** and allow Star Citizen telemetry in Wingman. Take the pilot seat in a live session. These phrases use Wingman’s own instruments, tested with 3.3.4. You can leave tablet controls off.
+
+| Say | What you’ll hear when available |
+| --- | --- |
+| “Read the landing radar” | Gear, height above ground and climb or descent rate. An unreliable ground reading is withheld. |
+| “Check quantum suite” | Drive state and preparation progress, then travel time and remaining distance during a jump. |
+| “Read the power panel” | Whether the plant, engines, weapons and shields are powered. Pip counts aren’t reported. |
+
+The readings are spoken locally. They don’t press buttons or change power. For matching visuals, choose either Landing Radar panel, Quantum Suite or Systems · Power Pips from the [VerseMFD Marketplace](https://mfd.verseguide.com/#/marketplace). Those community displays are optional. A panel may show extra information.
 
 ## Optional flight director
 

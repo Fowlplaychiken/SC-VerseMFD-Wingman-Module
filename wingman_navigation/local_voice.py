@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Protocol, TypeVar
 
 from .navigation import _UNAVAILABLE, _WARNING_TEXT
+from .panel_reports import FIXED as _PANEL_PHRASES
 
 _POLL_SECONDS = 0.02
 _SYNTHESIS_SECONDS = 2
@@ -125,6 +126,7 @@ def _prepared_clip(directory: Path, text: str) -> bytes:
 
 
 _FIXED_PHRASES = frozenset({
+    *_PANEL_PHRASES,
     *_UNAVAILABLE.values(),
     *(part + "." for alert in _WARNING_TEXT.values() for part in alert[:-1].split(". ")),
     "Navigation reading unavailable.",
@@ -153,8 +155,8 @@ _FIXED_PHRASES = frozenset({
 
 _HEADS = ("Heading", "Ship heading", "Destination bearing", "Left", "Right",
           "Initial heading", "Constant heading")
-_DISTANCE_HEADS = ("Destination", "Uncertainty")
-_DISTANCE_UNITS = ("meter", "meters", "kilometer", "kilometers")
+_DISTANCE_HEADS = ("Destination", "Uncertainty", "Radar height")
+_DISTANCE_UNITS = ("meter", "meters", "kilometer", "kilometers", "million kilometers")
 _DISTANCE_ENDS = ("remaining", "above", "below")
 _DURATION_HEADS = ("Estimated arrival in", "Sunrise in about", "Sunset in about", "Last location fix")
 _DURATION_UNITS = ("second", "seconds", "minute", "minutes", "hour", "hours")
@@ -166,6 +168,8 @@ _DISTANCE = re.compile(
     rf"({'|'.join(_DISTANCE_UNITS)})(?: ({'|'.join(_DISTANCE_ENDS)}))?\."
 )
 _DURATION = re.compile(rf"({'|'.join(_DURATION_HEADS)}) (.+?)( ago)?\.")
+_RATE = re.compile(rf"(Descending at|Climbing at) ({_NUMBER}) (meters?) per second\.")
+_DRIVE = re.compile(r"(Spool|Calibration) (100|[1-9]?[0-9]) percent\.")
 
 
 def _keys(words: tuple[str, ...]) -> list[str]:
@@ -177,6 +181,7 @@ def prepared_voice_fragments() -> tuple[str, ...]:
     words = (
         *_HEADS, *_DISTANCE_HEADS, *_DISTANCE_UNITS, *_DISTANCE_ENDS, *_DURATION_HEADS,
         *_DURATION_UNITS, "Ago", "Degrees", "Point", "Hundred", "Thousand", "Less than 1 second",
+        "Descending at", "Climbing at", "Per second", "Spool", "Calibration", "Percent",
     )
     return tuple(sorted(_FIXED_PHRASES | set(_keys(words)) | {f"{i}." for i in range(100)}))
 
@@ -216,6 +221,12 @@ def _fragments(sentence: str) -> list[str]:
     if match := _HEADING.fullmatch(sentence):
         prefix, number = match.groups()
         return [prefix + ".", *_number_parts(number), "Degrees."]
+    if match := _RATE.fullmatch(sentence):
+        direction, number, unit = match.groups()
+        return [direction + ".", *_number_parts(number), unit.capitalize() + ".", "Per second."]
+    if match := _DRIVE.fullmatch(sentence):
+        label, number = match.groups()
+        return [label + ".", *_number_parts(number), "Percent."]
     if match := _DISTANCE.fullmatch(sentence):
         prefix, number, unit, suffix = match.groups()
         keys = [prefix + "."] if prefix else []

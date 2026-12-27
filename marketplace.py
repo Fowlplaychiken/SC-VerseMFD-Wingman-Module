@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from build import ROOT, SKILL, _archive, skill_version
+from build import ROOT, SKILL, _archive
 from kit import KIT
 from wingman_navigation import setup
 from wingman_navigation.setup import MARKET_CONTROLS, MARKET_FLIGHT, MARKET_NAV
@@ -16,9 +16,8 @@ MARKET_IDS = {"wingman-controls": MARKET_CONTROLS, "wingman-flight": MARKET_FLIG
               "wingman-nav": MARKET_NAV}
 # The Marketplace limits its listing to 300 characters. Keep this text separate
 # from the reviewed module.json files, which the skill verifies byte for byte.
-_VERSION = skill_version((SKILL / "default_config.yaml").read_bytes())
 SETUP_URL = ("https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module"
-             f"/releases/download/v{_VERSION}/{KIT}")
+             f"/releases/latest/download/{KIT}")
 _LINKS = SETUP_URL + " https://www.wingman-ai.com"
 LISTINGS = {
     "wingman-controls": (

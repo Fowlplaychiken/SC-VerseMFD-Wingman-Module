@@ -28,7 +28,7 @@ def payload(wheel: bytes) -> dict[str, bytes]:
     for path in ("__init__.py", "default_config.yaml", "logo.png", "main.py", "navigation.py",
                  "transport.py", "local_voice.py", "orders.py", "setup.py", "direct.py",
                  "destinations.py", "tablet.py", "tablet_actions.py", "tablet_live.py", "starmap.py",
-                 "events.py", "position.py", "flight.py", "director.py",
+                 "events.py", "position.py", "flight.py", "director.py", "panel_reports.py",
                  "wingman-flight/main.js", "wingman-flight/icon.svg", "wingman-flight/module.json",
                  "wingman-controls/main.js", "wingman-controls/icon.svg", "wingman-controls/module.json",
                  "wingman-controls/panels/controls/panel.json", "wingman-controls/panels/alerts/panel.json",

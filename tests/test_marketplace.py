@@ -60,9 +60,9 @@ def test_archive_is_single_module_and_reproducible(module_id, tmp_path):
         assert "No game input." in description
         assert marketplace.SETUP_URL in description.split()
         assert re.fullmatch(
-            r"https://github\.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/"
-            r"v\d+\.\d+\.\d+/VerseMFD-Wingman-Setup\.zip", marketplace.SETUP_URL)
-        for page in ("README.md", "docs/guide.md"):
+            r"https://github\.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/"
+            r"download/VerseMFD-Wingman-Setup\.zip", marketplace.SETUP_URL)
+        for page in ("README.md", "docs/guide.md", "layout/README.md"):
             assert marketplace.SETUP_URL in (marketplace.ROOT / page).read_text(encoding="utf-8")
         expected = {f"modules/{identity}/{name}": data for name, data in
                     marketplace.module_files(module_id, "reviewed-handle", 2026).items()}
