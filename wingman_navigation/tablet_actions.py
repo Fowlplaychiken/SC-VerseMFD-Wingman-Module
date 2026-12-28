@@ -192,6 +192,9 @@ class StationCursor:
                         or not 0 <= self._clock() - when < 20):
                     return "List changed. Choose again."
                 reply = await _invoke(wingman, _RADIO, "sc_radio_play", {"kind": "station", "name": name})
+                if (name == "Flight Mix" and
+                        reply == "Choose MP3 or WAV tracks under SC Radio → Personal playlist, then play Flight Mix."):
+                    return "Select songs in SC Radio's Personal playlist."
                 return ("Playing: " + _station_label(name, native=self._native)
                         if reply == f"Playing {name}." else "Radio: play unconfirmed")
             if action not in _BROWSE:
