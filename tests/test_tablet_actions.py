@@ -69,6 +69,20 @@ def _directory(names, offset=0):
                        "next_offset": offset + 32 if offset + 32 < len(names) else None})
 
 
+def test_flight_mix_empty_hint_never_relays_untrusted_errors(host):
+    cursor = StationCursor(native=True)
+    host.tools.replies["sc_radio_list"] = _directory(["Flight Mix"])
+    for response, message in (
+        ("Choose MP3 or WAV tracks under SC Radio → Personal playlist, then play Flight Mix.",
+         "Select songs in SC Radio's Personal playlist."),
+        ("Playing Flight Mix.", "Playing: Flight Mix"),
+        ("private file or server error", "Radio: play unconfirmed"),
+    ):
+        host.tools.replies["sc_radio_play"] = response
+        assert asyncio.run(cursor.handle(host, "station_next")) == "1/1  Flight Mix"
+        assert asyncio.run(cursor.handle(host, "station_tune")) == message
+
+
 def test_tuning_is_exact_and_single_use_across_pages(host):
     names = [f"Station {i}" for i in range(32)] + ["Signal, Radio"]
     host.tools.invoke = _catalog_method(host, names)

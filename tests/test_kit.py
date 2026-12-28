@@ -103,9 +103,9 @@ def test_install_repeat_upgrade_and_private_skill_preservation(kit_folder, tmp_p
 
     # Use a real prior release if supplied. Never read the user's installations.
     cache = Path(os.environ["WINGMAN_KIT_CACHE"])
-    old = cache / "sc_radio-0.2.10.zip"
+    old = cache / "sc_radio-0.2.11.zip"
     if old.exists():
-        assert sha256(old.read_bytes()).hexdigest() == "5972e46841023b3f7b4081e5e2042e71f0b30f4c20ea3cccb5069ec42716019a"
+        assert sha256(old.read_bytes()).hexdigest() == "33a97d2e4bf2153d9b2d946aa4f1e1ac6df7ba5bbaa8a518bc23b2a9c75404b1"
         (skills / "sc_radio").rename(tmp_path / "current")
         with ZipFile(old) as package:
             package.extractall(skills)
@@ -118,7 +118,7 @@ def test_install_repeat_upgrade_and_private_skill_preservation(kit_folder, tmp_p
     assert private.read_bytes() == b"keep" and (parent / "settings.yaml").read_bytes() == b"saved"
     if old.exists():
         backup, = parent.glob("Skill setup */sc_radio.previous/default_config.yaml")
-        assert b"0.2.10" in backup.read_bytes()
+        assert b"0.2.11" in backup.read_bytes()
         assert b"Installed  sc_radio" in outcome
     (kit_folder / "custom_skills/wingman_navigation/main.py").write_bytes(b"changed")
     assert b"Missing or changed" in run(success=False)

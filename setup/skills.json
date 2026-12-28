@@ -2,6 +2,7 @@
   "wingman_navigation": {
     "id": "WingmanNavigation",
     "upgrade_from": {
+      "0.1.20": "e7844e7bb78508c20bc43df6dc6f064a3ddd9aa41bdaa9be9310a2ca06a5d7eb",
       "0.1.19": "30df2a2a5946031087004a4ea507de833f60401d1faf45d9d54be1f34287d127",
       "0.1.18": "f4b5933429c0cb7d09095a05dad333a62d38a3e4fde794790563ed0d4dcdd9c0",
       "0.1.17": "20692d3d2a5f92cee924908353b82549d99792e6006de2622ce7f4e2c13e42d4",
@@ -16,16 +17,17 @@
   "sc_radio": {
     "id": "ScRadio",
     "repo": "SC-Radio-Wingman",
-    "version": "0.2.11",
-    "sha256": "33a97d2e4bf2153d9b2d946aa4f1e1ac6df7ba5bbaa8a518bc23b2a9c75404b1",
-    "revision": "3cc265e255971210213944103cb4855c10474f20",
+    "version": "0.3.0",
+    "sha256": "399dace95dd58a72a953bffebed0af9b9bf82f2c98d84c9ded89dd8c75bba7ad",
+    "revision": "821c3c46480bc4e9ed8df0207227c8c948bde1a0",
     "upgrade_from": {
       "0.2.5": "3521b6f8797323f23f9309e134a072271b0b68cb187b05fba6ee058ebc080b04",
       "0.2.6": "edb127808837b54d7d4defd4c28a196be33510c4acad3ae1b94527853d0a36eb",
       "0.2.7": "d397c84a4c23e22b44d7e6d793cc0a45238823f9e96cbf0bcf0b4f30efa36768",
       "0.2.8": "1f32837343be5224c4b0a0937457b972ed8b723087dc2cdf04df148b7db61ac8",
       "0.2.9": "d5be167546c2e49dc72bef61cd83c2afcbccd45b15424bc27de907aed375a400",
-      "0.2.10": "c6690e9347d16906fd98e3161bd4cd1862abe7c2c351edefa0f39c68527b23ed"
+      "0.2.10": "c6690e9347d16906fd98e3161bd4cd1862abe7c2c351edefa0f39c68527b23ed",
+      "0.2.11": "3a108b1e4619359374571308dd650b20953eae1b8d90d207357434438a6249bc"
     }
   },
   "enhanced_timers": {

@@ -39,7 +39,7 @@ These optional skills are included. Enable only what you use on the same assista
 
 | Skill | What you get |
 | --- | --- |
-| [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) | Browse stations and adjust volume. Windows x64 playback is included. An existing mpv player can also show song tags. |
+| [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) | Browse stations and adjust volume. To play **Flight Mix**, select MP3 or WAV files under **SC Radio → Personal playlist**, then choose **Flight Mix → Tune**. Windows x64 playback is included. |
 | [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) | Start a reminder and see the countdown. Finish existing timers and disable the built-in **Timer** before enabling this skill. |
 | [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) | See current ship warnings and recall the last spoken alert. |
 
