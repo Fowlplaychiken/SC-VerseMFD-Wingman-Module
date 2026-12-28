@@ -6,6 +6,8 @@ Give the [Wingman AI](https://www.wingman-ai.com/) voice assistant a destination
 
 **“Open Wingman” even though it’s open?** The panels need the **Wingman Navigation** skill inside Wingman AI. The setup ZIP includes it, SC Radio, Enhanced Timers, Wailing Wilma and the display files. Keep your existing panels.
 
+**Updating?** Use the same ZIP. The installer backs up recognized older skills and leaves customized copies alone. Your radio stays muted when switching stations, and reconnecting a display keeps the countdown you already started.
+
 ![One compact radio with station picker and volume above warnings, reminders, vitals, fuel and shields](docs/flight-deck.svg)
 
 ## Connect the panels

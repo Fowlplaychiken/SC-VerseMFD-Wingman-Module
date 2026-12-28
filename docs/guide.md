@@ -26,6 +26,8 @@ For an update, move the previous folder outside **custom_skills** before copying
 | “Install Wingman Controls” | Use the included **Flight-Deck.vmfd** for a new display, or add **Wingman Controls** from the Marketplace. Review it in **Add-ons → Modules**. |
 | “Two copies” | Keep just one Controls module, either local or Marketplace. Use the templates-only file with Marketplace Controls. |
 | “Connected” but the radio is off | Enable **SC Radio** on the same assistant and ask **“List my radio stations.”** No VerseGuide sign-in or game session is needed for radio. |
+| A new station is silent | Mute follows you across stations. Say **“Unmute the music”** and check the level. During Flight Mix, pause and resume work between songs. |
+| A countdown finished while Wingman was closed | Ask **“List my timers.”** Say **“Run missed timer”** or cancel it. If speech was unavailable, the missed notice waits until the next start. |
 | A timer or warning panel is off | For timers, finish existing reminders, disable **Timer**, then enable **Enhanced Timers**. For warnings, enable **Wailing Wilma** and say **“Wilma, data check.”** |
 
 Ask **“Check tablet controls”** after saving. If a connection was declined, review **Wingman Controls** in VerseMFD and reload the assistant. Keep the Microsoft Store edition of VerseMFD and Wingman AI on the same PC.
